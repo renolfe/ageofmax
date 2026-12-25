@@ -32,6 +32,14 @@ html:not(.cp):not(.pt) #dock>.btns{background:none;border:0}
 .btns button{font-size:14px;padding:6px 10px;line-height:1.25}
 /* boutons de commande : tuiles de même taille, icône au-dessus du texte */
 #ct button{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;width:96px;height:88px;padding:4px 4px 3px;font-size:11.5px;line-height:1.12;text-align:center;overflow:hidden;vertical-align:top}
+/* look parchemin : tuiles de papier ancien, texte brun encre, bordure de cuir */
+#ct button{background:radial-gradient(ellipse at 50% 30%,#f3e6c0 0%,#e6d3a0 62%,#d2ba82 100%);color:#3a2812;border:2px solid #7a5428;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,248,220,.6),inset 0 -6px 10px rgba(120,80,30,.22),0 2px 3px rgba(0,0,0,.45);text-shadow:0 1px 0 rgba(255,248,220,.55)}
+#ct button:hover{background:radial-gradient(ellipse at 50% 30%,#fff3cf 0%,#f0dca6 62%,#dcc48a 100%);border-color:#b88a2e}
+#ct button:active{box-shadow:inset 0 2px 6px rgba(80,50,15,.5);transform:translateY(1px)}
+#ct button .pr{color:#6a4318;opacity:1;font-weight:600}
+#ct button .ic{filter:drop-shadow(0 1px 1px rgba(60,35,10,.45))}
+#ct .lb{color:var(--fg);opacity:1}
+html[data-theme=dark] #dock>.btns,html:not([data-theme=light]) #dock>.btns{background:linear-gradient(#4a3a28,#33271a);border-radius:6px}
 #ct button .ic{order:-1;flex:none;height:36px;width:100%;display:flex;align-items:center;justify-content:center;font-size:27px;line-height:1}
 #ct button .ic canvas{width:36px;height:36px}
 #ct button .pr{font-size:10.5px;opacity:.92;line-height:1.1}
@@ -3104,6 +3112,7 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 /* ===== Développement : les dernières additions importantes ===== */
 const DEVNOTES=[
  ['Version 1.10 (en cours)',[
+  '<b>Look parchemin</b> : les tuiles de commande ont un fond de papier ancien, un texte brun encre et une bordure de cuir (thèmes clair et sombre). Les tuiles non disponibles sont grisées.',
   '<b>Essai : construction sans sous-menu (ordinateur)</b> : l’ouvrier affiche directement tous les bâtiments et ses ordres (B = mur). Sur cellulaire, le sous-menu « Construire (B) » est conservé (il reste aussi disponible sur ordinateur avec <code>?sousmenu</code> dans l’adresse).',
   '<b>Infobulle de l’amélioration en château</b> : précise maintenant qu’elle débloque les unités et bâtiments avancés.',
   '<b>Renommage</b> : l’« homme d’armes » s’appelle désormais « épéiste » (boutons, aide, tutoriel, codes de triche).',
