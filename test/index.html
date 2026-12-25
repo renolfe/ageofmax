@@ -3736,7 +3736,7 @@ $('mpb').onclick=()=>{mpClose();mpLobby('');if(!window.RTCPeerConnection){const 
 /* ═══ INVITATION PAR LIEN (page en ligne seulement) : PeerJS sert uniquement à échanger les deux codes de connexion à la place des joueurs ; la partie elle-même passe toujours par la connexion directe habituelle ═══ */
 var PJ={lib:null,host:null,guest:null};
 function pjLoad(){return PJ.lib||(PJ.lib=new Promise((ok,ko)=>{if(window.Peer)return ok(window.Peer);const sc=document.createElement('script');sc.src='peerjs.min.js';sc.onload=()=>window.Peer?ok(window.Peer):ko(new Error('bibliothèque absente'));sc.onerror=()=>ko(new Error('chargement impossible'));document.head.appendChild(sc)}).catch(e=>{PJ.lib=null;throw e}))}
-function pjOpts(){const c=window.__PEERCFG||{};return {host:c.host,port:c.port,path:c.path,secure:c.secure,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}}}
+function pjOpts(){/* __PEERCFG : réglage de test seulement ; sinon, service public par défaut de PeerJS (ne rien passer : une valeur « undefined » écraserait ses réglages par défaut) */const o={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}},c=window.__PEERCFG;if(c)for(const k of ['host','port','path','secure'])if(c[k]!==undefined)o[k]=c[k];return o}
 const pjId=()=>{const A='abcdefghjkmnpqrstuvwxyz23456789';let r='aom-';for(let i=0;i<6;i++)r+=A[Math.floor(Math.random()*A.length)];return r};
 const pjErr=e=>e&&(e.type||e.message)||String(e);
 function pjStop(){for(const k of ['host','guest']){const o=PJ[k];PJ[k]=null;if(o&&o.peer){try{o.peer.destroy()}catch(e){}}}}
