@@ -3055,6 +3055,7 @@ const DEVNOTES=[
  ['Version 1.8 (en cours)',[
   '<b>Musique libre de droits</b> : les pièces Epidemic Sound sont retirées. La musique est maintenant « The Britons » de Kevin MacLeod (freepd.com, licence CC0), en boucle au menu et en jeu.',
   '<b>Multijoueur par lien</b> (page en ligne seulement) : l’hôte reçoit un lien d’invitation à envoyer à ses amis ; il les connecte automatiquement, sans copier-coller de codes. Un service public gratuit (PeerJS) sert seulement à mettre les joueurs en relation, puis la partie passe par la connexion directe habituelle. La connexion par codes reste disponible (section « avancé »).',
+  '<b>Salle d’attente de l’invité</b> : une fois connecté par le lien, l’invité voit le salon de la partie (carte, joueurs) et règle lui-même son nom, sa couleur et son équipe avant le lancement. Le lien s’ouvre directement pré-rempli.',
   '<b>Hébergement sur GitHub Pages</b> : le jeu est maintenant aussi disponible sur une page en ligne normale. Le multijoueur y fonctionne directement dans le navigateur, sans télécharger de fichier ; l’écran Multijoueur s’adapte à ce mode.',
   '<b>Crédits</b> : nouveau bouton « Crédits » au menu principal et dans ☰ Menu, qui indique les personnes derrière le jeu, la provenance de la musique et sa licence.',
  ]],
@@ -3648,18 +3649,19 @@ function mpDC(dc,peer){if(peer)peer.dc=dc;else MP.dc=dc;
  dc.onclose=()=>{if(peer){peer.open=0;if(MP.on&&state=='play'&&peer.live)mpPeerLost(peer);else if(!MP.on){mpSt(peer.i,'Connexion fermée.',0);mpGoChk()}return}
   if(MP.on&&state=='play'){chatAdd('','Connexion perdue.',1);fin('Connexion perdue avec l’hôte')}else if(!MP.on)mpStat('Connexion fermée.',0)};
  dc.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
-  if(peer){if((m.t=='cheat'||m.t=='c'||m.t=='chat')&&MPH&&MP.ready&&peer.live){m.from=peer.team;MP.inb.push(m)}return}
+  if(peer){if(m.t=='pref'&&!MP.on){mpApplyPref(peer,m);return}if((m.t=='cheat'||m.t=='c'||m.t=='chat')&&MPH&&MP.ready&&peer.live){m.from=peer.team;MP.inb.push(m)}return}
   if(m.t=='s'){if(MPG)mpApplySnap(m)}
   else if(m.t=='chat'){if(MPG){chatAdd(mpName(m.f===undefined?0:m.f),String(m.m).slice(0,120));snd('ui')}}
   else if(m.t=='sys'){if(MPG)chatAdd('',String(m.m).slice(0,160),1)}
   else if(m.t=='el'){if(MPG&&state=='play')mpElimMe()}
   else if(m.t=='al'){if(MPG&&state=='play'){if(m.k=='a')alertMe(m.x,m.y,m.at);else fightUntil=performance.now()+9000}}
   else if(m.t=='fin'){if(MPG&&state=='play')fin(m.win?(m.win.includes(MYT)?'Victoire !':'Ton camp est tombé'):(m.w?'Ton camp est tombé':'Victoire !'),m.st||null)}
+  else if(m.t=='lob'){if(MP.role=='guest'&&!MP.on)mpGuestLob(m)}
   else if(m.t=='start'&&MP.role=='guest'){mpGoStart(m)}}}
 function mpStat(t,ok){const e=$('mps');if(e){e.textContent=t;e.style.color=ok?'#2e6b1e':''}}
 const mpPI=i=>(MP.peers||[]).find(p=>p.i===i),mpSf=(n,i)=>n+(i?i:''),mpNeed=md=>({'1v1':1,'2v2':1,ffa3:2,ffa4:3})[md]||1;
 function mpSt(i,t,ok){const e=$('mpst'+i);if(e){e.textContent=t;e.style.color=ok?'#2e6b1e':''}}
-function mpGoChk(){const g=$('mpgo'),P=MP.peers||[],n=P.filter(p=>p.open).length,act=(MPS||[]).filter(x=>x.t!='x'),tms=new Set(act.map(x=>x.tm)).size,bad=MPS&&tms<2?'Il faut au moins deux équipes différentes.':'';if(g)g.disabled=!(MP.role=='host'&&n&&!bad);mpStat(bad||(n?'Connecté ✔ ('+n+'/'+P.length+') — tu peux lancer la partie.'+(P.length>n?' Les amis non connectés seront remplacés par l’IA.':''):''),!bad&&n);const z=$('mpszi');if(z)z.textContent=szTxt(Math.max(2,act.length),CFG.size)}
+function mpGoChk(){mpLobbySend();const g=$('mpgo'),P=MP.peers||[],n=P.filter(p=>p.open).length,act=(MPS||[]).filter(x=>x.t!='x'),tms=new Set(act.map(x=>x.tm)).size,bad=MPS&&tms<2?'Il faut au moins deux équipes différentes.':'';if(g)g.disabled=!(MP.role=='host'&&n&&!bad);mpStat(bad||(n?'Connecté ✔ ('+n+'/'+P.length+') — tu peux lancer la partie.'+(P.length>n?' Les amis non connectés seront remplacés par l’IA.':''):''),!bad&&n);const z=$('mpszi');if(z)z.textContent=szTxt(Math.max(2,act.length),CFG.size)}
 const mpSlotHtml0=i=>'<div id="mpsl'+i+'" style="border-top:1px solid #b9a77a;padding-top:6px;display:flex;flex-direction:column;gap:6px"><p><b>Connexion : ligne '+(i+2)+'</b> <span class="st" id="mpst'+i+'"></span></p><p>1. Copie ce code (généré pour toi) et envoie-le-lui :</p><textarea id="'+mpSf('mpo',i)+'" readonly placeholder="Création du code…"></textarea><div><button class="alt" id="mpcp'+i+'">Copier le code</button></div><p>2. Colle sa réponse ici :</p><textarea id="'+mpSf('mpa',i)+'" placeholder="Code de réponse"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="mpl'+(i+1)+'">Connecter</button><button class="alt" id="mpnw'+i+'" title="Génère un nouveau code pour cet ami (si la connexion échoue ou si le code est ancien). Il devra refaire sa réponse.">Nouveau code</button></div></div>';
 /* page en ligne : les codes manuels restent disponibles mais repliés (le lien d'invitation fait le travail) */
 const mpSlotHtml=i=>{const h=mpSlotHtml0(i);if(!HOSTED)return h;const k=h.indexOf('<p>1. Copie ce code');return h.slice(0,k)+'<details><summary style="cursor:pointer">Connexion par codes (avancé)</summary>'+h.slice(k,h.length-6)+'</details></div>'};
@@ -3705,7 +3707,7 @@ const mpDL=()=>'<span id="mpdl">'+(location.protocol=='file:'?'':' Depuis la pag
 function mpDlInit(){const el=document.getElementById('mpdl');if(!el||location.protocol=='file:'||!window.claude||!window.claude.use)return;window.claude.use('downloads').then(d=>{if(!d||!document.getElementById('mpdl'))return;const b=document.createElement('button');b.className='alt';b.textContent='⬇ Télécharger la v'+VER;b.onclick=async()=>{try{b.disabled=true;b.textContent='Téléchargement…';const r=await fetch(DLF);if(!r.ok)throw 0;await d.save({filename:'Age of Max v'+VER+'.html',data:await r.blob()});b.textContent='✔ Fichier enregistré'}catch(e){b.disabled=false;b.textContent='Échec du téléchargement : réessaie ou utilise la page officielle'}};el.appendChild(document.createTextNode(' · '));el.appendChild(b)}).catch(()=>{})}
 /* un code qui attend longtemps peut devenir inutilisable (le routeur oublie l’adresse) : on peut en générer un nouveau pour un seul ami sans toucher aux autres */
 function mpSlotRenew(i){const p=mpPI(i);if(!p||MP.on)return;clearTimeout(p.tm);try{if(p.dc){p.dc.onclose=null;p.dc.close()}}catch(e){}try{if(p.pc)p.pc.close()}catch(e){}p.pc=null;p.dc=null;p.open=0;const a=$(mpSf('mpa',i)),o=$(mpSf('mpo',i)),c=$('mpcp'+i);if(a)a.value='';if(o)o.value='';if(c)c.textContent='Copier le code';mpGoChk();mpSlotCreate(i)}
-const mpSlotFail=i=>mpSt(i,'⚠ Pas de connexion avec cet ami. Clique « Nouveau code », renvoie-lui ce code et recommence (il devra refaire sa réponse).',0);
+const mpSlotFail=i=>{const p=mpPI(i);mpSt(i,'⚠ Pas de connexion avec cet ami. '+(HOSTED?'Il doit rouvrir le lien (ou clique « Nouveau code » dans la connexion par codes).':'Clique « Nouveau code », renvoie-lui ce code et recommence (il devra refaire sa réponse).')+(p&&p.pc?mpDiag(p.pc):''),0)};
 async function mpSlotCreate(i){const p=mpPI(i);mpSt(i,'Création du code…',0);try{const pc=mpPC();p.pc=pc;mpDC(pc.createDataChannel('g'),p);pc.oniceconnectionstatechange=()=>{if(mpPI(i)===p&&p.pc===pc&&!p.open&&!MP.on&&(pc.iceConnectionState=='failed'))mpSlotFail(i)};await pc.setLocalDescription(await pc.createOffer());await mpGather(pc);if(!pc.localDescription||!pc.localDescription.sdp)throw new Error('description vide');if(mpPI(i)!==p)return;$(mpSf('mpo',i)).value=mpEnc(pc.localDescription);mpSt(i,'Code prêt.',1)}catch(e){mpSt(i,'Impossible de créer le code : '+(e&&(e.name+' '+e.message)||e)+'. WebRTC est probablement bloqué par la page intégrée.',0)}}
 async function mpHostLink(i){const p=mpPI(i);try{const d=mpDec($(mpSf('mpa',i)).value);await p.pc.setRemoteDescription(d);mpSt(i,'Connexion en cours…'+mpVW(d.v),0);clearTimeout(p.tm);const pc0=p.pc;p.tm=setTimeout(()=>{if(mpPI(i)===p&&p.pc===pc0&&!p.open&&!MP.on)mpSlotFail(i)},25000)}catch(e){mpSt(i,'Réponse invalide : recopie bien le code en entier.',0)}}
 async function mpGuestJoin(){try{const pc=mpPC();MP.pc=pc;pc.ondatachannel=e=>mpDC(e.channel);pc.oniceconnectionstatechange=()=>{if(MP.pc===pc&&!MP.on&&pc.iceConnectionState=='failed')mpStat('⚠ Pas de connexion avec l’hôte. Demande-lui de cliquer « Nouveau code » pour toi, puis recommence (colle son nouveau code et génère une nouvelle réponse).',0)};const dd=mpDec($('mph').value);await pc.setRemoteDescription(dd);await pc.setLocalDescription(await pc.createAnswer());await mpGather(pc);$('mpr').value=mpEnc(pc.localDescription);mpStat('Envoie cette réponse à l’hôte, puis attends qu’il lance la partie.'+mpVW(dd.v),0)}catch(e){mpStat('Code invalide : recopie bien le code de l’hôte en entier.',0)}}
@@ -3735,12 +3737,43 @@ function mpLobby(role){let e=$('mpl');if(!e){e=document.createElement('div');e.i
  else{cp('mpr','mpc2');$('mpj1').onclick=mpGuestJoin;if(HOSTED&&$('pjgo')){$('pjgo').onclick=()=>pjGuestJoin($('pjid').value)}}}
 $('mpb').onclick=()=>{mpClose();mpLobby('');if(!window.RTCPeerConnection){const m=document.createElement('p');m.style.cssText='color:#a02a1a;font-weight:bold';m.textContent='⚠ La connexion directe (WebRTC) n’est pas disponible ici (navigateur ou page intégrée qui la bloque). Essaie d’ouvrir le jeu directement dans Chrome, hors de l’aperçu.';const b=document.querySelector('#mpl .mpb');if(b)b.prepend(m)}};
 
+
+/* ═══ SALLE D'ATTENTE DE L'INVITÉ : l'hôte envoie l'état du lobby ; l'invité règle son nom, sa couleur et son équipe ═══ */
+var mpLobT=0;
+function mpLobbySend(now){clearTimeout(mpLobT);mpLobT=setTimeout(()=>{if(MP.role!='host'||MP.on||!MPS)return;
+ const rows=MPS.map((x,r)=>({t:x.t,n:r?(x.n||''):myName(),c:x.c,tm:x.tm,d:x.d}));
+ for(const p of (MP.peers||[])){if(!p.open||!p.dc||p.dc.readyState!='open')continue;try{p.dc.send(JSON.stringify({t:'lob',rows,you:p.i+1,size:CFG.size,known:CFG.known,res:CFG.res?1:0}))}catch(e){}}},now?0:120)}
+setInterval(()=>{if(MP.role=='host'&&!MP.on&&(MP.peers||[]).some(p=>p.open))mpLobbySend(1)},4000);/* battement : garde la connexion active (réseaux mobiles) et rafraîchit l'invité */
+function mpApplyPref(peer,m){const r=peer.i+1,sl=MPS&&MPS[r];if(!sl||sl.t!='h')return;
+ if(typeof m.n=='string')sl.n=m.n.trim().slice(0,16);
+ if(Number.isInteger(m.c)&&m.c>=0&&m.c<PAL.length&&m.c!==sl.c){const q=MPS.find((x,j)=>j!=r&&x.c==m.c);if(q)q.c=sl.c;sl.c=m.c}
+ if(Number.isInteger(m.tm)&&m.tm>=0&&m.tm<MAXP)sl.tm=m.tm;
+ mpRowsRefresh()}
+function mpPrefSend(o){try{if(MP.dc&&MP.dc.readyState=='open')MP.dc.send(JSON.stringify(Object.assign({t:'pref'},o)))}catch(e){}}
+function mpGuestLob(m){MP.lob=m;MP.lobAt=Date.now();const e=$('mpl');if(!e||e.hidden)return;const b=e.querySelector('.mpb');if(!b)return;
+ let c=$('mpgc'),g=$('mpglob');
+ if(!g){c=document.createElement('div');c.id='mpgc';while(b.firstChild)c.appendChild(b.firstChild);g=document.createElement('div');g.id='mpglob';b.appendChild(c);b.appendChild(g);c.hidden=true;
+  const nm=(()=>{try{return(localStorage.getItem('aom-name')||'').trim()}catch(x){return''}})();if(nm)mpPrefSend({n:nm.slice(0,16)})}
+ if(g.contains(document.activeElement)&&document.activeElement.tagName=='INPUT'){return}/* on ne touche pas au champ que l'invité est en train de remplir */
+ const you=m.you,me=m.rows[you]||{},sz=(SIZES.find(x=>x[0]==m.size)||SIZES[1])[1],kn=['Inconnue','Déjà explorée','Sans brouillard'][m.known]||'',used=new Set(m.rows.filter((x,j)=>j!=you&&x.t!='x').map(x=>x.c));
+ const esc=t=>String(t).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[ch]);
+ let h='<p><b>Tu es connecté ✔</b> : règle ton nom, ta couleur et ton équipe pendant que l’hôte prépare la partie.</p><p class="od" style="margin:0 0 6px">Carte : <b>'+esc(sz)+'</b> · Dévoilement : <b>'+esc(kn)+'</b> · Ressources : <b>'+(m.res?'élevées':'normales')+'</b></p><div style="display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 10px;align-items:center">';
+ m.rows.forEach((x,r)=>{if(x.t=='x')return;const mine=r==you,nmv=x.n||(r?'Joueur '+(r+1):'Hôte'),ty=r==0?'Hôte':x.t=='h'?(mine?'Toi':'Humain'):'IA';
+  h+='<span class="lty">'+(mine?'<input id="mpgn" maxlength="16" spellcheck="false" style="width:120px" value="'+esc(x.n||'')+'" placeholder="Joueur '+(r+1)+'">':esc(nmv))+'</span><span style="color:#6b5a3a;font-size:12.5px">'+ty+'</span>';
+  if(mine){h+='<span id="mpgcols" style="display:flex;gap:4px;flex-wrap:wrap">'+PAL.map((q,ci)=>'<button type="button" class="sw'+(x.c==ci?' on':'')+(used.has(ci)?' used':'')+'" data-c="'+ci+'" title="'+esc(q[2])+(used.has(ci)?' (prise : les couleurs s’échangent)':'')+'" style="background:'+q[0]+';width:22px;height:22px;border:2px solid '+(x.c==ci?'#2b2418':'#a8997a')+';border-radius:50%;padding:0;cursor:pointer"></button>').join('')+'</span><select id="mpgt">'+Array.from({length:MAXP},(_,k)=>'<option value="'+k+'"'+(x.tm==k?' selected':'')+'>Équipe '+(k+1)+'</option>').join('')+'</select>'}
+  else h+='<span style="display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid #a8997a;background:'+PAL[x.c][0]+'"></span><span>Équipe '+(x.tm+1)+'</span>'});
+ h+='</div>';g.innerHTML=h+'<p class="st" id="mpgs" style="margin-top:8px"></p>';
+ const st=$('mps');if(st)g.appendChild(st);
+ const ni=$('mpgn');if(ni){let tt=0;ni.oninput=()=>{clearTimeout(tt);tt=setTimeout(()=>{const v=ni.value.trim().slice(0,16);mpPrefSend({n:v});try{localStorage.setItem('aom-name',v)}catch(x){}},300)}}
+ g.querySelectorAll('#mpgcols button').forEach(bt=>{bt.onclick=()=>mpPrefSend({c:+bt.dataset.c})});const tsel=$('mpgt');if(tsel)tsel.onchange=()=>mpPrefSend({tm:+tsel.value})}
+setInterval(()=>{if(MP.role=='guest'&&!MP.on&&MP.lob&&MP.dc&&MP.dc.readyState=='open'&&$('mpglob')){const t=Date.now()-(MP.lobAt||0),e=$('mpgs');if(e){e.textContent=t>16000?'⚠ Plus de nouvelles de l’hôte depuis '+Math.round(t/1000)+' s : la connexion est peut-être perdue.':'';e.style.color=t>16000?'#a02a1a':''}}},2000);
 /* ═══ INVITATION PAR LIEN (page en ligne seulement) : PeerJS sert uniquement à échanger les deux codes de connexion à la place des joueurs ; la partie elle-même passe toujours par la connexion directe habituelle ═══ */
 var PJ={lib:null,host:null,guest:null};
 function pjLoad(){return PJ.lib||(PJ.lib=new Promise((ok,ko)=>{if(window.Peer)return ok(window.Peer);const sc=document.createElement('script');sc.src='peerjs.min.js';sc.onload=()=>window.Peer?ok(window.Peer):ko(new Error('bibliothèque absente'));sc.onerror=()=>ko(new Error('chargement impossible'));document.head.appendChild(sc)}).catch(e=>{PJ.lib=null;throw e}))}
 function pjOpts(){/* __PEERCFG : réglage de test seulement ; sinon, service public par défaut de PeerJS (ne rien passer : une valeur « undefined » écraserait ses réglages par défaut) */const o={},c=window.__PEERCFG;if(c)for(const k of ['host','port','path','secure'])if(c[k]!==undefined)o[k]=c[k];return o}
 const pjId=()=>{const A='abcdefghjkmnpqrstuvwxyz23456789';let r='aom-';for(let i=0;i<6;i++)r+=A[Math.floor(Math.random()*A.length)];return r};
 const pjErr=e=>e&&(e.type||e.message)||String(e);
+function mpDiag(pc){try{const sd=(pc.localDescription&&pc.localDescription.sdp)||'',n=t=>(sd.match(new RegExp(' typ '+t+'\\b','g'))||[]).length;return ' [diagnostic : candidats locaux '+n('host')+', publics '+n('srflx')+', relais '+n('relay')+' ; état ICE : '+pc.iceConnectionState+']'}catch(e){return ''}}
 function pjStop(){for(const k of ['host','guest']){const o=PJ[k];PJ[k]=null;if(o&&o.peer){try{o.peer.destroy()}catch(e){}}}}
 function pjOpen(P,id){return new Promise((ok,ko)=>{const pr=id?new P(id,pjOpts()):new P(undefined,pjOpts());const t=setTimeout(()=>{try{pr.destroy()}catch(e){}ko({type:'timeout'})},12000);pr.on('open',()=>{clearTimeout(t);ok(pr)});pr.on('error',e=>{clearTimeout(t);ko(e)})})}
 async function pjHostStart(){if(!HOSTED||PJ.host)return;const st=m=>{const e=$('pjst');if(e)e.textContent=m};
@@ -3767,7 +3800,7 @@ function pjHostConn(c){let slot=null;const send=m=>{try{c.send(m)}catch(e){}};
    send({t:'offer',code});
    const t0=Date.now(),iv=setInterval(()=>{if(p.open||Date.now()-t0>90000||!PJ.host){clearInterval(iv);try{c.close()}catch(e){}if(!p.open)p.claim=0}},500)}
   else if(m.t=='answer'&&slot&&typeof m.code=='string'){const a=$(mpSf('mpa',slot.i));if(a){a.value=m.code;mpHostLink(slot.i)}}});
- c.on('close',()=>{if(slot&&!slot.open)setTimeout(()=>{if(!slot.open)slot.claim=0},30000)})}
+ c.on('close',()=>{if(slot&&!slot.open)slot.claim=0})}
 async function pjGuestJoin(raw){if(!HOSTED)return;let id=String(raw||'').trim();const mm=id.match(/[?&]join=([\w-]+)/);if(mm)id=mm[1];
  if(!/^[\w-]{3,40}$/.test(id))return mpStat('Lien ou identifiant invalide.',0);
  pjStop();const me=PJ.guest={peer:null};let done=0;const fail=m=>{if(done)return;done=1;mpStat('⚠ '+m,0);const b=$('pjgo');if(b)b.disabled=false;if(PJ.guest===me)pjStop()};
@@ -3781,11 +3814,11 @@ async function pjGuestJoin(raw){if(!HOSTED)return;let id=String(raw||'').trim();
    if(m.t=='no'){clearTimeout(tm);fail(String(m.r||'Refusé par l’hôte.').slice(0,200))}
    else if(m.t=='offer'&&typeof m.code=='string'){clearTimeout(tm);$('mph').value=m.code;mpStat('Préparation de la connexion…',0);await mpGuestJoin();const ans=$('mpr').value;if(!ans)return fail('Code de l’hôte invalide.');
     c.send({t:'answer',code:ans});mpStat('Connexion directe avec l’hôte…',0);
-    const t0=Date.now(),iv=setInterval(()=>{if(MP.dc&&MP.dc.readyState=='open'){clearInterval(iv);done=1;setTimeout(()=>{if(PJ.guest===me)pjStop()},1500)}else if(Date.now()-t0>40000){clearInterval(iv);fail('Pas de connexion directe avec l’hôte. Ton réseau (ou le sien) la bloque peut-être ; essaie la connexion par codes ou un autre réseau.')}},400)}});
+    const t0=Date.now(),iv=setInterval(()=>{if(MP.dc&&MP.dc.readyState=='open'){clearInterval(iv);done=1;setTimeout(()=>{if(PJ.guest===me)pjStop()},1500)}else if(Date.now()-t0>40000){clearInterval(iv);fail('Pas de connexion directe avec l’hôte. Ton réseau (ou le sien) la bloque peut-être ; essaie la connexion par codes ou un autre réseau.'+(MP.pc?mpDiag(MP.pc):''))}},400)}});
   c.on('error',e=>fail(pjErr(e)))}
  catch(e){fail('Impossible de joindre le service d’invitation ('+pjErr(e)+'). Utilise la connexion par codes.')}}
 /* lien d'invitation ouvert directement : ?join=identifiant */
-if(HOSTED){const jm=location.search.match(/[?&]join=([\w-]+)/);if(jm)setTimeout(()=>{try{mpClose();mpLobby('guest');pjGuestJoin(jm[1])}catch(e){}},600)}
+if(HOSTED){const jm=location.search.match(/[?&]join=([\w-]+)/);if(jm)setTimeout(()=>{try{mpClose();mpLobby('guest');const i=$('pjid');if(i)i.value=location.origin+location.pathname+'?join='+jm[1];pjGuestJoin(jm[1])}catch(e){}},600)}
 /*MP_END*/
 function clericPlan(u,c,d,mvg,ph,vw){const fb=vw&&vw.v,bk=fb&&vw.back,q=fb?vw.q:0,stx=fb?(bk?1:-1)*(Math.cos(u.fa)>=0?1:-1)*(6.8-q*.6):6,sw=mvg?Math.sin(ph)*1.4:0,hl=u.hl&&u.hl.hp>0&&clock-(u.hlT||0)<.3,rb='#efe6d0',rs='#cfc4a8';
  if(fb){/* de face / de dos / trois-quarts */
