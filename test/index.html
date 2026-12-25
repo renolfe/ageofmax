@@ -394,10 +394,7 @@ const camCtr=(wx,wy,dx=0,dy=0)=>{cam.x=PX(wx,wy)-VW/ZM/2+dx;cam.y=PY(wx,wy)-VH/Z
 const onScr=(x,y,mx=0,my=mx)=>{const p=PX(x,y),q=PY(x,y);return p>=cam.x-mx&&p<=cam.x+WV+mx&&q>=cam.y-my&&q<=cam.y+HV+my};
 const ZMAX=6;/* zoom normal maximal (le zoom libre va plus loin) */ const minZ=()=>{if(FREEZ)return .04;const b=pBox();return Math.max(.5,VW/(b.x1-b.x0),VH/(b.y1-b.y0))};
 const BOTM=150;/* marge sous la carte (px écran) : le bas de la carte peut passer au-dessus du minimap et du panneau */
-const clampCam=()=>{if(ZM<minZ())ZM=minZ();WV=VW/ZM;HV=VH/ZM;{const b=pBox();cam.x=WV>=b.x1-b.x0?(b.x0+b.x1-WV)/2:Math.max(b.x0,Math.min(b.x1-WV,cam.x));cam.y=HV-BOTM/ZM>=b.y1-b.y0?(b.y0+b.y1-HV+BOTM/ZM)/2:Math.max(b.y0,Math.min(b.y1-HV+BOTM/ZM,cam.y))}
- if(ISO&&typeof WW!='undefined'){/* losange : le centre de l'écran reste dans la carte (sinon, sur un écran étroit, on voyait surtout du vide hors du losange) */
-  const hc=(HV-BOTM/ZM)/2,cx=cam.x+WV/2,cy=cam.y+hc,wx=WXf(cx,cy),wy=WYf(cx,cy),ex=Math.max(0,Math.min(WW,wx)),ey=Math.max(0,Math.min(WH,wy));
-  if(ex!==wx||ey!==wy){cam.x+=PX(ex,ey)-cx;cam.y+=PY(ex,ey)-cy}}};
+const clampCam=()=>{if(ZM<minZ())ZM=minZ();WV=VW/ZM;HV=VH/ZM;{const b=pBox();cam.x=WV>=b.x1-b.x0?(b.x0+b.x1-WV)/2:Math.max(b.x0,Math.min(b.x1-WV,cam.x));cam.y=HV-BOTM/ZM>=b.y1-b.y0?(b.y0+b.y1-HV+BOTM/ZM)/2:Math.max(b.y0,Math.min(b.y1-HV+BOTM/ZM,cam.y))}};
 function setZoom(z,sx,sy){const wx=sx/ZM+cam.x,wy=sy/ZM+cam.y;ZM=Math.max(minZ(),Math.min(FREEZ?16:ZMAX,z));cam.x=wx-sx/ZM;cam.y=wy-sy/ZM;clampCam();updMouse()}
 function nearRes(p,k,ex){let b=null,bd=1e9,b2=null,bd2=1e9;for(const r of R)if(r.k==k&&r.amt>0&&!(ex&&ex.includes(r))){const d=D(p,r);if(k=='t'){if(d<bd2){bd2=d;b2=r}if(d<bd&&accPts(r).length){bd=d;b=r}}else if(d<bd){bd=d;b=r}}return b||b2}
 const CONI=[[2,.58],[3,.28],[0,.06],[6,.08]],DECI=[[0,.38],[1,.34],[3,.06],[6,.12],[2,.1]],MIXT=[[0,.26],[1,.22],[2,.26],[3,.12],[6,.08],[1,.06]];
@@ -3064,6 +3061,7 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 /* ===== Développement : les dernières additions importantes ===== */
 const DEVNOTES=[
  ['Version 1.10 (en cours)',[
+  '<b>Caméra</b> : on peut de nouveau placer la caméra un peu en dehors de la carte (retrait de la limite en losange ajoutée en 1.8).',
   '<b>Vision</b> : le champ de vision de toutes les unités et de tous les bâtiments augmente encore de 25 % (en tout, 1,56 fois la vision d’origine).'
  ]],
  ['Version 1.9 (25 décembre)',[
