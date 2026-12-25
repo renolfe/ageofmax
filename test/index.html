@@ -394,7 +394,10 @@ const camCtr=(wx,wy,dx=0,dy=0)=>{cam.x=PX(wx,wy)-VW/ZM/2+dx;cam.y=PY(wx,wy)-VH/Z
 const onScr=(x,y,mx=0,my=mx)=>{const p=PX(x,y),q=PY(x,y);return p>=cam.x-mx&&p<=cam.x+WV+mx&&q>=cam.y-my&&q<=cam.y+HV+my};
 const ZMAX=6;/* zoom normal maximal (le zoom libre va plus loin) */ const minZ=()=>{if(FREEZ)return .04;const b=pBox();return Math.max(.5,VW/(b.x1-b.x0),VH/(b.y1-b.y0))};
 const BOTM=150;/* marge sous la carte (px écran) : le bas de la carte peut passer au-dessus du minimap et du panneau */
-const clampCam=()=>{if(ZM<minZ())ZM=minZ();WV=VW/ZM;HV=VH/ZM;{const b=pBox();cam.x=WV>=b.x1-b.x0?(b.x0+b.x1-WV)/2:Math.max(b.x0,Math.min(b.x1-WV,cam.x));cam.y=HV-BOTM/ZM>=b.y1-b.y0?(b.y0+b.y1-HV+BOTM/ZM)/2:Math.max(b.y0,Math.min(b.y1-HV+BOTM/ZM,cam.y))}};
+const clampCam=()=>{if(ZM<minZ())ZM=minZ();WV=VW/ZM;HV=VH/ZM;{const b=pBox();cam.x=WV>=b.x1-b.x0?(b.x0+b.x1-WV)/2:Math.max(b.x0,Math.min(b.x1-WV,cam.x));cam.y=HV-BOTM/ZM>=b.y1-b.y0?(b.y0+b.y1-HV+BOTM/ZM)/2:Math.max(b.y0,Math.min(b.y1-HV+BOTM/ZM,cam.y))}
+ if(ISO&&typeof WW!='undefined'){/* losange : le centre de l'écran reste dans la carte (sinon, sur un écran étroit, on voyait surtout du vide hors du losange) */
+  const hc=(HV-BOTM/ZM)/2,cx=cam.x+WV/2,cy=cam.y+hc,wx=WXf(cx,cy),wy=WYf(cx,cy),ex=Math.max(0,Math.min(WW,wx)),ey=Math.max(0,Math.min(WH,wy));
+  if(ex!==wx||ey!==wy){cam.x+=PX(ex,ey)-cx;cam.y+=PY(ex,ey)-cy}}};
 function setZoom(z,sx,sy){const wx=sx/ZM+cam.x,wy=sy/ZM+cam.y;ZM=Math.max(minZ(),Math.min(FREEZ?16:ZMAX,z));cam.x=wx-sx/ZM;cam.y=wy-sy/ZM;clampCam();updMouse()}
 function nearRes(p,k,ex){let b=null,bd=1e9,b2=null,bd2=1e9;for(const r of R)if(r.k==k&&r.amt>0&&!(ex&&ex.includes(r))){const d=D(p,r);if(k=='t'){if(d<bd2){bd2=d;b2=r}if(d<bd&&accPts(r).length){bd=d;b=r}}else if(d<bd){bd=d;b=r}}return b||b2}
 const CONI=[[2,.58],[3,.28],[0,.06],[6,.08]],DECI=[[0,.38],[1,.34],[3,.06],[6,.12],[2,.1]],MIXT=[[0,.26],[1,.22],[2,.26],[3,.12],[6,.08],[1,.06]];
@@ -3055,7 +3058,8 @@ const DEVNOTES=[
  ['Version 1.8 (en cours)',[
   '<b>Musique libre de droits</b> : les pièces Epidemic Sound sont retirées. La musique est maintenant « The Britons » de Kevin MacLeod (freepd.com, licence CC0), en boucle au menu et en jeu.',
   '<b>Multijoueur par lien</b> (page en ligne seulement) : l’hôte reçoit un lien d’invitation à envoyer à ses amis ; il les connecte automatiquement, sans copier-coller de codes. Un service public gratuit (PeerJS) sert seulement à mettre les joueurs en relation, puis la partie passe par la connexion directe habituelle. La connexion par codes reste disponible (section « avancé »).',
-  '<b>Salle d’attente de l’invité</b> : une fois connecté par le lien, l’invité voit le salon de la partie (carte, joueurs) et règle lui-même son nom, sa couleur et son équipe avant le lancement. Le lien s’ouvre directement pré-rempli.',
+  '<b>Salle d’attente de l’invité</b> : une fois connecté par le lien, l’invité voit le même écran de préparation que l’hôte (carte, dévoilement, ressources, joueurs) et règle lui-même son nom, sa couleur et son équipe avant le lancement. Le lien s’ouvre directement pré-rempli.',
+  '<b>Caméra en losange</b> : le centre de l’écran reste dans la carte, ce qui évite de voir surtout du vide dans les coins, notamment sur téléphone.',
   '<b>Hébergement sur GitHub Pages</b> : le jeu est maintenant aussi disponible sur une page en ligne normale. Le multijoueur y fonctionne directement dans le navigateur, sans télécharger de fichier ; l’écran Multijoueur s’adapte à ce mode.',
   '<b>Crédits</b> : nouveau bouton « Crédits » au menu principal et dans ☰ Menu, qui indique les personnes derrière le jeu, la provenance de la musique et sa licence.',
  ]],
@@ -3741,7 +3745,7 @@ $('mpb').onclick=()=>{mpClose();mpLobby('');if(!window.RTCPeerConnection){const 
 /* ═══ SALLE D'ATTENTE DE L'INVITÉ : l'hôte envoie l'état du lobby ; l'invité règle son nom, sa couleur et son équipe ═══ */
 var mpLobT=0;
 function mpLobbySend(now){clearTimeout(mpLobT);mpLobT=setTimeout(()=>{if(MP.role!='host'||MP.on||!MPS)return;
- const rows=MPS.map((x,r)=>({t:x.t,n:r?(x.n||''):myName(),c:x.c,tm:x.tm,d:x.d}));
+ const rows=MPS.map((x,r)=>({t:x.t,n:r?(x.n||''):myName(),c:x.c,tm:x.tm,d:x.d,r:x.r}));
  for(const p of (MP.peers||[])){if(!p.open||!p.dc||p.dc.readyState!='open')continue;try{p.dc.send(JSON.stringify({t:'lob',rows,you:p.i+1,size:CFG.size,known:CFG.known,res:CFG.res?1:0}))}catch(e){}}},now?0:120)}
 setInterval(()=>{if(MP.role=='host'&&!MP.on&&(MP.peers||[]).some(p=>p.open))mpLobbySend(1)},4000);/* battement : garde la connexion active (réseaux mobiles) et rafraîchit l'invité */
 function mpApplyPref(peer,m){const r=peer.i+1,sl=MPS&&MPS[r];if(!sl||sl.t!='h')return;
@@ -3754,18 +3758,35 @@ function mpGuestLob(m){MP.lob=m;MP.lobAt=Date.now();const e=$('mpl');if(!e||e.hi
  let c=$('mpgc'),g=$('mpglob');
  if(!g){c=document.createElement('div');c.id='mpgc';while(b.firstChild)c.appendChild(b.firstChild);g=document.createElement('div');g.id='mpglob';b.appendChild(c);b.appendChild(g);c.hidden=true;
   const nm=(()=>{try{return(localStorage.getItem('aom-name')||'').trim()}catch(x){return''}})();if(nm)mpPrefSend({n:nm.slice(0,16)})}
- if(g.contains(document.activeElement)&&document.activeElement.tagName=='INPUT'){return}/* on ne touche pas au champ que l'invité est en train de remplir */
- const you=m.you,me=m.rows[you]||{},sz=(SIZES.find(x=>x[0]==m.size)||SIZES[1])[1],kn=['Inconnue','Déjà explorée','Sans brouillard'][m.known]||'',used=new Set(m.rows.filter((x,j)=>j!=you&&x.t!='x').map(x=>x.c));
- const esc=t=>String(t).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[ch]);
- let h='<p><b>Tu es connecté ✔</b> : règle ton nom, ta couleur et ton équipe pendant que l’hôte prépare la partie.</p><p class="od" style="margin:0 0 6px">Carte : <b>'+esc(sz)+'</b> · Dévoilement : <b>'+esc(kn)+'</b> · Ressources : <b>'+(m.res?'élevées':'normales')+'</b></p><div style="display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 10px;align-items:center">';
- m.rows.forEach((x,r)=>{if(x.t=='x')return;const mine=r==you,nmv=x.n||(r?'Joueur '+(r+1):'Hôte'),ty=r==0?'Hôte':x.t=='h'?(mine?'Toi':'Humain'):'IA';
-  h+='<span class="lty">'+(mine?'<input id="mpgn" maxlength="16" spellcheck="false" style="width:120px" value="'+esc(x.n||'')+'" placeholder="Joueur '+(r+1)+'">':esc(nmv))+'</span><span style="color:#6b5a3a;font-size:12.5px">'+ty+'</span>';
-  if(mine){h+='<span id="mpgcols" style="display:flex;gap:4px;flex-wrap:wrap">'+PAL.map((q,ci)=>'<button type="button" class="sw'+(x.c==ci?' on':'')+(used.has(ci)?' used':'')+'" data-c="'+ci+'" title="'+esc(q[2])+(used.has(ci)?' (prise : les couleurs s’échangent)':'')+'" style="background:'+q[0]+';width:22px;height:22px;border:2px solid '+(x.c==ci?'#2b2418':'#a8997a')+';border-radius:50%;padding:0;cursor:pointer"></button>').join('')+'</span><select id="mpgt">'+Array.from({length:MAXP},(_,k)=>'<option value="'+k+'"'+(x.tm==k?' selected':'')+'>Équipe '+(k+1)+'</option>').join('')+'</select>'}
-  else h+='<span style="display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid #a8997a;background:'+PAL[x.c][0]+'"></span><span>Équipe '+(x.tm+1)+'</span>'});
- h+='</div>';g.innerHTML=h+'<p class="st" id="mpgs" style="margin-top:8px"></p>';
- const st=$('mps');if(st)g.appendChild(st);
- const ni=$('mpgn');if(ni){let tt=0;ni.oninput=()=>{clearTimeout(tt);tt=setTimeout(()=>{const v=ni.value.trim().slice(0,16);mpPrefSend({n:v});try{localStorage.setItem('aom-name',v)}catch(x){}},300)}}
- g.querySelectorAll('#mpgcols button').forEach(bt=>{bt.onclick=()=>mpPrefSend({c:+bt.dataset.c})});const tsel=$('mpgt');if(tsel)tsel.onchange=()=>mpPrefSend({tm:+tsel.value})}
+ const act=document.activeElement;if(g.contains(act)&&act.tagName=='INPUT')return;/* on ne touche pas au champ que l'invité est en train de remplir */
+ if(g.querySelector('.cpop'))return;
+ const you=m.you,kn=['Inconnue','Déjà explorée','Sans brouillard'],esc=t=>String(t).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[ch]);
+ const mk=(t,cl)=>{const x=document.createElement(t);if(cl)x.className=cl;return x};
+ const opt=(title,list,cur,extra)=>{const r=mk('div','mrow'),bb=mk('b');bb.textContent=title;r.appendChild(bb);const v=mk('div','slot');list.forEach(x=>{const bt=mk('button',cur(x[0])?'':'alt');bt.textContent=x[1];bt.disabled=true;bt.style.cursor='default';v.appendChild(bt)});r.appendChild(v);if(extra){const l=mk('span','lb');l.textContent=extra;r.appendChild(l)}return r};
+ const nAct=m.rows.filter(x=>x.t!='x').length;
+ g.innerHTML='';
+ const intro=mk('p');intro.innerHTML='<b>Tu es connecté ✔</b> : règle ton nom, ta couleur et ton équipe. L’hôte choisit la carte et lance la partie.';g.appendChild(intro);
+ g.appendChild(opt('Taille de la carte',SIZES.map(x=>[x[0],x[1]]),k=>m.size==k,'Choisie par l’hôte. '+szTxt(Math.max(2,nAct),m.size)));
+ g.appendChild(opt('Dévoilement de la carte',kn.map((n,k)=>[k,n]),k=>m.known==k));
+ g.appendChild(opt('Ressources de départ',[[0,'Normales'],[1,'Élevées (1000 or, 1000 bois)']],k=>!!m.res==!!k));
+ const jr=mk('div','mrow'),jb=mk('b');jb.textContent='Joueurs';jr.appendChild(jb);
+ const gr=mk('div');gr.id='mplob';jr.appendChild(gr);g.appendChild(jr);
+ ['Nom','Type','Race','Couleur','Équipe'].forEach(h=>{const x=mk('span','lh');x.textContent=h;gr.appendChild(x)});
+ m.rows.forEach((x,r)=>{if(x.t=='x')return;const mine=r==you;
+  const ni=mk('input','nin');ni.maxLength=16;ni.spellcheck=false;ni.setAttribute('aria-label','Nom du joueur '+(r+1));
+  if(mine){ni.id='mpgn';ni.value=x.n||'';ni.placeholder='Joueur '+(r+1);let tt=0;ni.oninput=()=>{clearTimeout(tt);tt=setTimeout(()=>{const v=ni.value.trim().slice(0,16);mpPrefSend({n:v});try{localStorage.setItem('aom-name',v)}catch(q){}},300)}}
+  else{ni.value=x.n||(r?'Joueur '+(r+1):'Hôte');ni.disabled=true}
+  gr.appendChild(ni);
+  const ty=mk('span','lty');ty.textContent=r==0?'Hôte':x.t=='h'?(mine?'Toi':'Humain (ami)'):'IA '+((DIFFS[x.d]||{n:''}).n||'').toLowerCase();gr.appendChild(ty);
+  const rc=mk('span','lty'),rs=mk('select');RACES.forEach(([v,n])=>{const o=mk('option');o.value=v;o.textContent=n;rs.appendChild(o)});rs.disabled=true;rc.appendChild(rs);gr.appendChild(rc);
+  const cw=mk('span','cw'),cb=mk('button','cb');cb.style.background=PAL[x.c][0];cb.title='Couleur : '+PAL[x.c][2]+(mine?' (cliquer pour changer)':'');
+  if(mine){cb.onclick=ev=>{ev.stopPropagation();const old=cw.querySelector('.cpop');document.querySelectorAll('#mplob .cpop').forEach(q=>q.remove());if(old)return;const pp=mk('span','cpop');PAL.forEach((cc,ci)=>{const o=m.rows.some((q,j)=>j!=you&&q.t!='x'&&q.c==ci),bt=mk('button','sw'+(x.c==ci?' on':'')+(o?' used':''));bt.style.background=cc[0];bt.title=cc[2]+(o?' (prise par un autre joueur : les couleurs s’échangent)':'');bt.onclick=e2=>{e2.stopPropagation();pp.remove();mpPrefSend({c:ci})};pp.appendChild(bt)});cw.appendChild(pp);const rr=cb.getBoundingClientRect();pp.style.position='fixed';pp.style.left=Math.max(8,Math.min(innerWidth-8-pp.offsetWidth,rr.left+rr.width/2-pp.offsetWidth/2))+'px';pp.style.top=(rr.bottom+6)+'px';pp.style.transform='none'}}
+  else{cb.disabled=true;cb.style.cursor='default'}
+  cw.appendChild(cb);gr.appendChild(cw);
+  const tm=mk('select');for(let k=0;k<MAXP;k++){const o=mk('option');o.value=k;o.textContent='Équipe '+(k+1);tm.appendChild(o)}tm.value=x.tm;if(mine)tm.onchange=()=>mpPrefSend({tm:+tm.value});else tm.disabled=true;gr.appendChild(tm)});
+ const st=mk('p','st');st.id='mpgs';g.appendChild(st);
+ const wb=mk('div'),go=mk('button');go.disabled=true;go.textContent='⏳ En attente du lancement par l’hôte…';wb.appendChild(go);g.appendChild(wb);
+ if(!MP._gdoc){MP._gdoc=1;document.addEventListener('click',()=>document.querySelectorAll('#mpglob .cpop').forEach(q=>q.remove()))}}
 setInterval(()=>{if(MP.role=='guest'&&!MP.on&&MP.lob&&MP.dc&&MP.dc.readyState=='open'&&$('mpglob')){const t=Date.now()-(MP.lobAt||0),e=$('mpgs');if(e){e.textContent=t>16000?'⚠ Plus de nouvelles de l’hôte depuis '+Math.round(t/1000)+' s : la connexion est peut-être perdue.':'';e.style.color=t>16000?'#a02a1a':''}}},2000);
 /* ═══ INVITATION PAR LIEN (page en ligne seulement) : PeerJS sert uniquement à échanger les deux codes de connexion à la place des joueurs ; la partie elle-même passe toujours par la connexion directe habituelle ═══ */
 var PJ={lib:null,host:null,guest:null};
