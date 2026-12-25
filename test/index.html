@@ -137,7 +137,7 @@ html.cp,html.cp body{overflow:hidden;height:100%}body{-webkit-user-select:none;u
 </main>
 <script>
 const $=i=>document.getElementById(i),C=$('c'),X=C.getContext('2d'),XG=X,M=$('mm'),Y=M.getContext('2d');
-const VER='1.9-test';/* numéro de version : +1 à chaque publication en prod (le fichier Test affiche « -test ») */
+const VER='1.10-test';/* numéro de version : +1 à chaque publication en prod (le fichier Test affiche « -test ») */
 {const w=document.getElementById('wip');if(w)w.textContent='En développement · v'+VER}
 const G=30;let ZM=1,WV=960,HV=540,VW=960,VH=540,WW=1800,WH=1100,FW=60,FH=37,MW=180,MH=110;
 /* ═══════════ ÉQUILIBRAGE ═══════════
@@ -1281,8 +1281,8 @@ function tick(dt){
  else if(!B.some(b=>b.k=='h'&&al(b.team))){VT=3;VO='Ton camp est tombé';say('Ton dernier fort ou château est tombé !')}
  fog();
 }
-/* champs de vision : ouvriers 120, soldats 170 (archers 180, catapultes 210), tour 300, château 320 */
-const VISK=1.25;/* tous les champs de vision : +25 % */ const vrU=u=>VISK*(BAL.vis[u.k]||BAL.vis.def)*(u.k=='a'?1+BAL.rsVis*rsL(u.team,'fp'):1),vrB=b=>VISK*(b.k=='w'||b.k=='q'?BAL.vis.bW:b.k=='h'?BAL.vis.bH*(1+BAL.rsVis*rsL(b.team,'fp')):b.k=='t'?BAL.vis.bT*(1+BAL.rsVis*rsL(b.team,'fp')):BAL.vis.bDef);
+/* champs de vision de base : ouvriers 120, soldats 170 (archers 180, catapultes 210), tour 300, château 320 ; multipliés par VISK */
+const VISK=1.5625;/* tous les champs de vision : +25 % (v1.6), puis encore +25 % (v1.10) : 1,25 × 1,25 */ const vrU=u=>VISK*(BAL.vis[u.k]||BAL.vis.def)*(u.k=='a'?1+BAL.rsVis*rsL(u.team,'fp'):1),vrB=b=>VISK*(b.k=='w'||b.k=='q'?BAL.vis.bW:b.k=='h'?BAL.vis.bH*(1+BAL.rsVis*rsL(b.team,'fp')):b.k=='t'?BAL.vis.bT*(1+BAL.rsVis*rsL(b.team,'fp')):BAL.vis.bDef);
 /* vision : les arbres bloquent la vue des unités au sol et des petits bâtiments (rayons lancés depuis l'unité) ; forts, châteaux, tours et dragons voient par-dessus */
 var TG=null,TGn=-1,TGt=-9;
 function tgBuild(){TG=new Array(FW*FH);for(const r of R){if(r.k!='t'||r.amt<=0)continue;const tr=r.v==6?16:11,c0=Math.max(0,(r.x-tr)/G|0),c1=Math.min(FW-1,(r.x+tr)/G|0),r0=Math.max(0,(r.y-tr)/G|0),r1=Math.min(FH-1,(r.y+tr)/G|0);r._tr=tr;for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++){const i=cy*FW+cx;(TG[i]||(TG[i]=[])).push(r)}}TGn=R.length;TGt=clock}
@@ -3063,7 +3063,10 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 /*DEV_BEGIN*/
 /* ===== Développement : les dernières additions importantes ===== */
 const DEVNOTES=[
- ['Version 1.9 (en cours)',[
+ ['Version 1.10 (en cours)',[
+  '<b>Vision</b> : le champ de vision de toutes les unités et de tous les bâtiments augmente encore de 25 % (en tout, 1,56 fois la vision d’origine).'
+ ]],
+ ['Version 1.9 (25 décembre)',[
   '<b>Apparition des unités</b> : les unités sortent maintenant en bas du bâtiment (à l’écran) au lieu du côté gauche. Avec un point de ralliement, elles sortent du côté le plus proche de celui-ci ; un côté bloqué par un autre bâtiment est sauté.',
   '<b>Plus de musique</b> : deux pièces de Kevin MacLeod s’ajoutent à « The Britons » (« Crusade - Heavy Industry » et « The Ice Giants », licence CC BY 4.0) ; elles tournent en rotation, dans un ordre de départ aléatoire. Seule la pièce en cours et la suivante sont chargées en mémoire ; la plus longue (9 min) est exclue sur téléphone.',
   '<b>Crédits</b> : la rubrique « Sons » est fusionnée dans « Programmation, graphismes et sons », et les deux nouvelles pièces sont créditées avec leur licence.'
