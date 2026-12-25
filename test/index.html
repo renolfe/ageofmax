@@ -3639,7 +3639,9 @@ function mpElimMe(){FOGOFF=1;const m='Ton camp est tombé. Tu observes la partie
 function mpPeerLost(p){p.live=0;RTS=RTS.filter(t=>t!==p.team);
  if(CFG.mode=='1v1'){chatAdd('','Connexion perdue.',1);fin('Victoire ! (l’adversaire s’est déconnecté)');return}
  const m=mpName(p.team)+' s’est déconnecté : l’IA prend sa place.';chatAdd('',m,1);mpSend({t:'sys',m})}
-function mpPC(){let pc;try{pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]})}catch(e){pc=new RTCPeerConnection()}return pc}
+/* page en ligne : on ajoute le relais TURN public de PeerJS (utilisé seulement si la connexion directe est impossible : réseaux d'entreprise, certains routeurs) */
+const MP_ICE=()=>({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}].concat(HOSTED?[{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]:[])});
+function mpPC(){let pc;try{pc=new RTCPeerConnection(MP_ICE())}catch(e){pc=new RTCPeerConnection()}return pc}
 function mpGather(pc){return new Promise(res=>{if(pc.iceGatheringState=='complete')return res();const f=()=>{if(pc.iceGatheringState=='complete'){pc.removeEventListener('icegatheringstatechange',f);res()}};pc.addEventListener('icegatheringstatechange',f);setTimeout(res,7000)})}
 function mpDC(dc,peer){if(peer)peer.dc=dc;else MP.dc=dc;
  dc.onopen=()=>{if(peer){peer.open=1;mpSt(peer.i,'Connecté ✔',1);mpGoChk()}else mpStat('Connecté ✔ — en attente du lancement par l’hôte…',1)};
@@ -3736,7 +3738,7 @@ $('mpb').onclick=()=>{mpClose();mpLobby('');if(!window.RTCPeerConnection){const 
 /* ═══ INVITATION PAR LIEN (page en ligne seulement) : PeerJS sert uniquement à échanger les deux codes de connexion à la place des joueurs ; la partie elle-même passe toujours par la connexion directe habituelle ═══ */
 var PJ={lib:null,host:null,guest:null};
 function pjLoad(){return PJ.lib||(PJ.lib=new Promise((ok,ko)=>{if(window.Peer)return ok(window.Peer);const sc=document.createElement('script');sc.src='peerjs.min.js';sc.onload=()=>window.Peer?ok(window.Peer):ko(new Error('bibliothèque absente'));sc.onerror=()=>ko(new Error('chargement impossible'));document.head.appendChild(sc)}).catch(e=>{PJ.lib=null;throw e}))}
-function pjOpts(){/* __PEERCFG : réglage de test seulement ; sinon, service public par défaut de PeerJS (ne rien passer : une valeur « undefined » écraserait ses réglages par défaut) */const o={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}},c=window.__PEERCFG;if(c)for(const k of ['host','port','path','secure'])if(c[k]!==undefined)o[k]=c[k];return o}
+function pjOpts(){/* __PEERCFG : réglage de test seulement ; sinon, service public par défaut de PeerJS (ne rien passer : une valeur « undefined » écraserait ses réglages par défaut) */const o={},c=window.__PEERCFG;if(c)for(const k of ['host','port','path','secure'])if(c[k]!==undefined)o[k]=c[k];return o}
 const pjId=()=>{const A='abcdefghjkmnpqrstuvwxyz23456789';let r='aom-';for(let i=0;i<6;i++)r+=A[Math.floor(Math.random()*A.length)];return r};
 const pjErr=e=>e&&(e.type||e.message)||String(e);
 function pjStop(){for(const k of ['host','guest']){const o=PJ[k];PJ[k]=null;if(o&&o.peer){try{o.peer.destroy()}catch(e){}}}}
@@ -3773,8 +3775,8 @@ async function pjGuestJoin(raw){if(!HOSTED)return;let id=String(raw||'').trim();
  try{const P=await pjLoad();const peer=await pjOpen(P,'');if(PJ.guest!==me){try{peer.destroy()}catch(e){}return}me.peer=peer;
   peer.on('error',e=>{fail(e&&e.type=='peer-unavailable'?'Hôte introuvable : vérifie le lien (l’hôte doit avoir ouvert l’écran « Créer une partie »).':'Service d’invitation : '+pjErr(e))});
   const c=peer.connect(id,{reliable:true});
-  const tm=setTimeout(()=>fail('L’hôte ne répond pas. Vérifie le lien, ou utilise la connexion par codes.'),25000);
-  c.on('open',()=>c.send({t:'hi',v:VER}));
+  let linked=0;const tm=setTimeout(()=>fail(linked?'L’hôte ne répond pas (liaison établie, mais pas de réponse). Vérifie qu’il est bien sur l’écran « Créer une partie », ou utilise la connexion par codes.':'Impossible d’établir la liaison avec l’hôte : ton réseau ou le sien la bloque peut-être. Essaie un autre réseau, ou la connexion par codes.'),30000);
+  c.on('open',()=>{linked=1;c.send({t:'hi',v:VER})});
   c.on('data',async m=>{if(!m||typeof m!='object')return;
    if(m.t=='no'){clearTimeout(tm);fail(String(m.r||'Refusé par l’hôte.').slice(0,200))}
    else if(m.t=='offer'&&typeof m.code=='string'){clearTimeout(tm);$('mph').value=m.code;mpStat('Préparation de la connexion…',0);await mpGuestJoin();const ans=$('mpr').value;if(!ans)return fail('Code de l’hôte invalide.');
