@@ -955,7 +955,14 @@ function rallyOrder(u,r,k){u.oq=[];if(k=='w'){const d=r.dep||(r.bld&&r.bld.bt<=0
  u.o={k:'move',x:r.x+(Math.random()-.5)*30,y:r.y+(Math.random()-.5)*30}}
 function dropOff(u){if(ST[u.team]){const q=u.carry*(u.team==0?1:(DFP[u.team]||DF).eco);if(u.ct=='g')ST[u.team].g+=q;else ST[u.team].w+=q}if(al(u.team))ptx(u.x,u.y-16,'+'+u.carry,u.ct=='g'?'#ffd84a':'#e0b070');if(u.team==0){if(u.ct=='g')gold+=u.carry;else wood+=u.carry}else{if(u.ct=='g')AG[u.team]+=u.carry*(DFP[u.team]||DF).eco;else AW[u.team]+=u.carry*(DFP[u.team]||DF).eco}u.carry=0}
 const accepts=(b,u)=>b.bt<=0&&b.hp>0&&(b.k=='h'||(b.k=='s'&&u.ct=='t')||(b.k=='n'&&u.ct=='g'));
-function spawn(b,k){snd('spawn',b.team==0?null:b.x,b.y);const u=mkU(b.team,k,b.x+(b.x<WW/2?1:-1)*(b.r+10),b.y+b.r*.6+Math.random()*30);U.push(u);if(ST[b.team]){if(k=='w')ST[b.team].mkw++;else ST[b.team].mk++}if(k=='d'){u.fc=b.x<WW/2?1:-1;if(b.team==0)snd('roar',u.x,u.y)}sparks(u.x,u.y+4,['#d8cdb0','#b8aa88'],6,25,.5,0,2);
+/* point d'apparition d'une unité : par défaut en bas du bâtiment (à l'écran, donc le coin sud en isométrique) ; avec un point de ralliement, du côté le plus proche de celui-ci. Un côté bloqué par un autre bâtiment est sauté. */
+function spawnPt(b){const f=fp(b),hw=f[0]+4,hu=-f[1],hd=f[2],S=.7071;
+ let dirs=GISO?[[S,S],[-S,S],[S,-S],[-S,-S]]:[[0,1],[-1,0],[1,0],[0,-1]];/* bas, gauche, droite, haut (à l'écran) */
+ if(b.rally&&isH(b.team)&&typeof b.rally.x=='number'){const rx=b.rally.x-b.x,ry=b.rally.y-b.y,L=Math.hypot(rx,ry);if(L>20)dirs=dirs.map(d=>[(d[0]*rx+d[1]*ry)/L,d]).sort((p,q)=>q[0]-p[0]).map(p=>p[1])}
+ for(const d of dirs){const t=Math.min(hw/(Math.abs(d[0])||1e-6),(d[1]>0?hd:hu)/(Math.abs(d[1])||1e-6))+12+Math.random()*14,j=(Math.random()-.5)*26,x=Math.max(12,Math.min(WW-12,b.x+d[0]*t-d[1]*j)),y=Math.max(12,Math.min(WH-12,b.y+d[1]*t+d[0]*j));
+  if(!B.some(z=>{if(z===b||z.hp<=0||z.k=='w'||z.k=='q')return false;const g=fp(z);return Math.abs(x-z.x)<g[0]+5&&y>z.y+g[1]-5&&y<z.y+g[2]+5}))return[x,y]}
+ return[b.x+(b.x<WW/2?1:-1)*(b.r+10),b.y+b.r*.6+Math.random()*30]}
+function spawn(b,k){snd('spawn',b.team==0?null:b.x,b.y);const sp=spawnPt(b),u=mkU(b.team,k,sp[0],sp[1]);U.push(u);if(ST[b.team]){if(k=='w')ST[b.team].mkw++;else ST[b.team].mk++}if(k=='d'){u.fc=b.x<WW/2?1:-1;if(b.team==0)snd('roar',u.x,u.y)}sparks(u.x,u.y+4,['#d8cdb0','#b8aa88'],6,25,.5,0,2);
  if(!isH(b.team)){if(k=='w'){const S=aiS(b.team),ws=U.filter(x=>x.team==b.team&&x.k=='w'&&x!==u),wt=ws.filter(x=>x.o&&x.o.t&&x.o.t.k=='t').length<(ws.length+1)*S.wf?'t':'g';if(!aiAssign(u,wt))aiAssign(u,wt=='t'?'g':'t')}else{const S=aiS(b.team),r=S.rally||BP[b.team];u.o={k:'move',x:r[0]+(Math.random()-.5)*80,y:r[1]+(Math.random()-.5)*80}}}
  else if(b.rally)rallyOrder(u,b.rally,k)}
 /* ===== IA : économie, constructions, fortifications, armée variée, défense et vagues d'attaque ===== */
@@ -3057,6 +3064,7 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 /* ===== Développement : les dernières additions importantes ===== */
 const DEVNOTES=[
  ['Version 1.9 (en cours)',[
+  '<b>Apparition des unités</b> : les unités sortent maintenant en bas du bâtiment (à l’écran) au lieu du côté gauche. Avec un point de ralliement, elles sortent du côté le plus proche de celui-ci ; un côté bloqué par un autre bâtiment est sauté.',
   '<b>Plus de musique</b> : trois pièces de Kevin MacLeod s’ajoutent à « The Britons » (« Crusade - Heavy Industry », « The Ice Giants », « Ascending the Vale », licence CC BY 4.0) ; elles tournent en rotation, dans un ordre de départ aléatoire. Seule la pièce en cours et la suivante sont chargées en mémoire ; la plus longue (9 min) est exclue sur téléphone.',
   '<b>Crédits</b> : la rubrique « Sons » est fusionnée dans « Programmation, graphismes et sons », et les trois nouvelles pièces sont créditées avec leur licence.'
  ]],
