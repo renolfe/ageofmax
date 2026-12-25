@@ -8,6 +8,7 @@ holder. Playing the game and sharing links to it is welcome.
 
 Third-party material keeps its own licence (see CREDITS.md):
 - Music "The Britons" by Kevin MacLeod (freepd.com), CC0 1.0 Universal.
+- PeerJS (peerjs.min.js), MIT License, see test/peerjs.LICENSE.
 
 ---
 Droits d'auteur (c) 2026 Maxime Gouin. Tous droits réservés.
