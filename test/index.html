@@ -3829,7 +3829,7 @@ async function pjGuestJoin(raw){if(!HOSTED)return;let id=String(raw||'').trim();
  try{const P=await pjLoad();const peer=await pjOpen(P,'');if(PJ.guest!==me){try{peer.destroy()}catch(e){}return}me.peer=peer;
   peer.on('error',e=>{fail(e&&e.type=='peer-unavailable'?'Hôte introuvable : vérifie le lien (l’hôte doit avoir ouvert l’écran « Créer une partie »).':'Service d’invitation : '+pjErr(e))});
   const c=peer.connect(id,{reliable:true});
-  let linked=0;const tm=setTimeout(()=>fail(linked?'L’hôte ne répond pas (liaison établie, mais pas de réponse). Vérifie qu’il est bien sur l’écran « Créer une partie », ou utilise la connexion par codes.':'Impossible d’établir la liaison avec l’hôte : ton réseau ou le sien la bloque peut-être. Essaie un autre réseau, ou la connexion par codes.'),30000);
+  let linked=0;const tm=setTimeout(()=>fail(linked?'L’hôte ne répond pas (liaison établie, mais pas de réponse). Vérifie qu’il est bien sur l’écran « Créer une partie », ou utilise la connexion par codes.':'Impossible d’établir la liaison avec l’hôte : ton réseau ou le sien la bloque peut-être. Essaie un autre réseau, ou la connexion par codes.'+(linked?'':mpDiag(c.peerConnection||{}))),30000);
   c.on('open',()=>{linked=1;c.send({t:'hi',v:VER})});
   c.on('data',async m=>{if(!m||typeof m!='object')return;
    if(m.t=='no'){clearTimeout(tm);fail(String(m.r||'Refusé par l’hôte.').slice(0,200))}
