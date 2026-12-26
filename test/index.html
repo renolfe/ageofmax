@@ -215,15 +215,15 @@ html:not(.cl) #ld>div:last-of-type{border:5px solid rgba(90,55,20,.25)!important
 /* minicarte intégrée au panneau du bas (ordinateur) */
 html.mmd:not(.cl) #dock>#mm{position:absolute;left:28px;top:50%;transform:translateY(-50%);bottom:auto;width:var(--mmw);max-width:none;min-width:0;border:0;outline:0;box-shadow:none;border-radius:0;filter:drop-shadow(0 0 1px #2e2014) drop-shadow(0 0 2px #d2a94a) drop-shadow(0 3px 4px rgba(40,20,5,.55))}
 html.mmd:not(.cl):not(.cp):not(.pt) #dock{padding-left:calc(var(--mmw) + 36px)}
-html.mmd:not(.cl):not(.cp):not(.pt) #ct button{width:80px;height:80px;padding:3px 2px 2px;font-size:10.5px}
-html.mmd:not(.cl):not(.cp):not(.pt) #ct button .ic{height:34px;font-size:24px}
-html.mmd:not(.cl):not(.cp):not(.pt) #ct button .ic canvas{width:34px;height:34px}
+html.mmd:not(.cl):not(.cp):not(.pt) #ct button{width:76px;height:70px;padding:2px 2px 2px;font-size:10px}
+html.mmd:not(.cl):not(.cp):not(.pt) #ct button .ic{height:28px;font-size:21px}
+html.mmd:not(.cl):not(.cp):not(.pt) #ct button .ic canvas{width:28px;height:28px}
 #ct button[data-k] .pr{display:none}
 /* menu d'accueil : titre et bouton Jouer plus grands */
 #menu h1{font-size:clamp(34px,5.6vh,58px)!important;margin:0 0 2px!important}
 #menu #go{font-size:clamp(20px,3.1vh,30px)!important;padding:clamp(7px,1.3vh,13px) clamp(34px,5.5vh,56px)!important;margin-top:6px!important}
 @media (max-height:520px){#menu h1{font-size:26px!important}#menu #go{font-size:18px!important;padding:6px 26px!important}}
-html.mmd{--mmw:clamp(170px,calc(170px + (100vw - 1280px)*.234),330px)}
+html.mmd{--mmw:clamp(160px,calc(160px + (100vw - 1280px)*.08),215px)}
 html.mmd:not(.cl):not(.cp):not(.pt) #ct .lb{display:none}
 html.mmd:not(.cp) #ip{left:10px}
 .bi{width:1.3em;height:1.3em;vertical-align:-.3em;margin-right:6px;flex:none}
@@ -2019,7 +2019,7 @@ function tileFix(b){let ic=b._ic;if(!ic||ic.parentNode!==b){ic=b._ic=ic||documen
  document.addEventListener('pointerdown',hide,true);addEventListener('scroll',hide,true);addEventListener('blur',hide)}
 function measureDock(){const ct=$('ct'),dk=$('dock');if(!BB.m)return;const saved=[...ct.childNodes],h0=ct.hidden,lb=document.createElement('span');lb.className='lb';lb.textContent='Construire :';
  dk.style.minHeight='';{const L=flatB()?[...BL.map(c=>BB[c[0]]),REPB,DECB,GARB,AMB,PTB,GRB]:[BACKB,...BL.map(c=>BB[c[0]])];L.forEach(tileFix);ct.replaceChildren(lb,...L)}ct.hidden=false;const rq=[...ct.querySelectorAll('.rq')],rh=rq.map(e=>e.hidden);rq.forEach(e=>e.hidden=false);const hw=ct.offsetHeight;rq.forEach((e,i)=>e.hidden=rh[i]);ct.replaceChildren(...saved);ct.hidden=h0;
- const cs=getComputedStyle(dk),chrome=['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce((t,k)=>t+(parseFloat(cs[k])||0),0);dk.style.minHeight=Math.max(hw+6+chrome,innerWidth>=1100?0:112,document.documentElement.classList.contains('mmd')?Math.round(($('mm').offsetHeight||0)+30):0)+'px';fitFS()}
+ const cs=getComputedStyle(dk),chrome=['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce((t,k)=>t+(parseFloat(cs[k])||0),0);dk.style.minHeight=Math.max(hw+16+chrome,innerWidth>=1100?0:112,document.documentElement.classList.contains('mmd')?Math.round(($('mm').offsetHeight||0)+30):0)+'px';fitFS()}
 function setupMob(){const mb=$('mb');mb.hidden=!MOB;mb.innerHTML='';if(!MOB)return;
  const mk=(t,f,id)=>{const b=document.createElement('button');{const i=t.indexOf(' ');b.innerHTML='<span>'+t.slice(0,i)+'</span><span class="t">'+t.slice(i)+'</span>';b.title=t.slice(i+1)}b.id=id||'';b.className='alt';b.onclick=f;mb.appendChild(b);return b};
  mk('⚔ Attaque-déplacement',()=>startAM());
