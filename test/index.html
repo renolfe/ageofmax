@@ -1930,7 +1930,7 @@ function tileFix(b){let ic=b._ic;if(!ic||ic.parentNode!==b){ic=b._ic=ic||documen
  document.addEventListener('pointerdown',hide,true);addEventListener('scroll',hide,true);addEventListener('blur',hide)}
 function measureDock(){const ct=$('ct'),dk=$('dock');if(!BB.m)return;const saved=[...ct.childNodes],h0=ct.hidden,lb=document.createElement('span');lb.className='lb';lb.textContent='Construire :';
  dk.style.minHeight='';{const L=flatB()?[...BL.map(c=>BB[c[0]]),REPB,DECB,GARB,AMB,PTB,GRB]:[BACKB,...BL.map(c=>BB[c[0]])];L.forEach(tileFix);ct.replaceChildren(lb,...L)}ct.hidden=false;const rq=[...ct.querySelectorAll('.rq')],rh=rq.map(e=>e.hidden);rq.forEach(e=>e.hidden=false);const hw=ct.offsetHeight;rq.forEach((e,i)=>e.hidden=rh[i]);ct.replaceChildren(...saved);ct.hidden=h0;
- dk.style.minHeight=Math.max(hw+3,innerWidth>=1100?0:112)+'px';fitFS()}
+ const cs=getComputedStyle(dk),chrome=['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce((t,k)=>t+(parseFloat(cs[k])||0),0);dk.style.minHeight=Math.max(hw+3+chrome,innerWidth>=1100?0:112)+'px';fitFS()}
 function setupMob(){const mb=$('mb');mb.hidden=!MOB;mb.innerHTML='';if(!MOB)return;
  const mk=(t,f,id)=>{const b=document.createElement('button');{const i=t.indexOf(' ');b.innerHTML='<span>'+t.slice(0,i)+'</span><span class="t">'+t.slice(i)+'</span>';b.title=t.slice(i+1)}b.id=id||'';b.className='alt';b.onclick=f;mb.appendChild(b);return b};
  mk('⚔ Attaque-déplacement',()=>startAM());
