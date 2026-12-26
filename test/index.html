@@ -1508,8 +1508,8 @@ function quUI(){syncSel();const q=$('qu'),bs=selBs.filter(b=>b.bt<=0&&hasQ(b));
   const qico=x=>{if(x.l=='up')return '<i class="qe">⬆</i>';if(!x.l){const im=ipUIc(x.k);return im?'<img alt="" src="'+im+'">':'<i class="qe">'+((typeof UIE!='undefined'&&UIE[x.k])||'▫')+'</i>'}const e=RIE[x.l]||'📜';return '<i class="qe">'+(e=='<svg-g>'?RSV.g:e=='<svg-w>'?RSV.w:e)+'</i>'};
   const qbtn=(b,i,n)=>{const e=document.createElement('button'),f=document.createElement('i'),s=document.createElement('span'),last=i+n-1;e.className='alt qs qg';f.className='qf';s.className='qic';s.innerHTML=qico(b.q[i])+(n>1?'<b class="qn">× '+n+'</b>':'');e.title=qLabel(b,i)+(n>1?' × '+n:'')+' — clic : annuler'+(n>1?' la dernière':'')+' et récupérer les ressources';e.append(f,s);e.onclick=()=>cancelQ(b,last);if(i==0)qfill.push([f,b]);return e};
   const grp=b=>{const L=[];for(let i=0;i<b.q.length;){let n=1;const x=b.q[i];if(!x.l)while(i+n<b.q.length&&!b.q[i+n].l&&b.q[i+n].k==x.k)n++;L.push(qbtn(b,i,n));i+=n}return L};
-  {let n=0;for(const b of bs){if(n>=20)break;const g=grp(b);n+=g.length;els.push(...g)}if(!n){const e=document.createElement('div');e.className='qs empty';e.textContent='vide';els.push(e)}}
-  q.replaceChildren(...els)}
+  {let n=0;for(const b of bs){if(n>=20)break;const g=grp(b);n+=g.length;els.push(...g)}if(!n)els.length=0}
+  q.replaceChildren(...els);q.hidden=!els.length}
  for(const [f,b] of (qfill||[]))if(b.q.length)f.style.width=Math.min(100,b.p/b.q[0].t*100)+'%'}
 /* ===== statistiques de fin de partie ===== */
 var ST=[],TL=[],tlT=0;
@@ -3318,6 +3318,7 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 const DEVNOTES=[
  ['Version 1.12 (en cours)',[
   '<b>Cloche avec garnison</b> : un château ou une tour qui contient déjà des unités peut toujours sonner la cloche (R) pour rappeler d’autres ouvriers, tant qu’il reste de la place. Le bouton « Retourner au travail » s’affiche à côté de la cloche au lieu de la remplacer.',
+  '<b>File d’attente vide</b> : quand il n’y a rien dans la file, la ligne (titre et case « vide ») disparaît.',
   '<b>File d’attente en dessins</b> : chaque case montre le dessin de l’unité (ou l’icône de la recherche) au lieu du texte ; les unités identiques qui se suivent sont regroupées (× 5). Un clic annule la dernière unité du groupe et rembourse ; le nom est dans l’infobulle.',
   '<b>Signaux (flares)</b> : deux boutons ronds dans le coin bas gauche de la minicarte (toujours visibles ; sans allié, seul toi vois le signal). Blanc : un X blanc sur la minicarte et sur la carte, visible par tes alliés (repère général). Rouge : un X rouge qui demande à tes alliés d’attaquer là ; les alliés IA envoient leurs troupes libres à cet endroit. On clique le bouton, puis la minicarte ou la carte (Échap : annuler). En multijoueur, le signal est transmis aux alliés. Non testé avec de vrais joueurs.',
   '<b>File d’attente</b> : le titre ne répète plus « clic pour annuler ».',
