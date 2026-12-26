@@ -213,8 +213,18 @@ html:not(.cl) #ld>div:first-of-type::after{content:"❖";display:block;font-size
 html:not(.cl) #ld #ldt{font-style:italic;color:#7a4a1e;letter-spacing:.5px}
 html:not(.cl) #ld>div:last-of-type{border:5px solid rgba(90,55,20,.25)!important;border-top-color:#bb8c2b!important;border-right-color:#d2a94a!important;box-shadow:0 0 0 2px #2e2014,0 0 10px rgba(210,169,74,.5)}
 /* minicarte intégrée au panneau du bas (ordinateur) */
-html.mmd:not(.cl) #dock>#mm{position:absolute;left:28px;top:50%;transform:translateY(-50%);bottom:auto;width:var(--mmw);max-width:none;min-width:0;border:0;outline:0;box-shadow:none;border-radius:0;filter:drop-shadow(0 0 1px #2e2014) drop-shadow(0 0 2px #d2a94a) drop-shadow(0 3px 4px rgba(40,20,5,.55))}
-html.mmd:not(.cl):not(.cp):not(.pt) #dock{padding-left:calc(var(--mmw) + 36px)}
+/* trois panneaux en bas : minicarte (toujours là), infos de la sélection, actions ; chacun n'apparaît que s'il sert */
+html.mmd:not(.cl):not(.cp):not(.pt) #dock{position:fixed;left:0;right:0;bottom:var(--mh,30px);z-index:6;display:flex;flex-direction:row;align-items:flex-end;justify-content:flex-start;gap:10px;padding:0 14px 8px;min-height:0!important;background:none!important;border:0!important;box-shadow:none!important;pointer-events:none}
+html.mmd:not(.cl):not(.cp):not(.pt) #dock::before,html.mmd:not(.cl):not(.cp):not(.pt) #dock::after{display:none!important}
+html.mmd:not(.cl):not(.cp):not(.pt) #dock>*{pointer-events:auto}
+html.mmd:not(.cl):not(.cp):not(.pt) #dock>#mm,html.mmd:not(.cl):not(.cp):not(.pt) #dock>#ip,html.mmd:not(.cl):not(.cp):not(.pt) #dock>#act{position:relative;left:auto;bottom:auto;top:auto;transform:none;box-sizing:content-box;margin:0;color:#2b1c08;background:var(--noise),radial-gradient(ellipse at 50% 0%,#ecdcab 0%,#d9c48f 55%,#c3aa70 100%);border:3px solid #4a2f14;border-radius:7px;box-shadow:0 0 0 2px #d2a94a,0 5px 16px rgba(0,0,0,.55),inset 0 0 34px rgba(110,70,25,.28);filter:none;outline:0}
+html.mmd:not(.cl):not(.cp):not(.pt) #dock>#mm{width:var(--mmw);height:auto;padding:8px;flex:none}
+html.mmd:not(.cl):not(.cp):not(.pt) #dock>#mm{background:radial-gradient(ellipse at 50% 0%,#ecdcab 0%,#d9c48f 55%,#c3aa70 100%)!important;border:3px solid #4a2f14!important;border-radius:7px!important}
+html.mmd:not(.cl):not(.cp):not(.pt) #dock>#ip{width:232px;flex:none;padding:8px 10px;font-size:13px;pointer-events:none}
+html.mmd:not(.cl):not(.cp):not(.pt) #dock>#ip[hidden],html.mmd:not(.cl):not(.cp):not(.pt) #dock>#act:not(:has(>:not([hidden]))){display:none}
+html.mmd:not(.cl):not(.cp):not(.pt) #dock>#act{padding:8px 10px;min-width:0;flex:0 1 auto;display:flex;flex-direction:column;gap:6px}
+html.mmd:not(.cl):not(.cp):not(.pt) #dock>#act>.btns{background:none;border:0;box-shadow:none;padding:0;margin:0}
+html.mmd:not(.cl):not(.cp):not(.pt) #dock #ip .ipb b,html.mmd:not(.cl):not(.cp):not(.pt) #dock #ip .iph small{color:inherit}
 html.mmd:not(.cl):not(.cp):not(.pt) #ct button{width:76px;height:70px;padding:2px 2px 2px;font-size:10px}
 html.mmd:not(.cl):not(.cp):not(.pt) #ct button .ic{height:28px;font-size:21px}
 html.mmd:not(.cl):not(.cp):not(.pt) #ct button .ic canvas{width:28px;height:28px}
@@ -223,7 +233,7 @@ html.mmd:not(.cl):not(.cp):not(.pt) #ct button .ic canvas{width:28px;height:28px
 #menu h1{font-size:clamp(34px,5.6vh,58px)!important;margin:0 0 2px!important}
 #menu #go{font-size:clamp(20px,3.1vh,30px)!important;padding:clamp(7px,1.3vh,13px) clamp(34px,5.5vh,56px)!important;margin-top:6px!important}
 @media (max-height:520px){#menu h1{font-size:26px!important}#menu #go{font-size:18px!important;padding:6px 26px!important}}
-html.mmd{--mmw:clamp(160px,calc(160px + (100vw - 1280px)*.08),215px)}
+html.mmd{--mmw:clamp(150px,calc(150px + (100vw - 1280px)*.1),230px)}
 html.mmd:not(.cl):not(.cp):not(.pt) #ct .lb{display:none}
 html.mmd:not(.cp) #ip{left:10px}
 .bi{width:1.3em;height:1.3em;vertical-align:-.3em;margin-right:6px;flex:none}
@@ -1946,7 +1956,7 @@ function fitFS(){const pt=innerWidth<700&&innerHeight>innerWidth,cp=(innerHeight
  let used=0;for(const el of mn.children){if(el===w||el.id=='tech'||el.classList.contains('hp'))continue;const cs=getComputedStyle(el);if(cs.display=='none'||cs.position=='fixed')continue;used+=el.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom)}
  const aw=mn.clientWidth-parseFloat(mcs.paddingLeft)-parseFloat(mcs.paddingRight),ah=Math.max(200,innerHeight-parseFloat(mcs.paddingTop)-parseFloat(mcs.paddingBottom)-used-3),asp=Math.max(pt?.4:1.25,Math.min(4.6,aw/ah)),nvw=Math.round(540*asp/8)*8;
  if(nvw!=VW){VW=nvw;C.width=VW;C.height=VH;if(typeof cam!='undefined')clampCam();if(state!='menu'&&typeof BG!='undefined'&&BG){try{draw();mini()}catch(e){}}}
- w.style.width=Math.max(300,Math.min(aw,ah*VW/VH))+'px';$('dock').style.left=cp&&!pt?Math.round($('mm').getBoundingClientRect().right+8)+'px':''}
+ w.style.width=Math.max(300,Math.min(aw,ah*VW/VH))+'px';{const mg=$('msgs');if(mg)document.documentElement.style.setProperty('--mh',Math.max(0,Math.round(innerHeight-mg.getBoundingClientRect().top))+'px')}$('dock').style.left=cp&&!pt?Math.round($('mm').getBoundingClientRect().right+8)+'px':''}
 /* icônes du menu dans le style de l’interface (remplacent les émoji) */
 function bicons(){try{const O='stroke="#3a2410" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"',W=b=>'<svg class="bi" viewBox="0 0 32 32" aria-hidden="true">'+b+'</svg>';
  let gear='';for(let i=0;i<8;i++)gear+='<rect x="13.5" y="2.5" width="5" height="6" rx="1" transform="rotate('+i*45+' 16 16)" fill="#cfd4dc" '+O+'/>';
@@ -1976,7 +1986,10 @@ function bicons(){try{const O='stroke="#3a2410" stroke-width="1.3" stroke-linejo
  document.addEventListener('click',e=>{const t=hit(e);if(t){e.preventDefault();e.stopPropagation();open(t)}},true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pk){close();e.stopPropagation()}},true)})();
 bicons();
-function mmPlace(cp){/* ordinateur : la minicarte est intégrée au panneau du bas ; téléphone : elle reste sur la carte */try{const m=$('mm'),dk=$('dock'),w=m.closest('.wrap')||document.querySelector('.wrap'),want=!cp&&!/[?&]minicarte=carte/.test(location.search);if(want&&m.parentNode!==dk){dk.insertBefore(m,dk.firstChild)}else if(!want&&m.parentNode===dk){const c=$('c');c.parentNode.insertBefore(m,c.nextSibling)}document.documentElement.classList.toggle('mmd',want)}catch(e){}}
+function mmPlace(cp){/* ordinateur : trois panneaux en bas (minicarte, infos, actions) ; téléphone : tout reste comme avant */try{const m=$('mm'),dk=$('dock'),ip=$('ip'),ct=$('ct'),qu=$('qu'),c=$('c'),R=document.documentElement,want=!cp&&!R.classList.contains('cl')&&!/[?&]minicarte=carte/.test(location.search);let act=$('act');
+ if(want){if(!act){act=document.createElement('div');act.id='act'}if(m.parentNode!==dk)dk.insertBefore(m,dk.firstChild);if(ip.parentNode!==dk)dk.insertBefore(ip,m.nextSibling);if(act.parentNode!==dk)dk.appendChild(act);if(ct.parentNode!==act){act.appendChild(ct);act.appendChild(qu)}}
+ else if(m.parentNode===dk){c.after(m);m.after(ip);dk.appendChild(ct);dk.appendChild(qu);if(act)act.remove()}
+ R.classList.toggle('mmd',want)}catch(e){}}
 FSB.onclick=()=>{const mn=document.querySelector('main');if(document.fullscreenElement){document.exitFullscreen();return}
  if(!document.fullscreenEnabled||!mn.requestFullscreen){warn('Plein écran indisponible dans cet aperçu : ouvre le jeu dans son propre onglet (ou sur un navigateur qui le permet).');return}
  mn.requestFullscreen().catch(()=>warn('Le navigateur a refusé le plein écran.'))};
@@ -2017,7 +2030,7 @@ function tileFix(b){let ic=b._ic;if(!ic||ic.parentNode!==b){ic=b._ic=ic||documen
   const r=t.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let L=r.left+r.width/2-w/2,T=r.top-h-8;if(T<4)T=r.bottom+8;L=Math.max(4,Math.min(innerWidth-w-4,L));tip.style.left=L+'px';tip.style.top=T+'px'},true);
  document.addEventListener('mouseout',e=>{if(cur&&!(e.relatedTarget&&cur.contains(e.relatedTarget)))hide()},true);
  document.addEventListener('pointerdown',hide,true);addEventListener('scroll',hide,true);addEventListener('blur',hide)}
-function measureDock(){const ct=$('ct'),dk=$('dock');if(!BB.m)return;const saved=[...ct.childNodes],h0=ct.hidden,lb=document.createElement('span');lb.className='lb';lb.textContent='Construire :';
+function measureDock(){const ct=$('ct'),dk=$('dock');if(!BB.m)return;if(document.documentElement.classList.contains('mmd')){dk.style.minHeight='';fitFS();return}const saved=[...ct.childNodes],h0=ct.hidden,lb=document.createElement('span');lb.className='lb';lb.textContent='Construire :';
  dk.style.minHeight='';{const L=flatB()?[...BL.map(c=>BB[c[0]]),REPB,DECB,GARB,AMB,PTB,GRB]:[BACKB,...BL.map(c=>BB[c[0]])];L.forEach(tileFix);ct.replaceChildren(lb,...L)}ct.hidden=false;const rq=[...ct.querySelectorAll('.rq')],rh=rq.map(e=>e.hidden);rq.forEach(e=>e.hidden=false);const hw=ct.offsetHeight;rq.forEach((e,i)=>e.hidden=rh[i]);ct.replaceChildren(...saved);ct.hidden=h0;
  const cs=getComputedStyle(dk),chrome=['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce((t,k)=>t+(parseFloat(cs[k])||0),0);dk.style.minHeight=Math.max(hw+16+chrome,innerWidth>=1100?0:112,document.documentElement.classList.contains('mmd')?Math.round(($('mm').offsetHeight||0)+30):0)+'px';fitFS()}
 function setupMob(){const mb=$('mb');mb.hidden=!MOB;mb.innerHTML='';if(!MOB)return;
@@ -3238,6 +3251,7 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 /* ===== Développement : les dernières additions importantes ===== */
 const DEVNOTES=[
  ['Version 1.10 (en cours)',[
+  '<b>Panneau du bas en trois panneaux</b> (ordinateur) : la minicarte (toujours là), un petit panneau d’infos sur la sélection et un panneau d’actions (construction, production, file d’attente). Les deux derniers n’apparaissent que quand ils servent ; la carte de jeu occupe toute la hauteur disponible. Le téléphone garde sa disposition.',
   '<b>Ours animés</b> : nouveau cycle de marche de 12 images (au lieu de 6), pas lourd en diagonale, corps qui se balance et tête qui oscille ; l’animation suit la distance parcourue.',
   '<b>Fenêtres très larges</b> : l’image du jeu occupe toute la largeur disponible (plus de marges vides sur les côtés quand la fenêtre est très large et peu haute).',
   '<b>Icônes des menus redessinées</b> (tutoriel, technologies, développement, crédits, charger, multijoueur, sauvegardes, contrôles, options, recommencer) dans le style de l’interface, à la place des émoji. <b>Listes déroulantes sur téléphone</b> : une fenêtre en parchemin remplace la liste du système (<code>?selnatif</code> pour la liste d’origine).',
