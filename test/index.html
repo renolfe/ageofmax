@@ -330,7 +330,8 @@ function zsU(u){if(!ZSL)zsLoad();if(!ZSON||!ZSI.length)return 0;const k=u.k,t=zs
  if(!ZSIL&&u.hp<u.mh)bar(u.x,k=='d'?u.y-DYH-30:gy-e.ay-4,k=='z'?30:18,u.hp/u.mh);return 1}/* dragon : la barre reste à hauteur fixe (la hauteur du sprite varie avec le battement d’ailes) */
 function zsA(a){if(!ZSL)zsLoad();if(!ZSON||!ZSI.length)return 0;const mx=a.x-(a.zx===undefined?a.x:a.zx),my=a.y-(a.zy===undefined?a.y:a.zy);if(a.zx===undefined||Math.hypot(mx,my)>6){if(a.zx!==undefined)a.zd=Math.atan2(my,mx);a.zx=a.x;a.zy=a.y}if(a.zd===undefined)a.zd=a.dir>=0?0:Math.PI;
  if(a.zq===undefined||clock-a.zq.t>=.5){a.zmv=a.zq===undefined||Math.hypot(a.x-a.zq.x,a.y-a.zq.y)>3;a.zq={x:a.x,y:a.y,t:clock}}if(a.mv>0&&a.zmv)a.zmt=clock;const d=zsDirH(a,a.zd,16),m=clock-(a.zmt===undefined?-9:a.zmt)<.3;let key,sc=10/44;
- if(a.k=='v')key='c16_'+d+'_'+(m?zsFr(a.ph*1.5,6):0),sc*=1.35;else if(a.k=='d'){key='d16_'+d+'_'+(m?zsFr(a.ph*2,6):0);sc*=1.1}else if(a.k=='s'){const gz=!m&&a.wt>0&&Math.sin(a.ph*.7+a.sd*9)>.2;key='s16_'+d+'_'+(gz?1:0);sc*=1.25}else return 0;
+ /* cycle de marche lié à la distance parcourue (avant : horloge fixe d’environ 2 images par seconde, d’où les mouvements saccadés) */const gd=a.gpx===undefined?0:Math.hypot(a.x-a.gpx,a.y-a.gpy);a.gpx=a.x;a.gpy=a.y;a.gph=(a.gph||0)+Math.min(gd,6)*(a.k=='v'?.5:.36);
+ if(a.k=='v')key='c16_'+d+'_'+(m?zsFr(a.gph,6):0),sc*=1.35;else if(a.k=='d'){key='d16_'+d+'_'+(m?zsFr(a.gph,6):0);sc*=1.1}else if(a.k=='s'){const gz=!m&&a.wt>0&&Math.sin(a.ph*.7+a.sd*9)>.2;key='s16_'+d+'_'+(gz?1:0);sc*=1.25}else return 0;
  const inf=a.inf||0;sc*=1+inf*.55+(a.bm>0?.06:0);/* clics répétés : l'animal grossit, tremble et rougit avant d'exploser */sc=Math.pow(1.04,Math.round(Math.log(sc)/Math.log(1.04)));const px=a.x+(inf>.02?(Math.random()-.5)*inf*1.6:0),e=zsDraw(key,sc,px,a.y+2);if(!e)return 0;
  if(inf>.03)zsRed(key,sc,px,a.y+2,Math.min(.95,inf*1.2));
  if(a.hp<a.mh)bar(a.x,a.y-e.ay-4,18,a.hp/a.mh);return 1}
@@ -3116,6 +3117,7 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 /* ===== Développement : les dernières additions importantes ===== */
 const DEVNOTES=[
  ['Version 1.10 (en cours)',[
+  '<b>Animation des animaux sauvages</b> : le cycle de marche des cerfs et des vaches suivait une horloge fixe d’environ 2 images par seconde, quel que soit leur déplacement ; il est maintenant lié à la distance parcourue (≈ 8 images par seconde en marche, plus vite en fuite).',
   '<b>Cadavre d’ours noir</b> : il est maintenant noir, comme l’ours vivant (il était brun).',
   '<b>Cerfs qui tremblent</b> : un cerf qui fuyait des unités revenait vers elles puis refuyait, en tremblant sur place. Après une fuite, il repart maintenant dans la direction opposée, et ses promenades évitent les abords des unités.',
   '<b>Perspective près des bâtiments</b> : une unité placée sur la face avant (sud ou est) d’un bâtiment est maintenant toujours dessinée devant lui ; avant, le bas d’une tour du fort pouvait cacher la tête des ouvriers.',
