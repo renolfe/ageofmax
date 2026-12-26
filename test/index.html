@@ -723,7 +723,7 @@ function zsCorpse(d,f){if(!ISO||!ZSON)return 0;if(!ZSL)zsLoad();let key,sc,ci=zs
  else{const dd=zsDir(d.rot,8),nm={l:'lancier_0_',f:'homme_0_',a:'archer_0_',y:'clerc_0_'}[d.k];if(nm)key=nm+dd+'_0';else if(d.k=='k')key='kn_'+dd+'_0';else if(d.k=='w'){key=(d.fm?'vf_':'vw_')+dd+'_0';ci+=32*zsHr(d)}else return 0;sc=ZSGU/44*(d.k=='k'?.95:1)}
  if(!zsGet(key))return 0;sc=Math.pow(1.04,Math.round(Math.log(sc)/Math.log(1.04)));
  X.save();X.globalAlpha=f;upr(d.x,d.y);X.translate(d.x,d.y);
- const sg=d.sd<.5?-1:1;X.translate(0,-1);X.scale(1,.78);X.rotate(sg*(1.36+((d.sd*7)%1)*.22));X.filter='brightness(.74) saturate(.85)';zsDrawNS(key,sc,0,0,0,ci);X.filter='none';X.restore();return 1}
+ const sg=d.sd<.5?-1:1;X.translate(0,-1);X.scale(1,.78);X.rotate(sg*(1.36+((d.sd*7)%1)*.22));X.filter=d.k=='b'&&(((d.sd||0)*997|0)%2==0)?'brightness(.27) saturate(.55)':'brightness(.74) saturate(.85)';/* cadavre d’ours noir : même teinte sombre que l’ours vivant */zsDrawNS(key,sc,0,0,0,ci);X.filter='none';X.restore();return 1}
 /* ruines d'un bâtiment détruit : tache de suie, blocs de pierre, planches et poteaux calcinés, cendres (dessinées au sol, avant les unités ; s'estompent après 2 min) */
 function dRuin(d){const r=Math.max(10,d.r),k=d.bk,wood=k=='m'||k=='s'||k=='n'||k=='e'||k=='a'||k=='p'?.62:k=='w'||k=='h'||k=='t'?.12:.4;let q=Math.floor(d.sd*2147483646)+1;const rn=()=>(q=q*16807%2147483647)/2147483647;
  const al=Math.min(1,(d.cl-d.a)/14),warm=Math.max(0,1-d.a/10);X.save();X.globalAlpha=al*.5;X.fillStyle='#1b130d';X.beginPath();X.ellipse(d.x,d.y,r*1.0,r*.9,0,0,7);X.fill();X.globalAlpha=al*.38;X.fillStyle='#120d09';X.beginPath();X.ellipse(d.x+r*.05,d.y,r*.62,r*.56,0,0,7);X.fill();
@@ -3116,6 +3116,7 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 /* ===== Développement : les dernières additions importantes ===== */
 const DEVNOTES=[
  ['Version 1.10 (en cours)',[
+  '<b>Cadavre d’ours noir</b> : il est maintenant noir, comme l’ours vivant (il était brun).',
   '<b>Cerfs qui tremblent</b> : un cerf qui fuyait des unités revenait vers elles puis refuyait, en tremblant sur place. Après une fuite, il repart maintenant dans la direction opposée, et ses promenades évitent les abords des unités.',
   '<b>Perspective près des bâtiments</b> : une unité placée sur la face avant (sud ou est) d’un bâtiment est maintenant toujours dessinée devant lui ; avant, le bas d’une tour du fort pouvait cacher la tête des ouvriers.',
   '<b>Cercle de sélection</b> : une unité proche du décor (tour, arbre) redessinait son cercle par-dessus l’unité placée devant elle. Le cercle n’est plus redessiné quand une autre unité se trouve juste devant.',
