@@ -220,7 +220,7 @@ html.mmd:not(.cl):not(.cp):not(.pt) #dock>*{pointer-events:auto}
 html.mmd:not(.cl):not(.cp):not(.pt) #dock>#mm,html.mmd:not(.cl):not(.cp):not(.pt) #dock>#ip,html.mmd:not(.cl):not(.cp):not(.pt) #dock>#act{position:relative;left:auto;bottom:auto;top:auto;transform:none;box-sizing:content-box;margin:0;color:#2b1c08;background:var(--noise),radial-gradient(ellipse at 50% 0%,#ecdcab 0%,#d9c48f 55%,#c3aa70 100%);border:3px solid #4a2f14;border-radius:7px;box-shadow:0 0 0 2px #d2a94a,0 5px 16px rgba(0,0,0,.55),inset 0 0 34px rgba(110,70,25,.28);filter:none;outline:0}
 html.mmd:not(.cl):not(.cp):not(.pt) #dock>#mm{width:var(--mmw);height:auto;padding:8px;flex:none}
 html.mmd:not(.cl):not(.cp):not(.pt) #dock>#mm{background:radial-gradient(ellipse at 50% 0%,#ecdcab 0%,#d9c48f 55%,#c3aa70 100%)!important;border:3px solid #4a2f14!important;border-radius:7px!important}
-html.mmd:not(.cl):not(.cp):not(.pt) #dock>#ip{width:232px;flex:none;padding:8px 10px;font-size:13px;pointer-events:none}
+html.mmd:not(.cl):not(.cp):not(.pt) #dock>#ip{width:232px;flex:none;padding:8px 10px;font-size:13px;pointer-events:auto;cursor:default}
 html.mmd:not(.cl):not(.cp):not(.pt) #dock>#ip{height:var(--ph,130px);overflow:hidden}
 html.mmd:not(.cl):not(.cp):not(.pt) #dock>#act{min-height:var(--ph,130px)}
 html.mmd:not(.cl):not(.cp):not(.pt) #dock>#ip[hidden],html.mmd:not(.cl):not(.cp):not(.pt) #dock>#act:not(:has(>:not([hidden]))){display:none}
@@ -252,6 +252,14 @@ body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 
 /* ordinateur : plus de barre de texte en bas (les descriptions sont dans les infobulles, les avertissements dans le bandeau qui apparaît en haut) */
 html:not(.cl):not(.cp):not(.pt) #msgs{height:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;overflow:hidden!important;visibility:hidden}
+
+/* panneau d’infos : pas d’ordres au travers, et la sélection multiple s’affiche en icônes */
+html.mmd:not(.cl):not(.cp):not(.pt) #ip{pointer-events:auto;cursor:default}
+#ip .ipg{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;margin-top:6px}
+#ip .ipu{display:flex;align-items:center;gap:4px;min-width:0;font-size:13px;line-height:1.05}
+#ip .ipu img{width:30px;height:30px;object-fit:contain;flex:none;filter:drop-shadow(0 1px 1px rgba(40,25,8,.45))}
+#ip .ipu i{font-style:normal;width:30px;text-align:center;font-size:20px;flex:none}
+#ip .ipu b{white-space:nowrap}#ip .ipu small{font-size:11px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 </style></head><body><main>
 <div class="bar"><b>Age of Max</b><span id="g"></span><span id="w"></span><span id="p"></span><button id="idl" class="alt" title="Ouvriers inoccupés (nombre à côté de l’icône) : sélectionne tous les ouvriers qui ne travaillent pas (touche .)" hidden>👷 Inoccupés</button><button id="arm" class="alt" title="Armée : sélectionne toutes tes unités militaires (touche ,)" hidden>⚔ Armée</button><button id="prd" class="alt" title="Production : sélectionne tous tes bâtiments de production d’unités, pour en fabriquer dans plusieurs bâtiments à la fois (touche é). Shift + clic sur un bâtiment : l’ajouter ou le retirer de la sélection." hidden>🏭 Production</button><button id="sfx" class="alt" title="Activer ou couper les effets sonores">🔊</button><button id="mus" class="alt" title="Activer ou couper la musique">🎵</button><input id="vol" type="range" min="0" max="100" step="5" title="Volume" aria-label="Volume" style="width:70px;accent-color:var(--btn)"><button id="qb" class="alt" title="Qualité d'affichage : Auto réduit la résolution si le jeu rame ; Haute, Moyenne ou Basse la fixent">🖥 Qualité : Auto</button><button id="fs" class="alt" title="Mettre le jeu en plein écran">⛶ Plein écran</button><span id="spd" hidden><button data-s="p" title="Pause (Espace ou P)">⏸ Pause</button><button data-s=".5" title="Vitesse ×0,5">Lent</button><button data-s="1" title="Vitesse ×1">Normal</button><button data-s="2" title="Vitesse ×2">Rapide</button></span><span id="mnw" hidden><button id="mnb" class="alt" title="Menu : tutoriel, contrôles, options, recommencer">☰ Menu</button><div id="gmenu" hidden><button id="tutb" class="alt" title="Ouvrir le tutoriel : règles, contrôles et stratégies">📖 Tutoriel</button><button id="svb" class="alt" title="Sauvegarder ou charger une partie (dans ce navigateur)">💾 Sauvegardes</button><button id="tecb" class="alt" title="Arbre des technologies : ce que chaque bâtiment débloque">🌳 Arbre des technologies</button><button id="ctlb" class="alt" title="Liste des touches et des gestes de la souris">⌨ Contrôles</button><button id="optb" class="alt" title="Options : cercles de portée, sélection">⚙ Options</button><button id="rs" class="alt" title="Abandonner la partie et revenir au menu principal">↺ Recommencer</button></div></span></div>
 <div class="wrap"><canvas id="c" width="960" height="540"></canvas><canvas id="mm" width="180" height="110"></canvas><div id="ip" hidden></div><div id="toast" role="status" aria-live="polite"></div><div id="chat"><div id="cl"></div><input id="ci" maxlength="120" autocomplete="off" spellcheck="false" hidden placeholder="Message (Entrée : envoyer · Échap : fermer)"></div><div id="pz" hidden>⏸ Pause</div><div id="end" hidden><div id="et"></div><button id="re">Retour au menu</button><button id="cn" hidden>Continuer à jouer</button></div><div id="menu"><h1>Age of Max</h1><div id="wip" style="margin:-4px 0 6px;font-size:13px;font-style:italic;letter-spacing:.5px;color:#7a4a1e;text-align:center">En développement</div><div class="mtop"><button id="tutm" class="alt" title="Tutoriel : apprendre à jouer pas à pas">📖 Tutoriel</button><button id="tecm" class="alt" title="Arbre des technologies : ce que chaque bâtiment débloque">🌳 Arbre des technologies</button><button id="devb" class="alt" title="Journal de développement : les dernières nouveautés du jeu">🛠 Développement</button><button id="credm" class="alt" title="Crédits : provenance de la musique et licences">ℹ Crédits</button><span style="flex-basis:100%;height:0"></span><button id="svm" class="alt" title="Charger une partie sauvegardée dans ce navigateur">📂 Charger</button><button id="mpb" class="alt" title="Jouer avec 1 à 3 amis en connexion directe (1 contre 1, 2 contre 2 ou chacun pour soi)">🌐 Multijoueur</button></div><div class="mrow"><b>Taille de la carte</b><div id="sizes" class="slot"></div><span class="lb">La taille varie selon le nombre de joueurs<br><b id="szi"></b></span></div><div class="mrow"><b>Dévoilement de la carte</b><div id="knw" class="slot"></div></div><div class="mrow"><b>Ressources de départ</b><div id="ress" class="slot"></div></div><div class="mrow"><b>Joueurs</b><div id="lobby"></div><span id="lbm" class="lb"></span></div><button id="go">Jouer</button></div></div>
@@ -387,7 +395,13 @@ function zsR(r){if(!ZSL)zsLoad();if(!ZSON||!ZSI.length)return 0;const x=r.x+(r.k
  if(r.k=='t'){const hs=Math.abs(Math.floor(r.x*7.3+r.y*3.1));k=({2:'pine',3:'parasol',4:'birch',5:'autumn',6:'bush'}[r.v]||'oak')+hs%5;const f=ZSD.m[k];if(!f)return 0;sc=56*(r.s||1)*(r.v==6?.55:1)/((f[3]/f[7])*.85)}
  else{const q=mineQ(r.amt);r.r=q;k='mine'+(r.amt>=1250?0:r.amt>=650?1:2)+'_'+Math.abs(Math.floor(r.x*7.3+r.y*3.1))%3;/* gros, moyen, petit : trois variantes de chaque */const f=ZSD.m[k];if(!f)return 0;sc=60*(.35+.65*Math.pow(Math.min(1.2,r.amt/1500),1.2))/(f[3]/f[7])/* taille visuelle plus contrastée : 500 → .52, 1000 → .75, 1500 → 1 */}
  sc=Math.pow(1.08,Math.round(Math.log(sc)/Math.log(1.08)));const e=zsTr(k,sc,zsR2());if(!e)return 0;
- const px=PX(r.x,r.y),py=PY(r.x,r.y),ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;(ZT||X).drawImage(e.c,0,0,e.nw,e.nh,Math.round(ox-e.ax),Math.round(oy-e.ay),e.w,e.h);return 1}
+ const px=PX(r.x,r.y),py=PY(r.x,r.y),ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;(ZT||X).drawImage(e.c,0,0,e.nw,e.nh,Math.round(ox-e.ax),Math.round(oy-e.ay),e.w,e.h);
+ /* éclats d’or : quelques scintillements discrets sur les mines, pour repérer l’or d’un coup d’œil */
+ if(r.k=='g'&&!ZT&&!ZSIL&&r.amt>0&&zLite()<2){const bx=Math.round(ox-e.ax),by=Math.round(oy-e.ay),sd=Math.abs(Math.floor(r.x*7.3+r.y*3.1));X.save();X.globalCompositeOperation='lighter';X.lineCap='round';
+  for(let i=0;i<7;i++){const h=((sd*131+i*977)%1000)/1000,h2=((sd*57+i*389)%1000)/1000,ph=((clock*.55+i*.31+h)%1),al=ph<.3?Math.sin(ph/.3*Math.PI):0;if(al<.05)continue;const gx=bx+e.w*(.22+.56*h),gy=by+e.h*(.12+.58*h2),z=1.6+al*2.6;
+   X.strokeStyle='rgba(255,236,140,'+(al*.95).toFixed(2)+')';X.lineWidth=1.1;X.beginPath();X.moveTo(gx-z,gy);X.lineTo(gx+z,gy);X.moveTo(gx,gy-z*1.2);X.lineTo(gx,gy+z*1.2);X.stroke();X.fillStyle='rgba(255,250,210,'+al.toFixed(2)+')';X.beginPath();X.arc(gx,gy,.9+al*.8,0,7);X.fill()}
+  X.restore()}
+ return 1}
 /* COULEURS D'ÉQUIPE : toutes les images sont en bleu ; on décale la teinte des pixels bleus vers la couleur du joueur */
 const ZSH=[218,5,140,47,283,28,330,180,218,218,25,85],ZSX={6:[1,1,.1],7:[1,1,0],8:[.05,.55,.45],9:[.05,.9,.05],10:[.75,.6,0],11:[1,1,0]};/* teinte, puis [saturation ×, luminosité ×, luminosité +] pour rose, blanc, gris, brun */
 const zsHr=o=>1+Math.floor((((o.sd||0)*7919)%1)*5);
@@ -2166,7 +2180,7 @@ function mkBG(sd0){BG=document.createElement('canvas');/* grandes cartes : le te
    r+=-18*L+44*Dr;gg+=-9*L-2*Dr;b+=-10*L+4*Dr;
    const sp=S*.8;r=mix(r,134,sp);gg=mix(gg,126,sp);b=mix(b,82,sp);
    r=mix(r,mix(138,112,L),D);gg=mix(gg,mix(112,92,L),D);b=mix(b,mix(76,62,L),D);
-   {let md=1e9;for(const [mx,my] of MNP){const dd=Math.hypot(mx-x,(my-y)*1.15);if(dd<md)md=dd}md+=(nC(Math.min(x,WW-1),Math.min(y,WH-1))-.5)*70+(nT(x,y)-.5)*14;if(md<95){const st=ss(95,22,md)*(.85+.15*nT(x*.93,y*.93)),v=mix(1,.82,nT(x*.6+40,y*.6));r=mix(r,126*v,st);gg=mix(gg,121*v,st);b=mix(b,114*v,st)}}
+   {let md=1e9;for(const [mx,my] of MNP){const dd=Math.hypot(mx-x,(my-y)*1.15);if(dd<md)md=dd}md+=(nC(Math.min(x,WW-1),Math.min(y,WH-1))-.5)*70+(nT(x,y)-.5)*14;if(md<95){const st=ss(95,22,md)*(.85+.15*nT(x*.93,y*.93)),v=mix(1,.82,nT(x*.6+40,y*.6));r=mix(r,98*v,st);gg=mix(gg,74*v,st);b=mix(b,48*v,st)}}
    const k=(j*w+i)*4;d[k]=r+j2;d[k+1]=gg+j2*.8;d[k+2]=b+j2*.6;d[k+3]=255}
   cx.putImageData(im,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(cv,0,0,w*cs,h*cs)}
  /* relief : facettes 3D incrustées sur la couleur de zone */
@@ -2189,7 +2203,7 @@ function mkBG(sd0){BG=document.createElement('canvas');/* grandes cartes : le te
    if(rnd()<.35){const rw=(2.5+rnd()*5)*(.5+.5*f),rh=rw*(.45+rnd()*.3);g.save();g.translate(x,y);g.rotate(rnd()*3.14);g.globalAlpha=.3+.4*f;g.fillStyle=['#8a857c','#77726a','#9b958a','#69645d','#857f75'][i%5];g.beginPath();for(let q=0;q<6;q++){const aa=q/6*6.283,rr=.75+rnd()*.35;g.lineTo(Math.cos(aa)*rw*rr,Math.sin(aa)*rh*rr)}g.closePath();g.fill();g.restore()}
    else{g.globalAlpha=.35+.35*f;g.fillStyle=['rgba(60,44,30,.6)','rgba(98,76,52,.6)','#8d8579','#a39b8c'][i%4];g.beginPath();g.ellipse(x,y,.8+rnd()*2,.7+rnd()*1.2,rnd()*3,0,7);g.fill();g.globalAlpha=1}}}
  /* gravier et cailloux autour des mines d'or */
- for(const [mx,my] of MNP){for(let i=0;i<90;i++){const a=rnd()*6.283,d=Math.sqrt(rnd())*78,x=mx+Math.cos(a)*d,y=my+Math.sin(a)*d*.85;if(rnd()<.55){g.fillStyle=['rgba(60,44,30,.5)','rgba(98,76,52,.5)','rgba(150,124,92,.45)'][i%3];g.beginPath();g.ellipse(x,y,1+rnd()*2.4,.8+rnd()*1.4,rnd()*3,0,7);g.fill()}else{g.fillStyle=['#8d8579','#a39b8c','#6f685d','#5b5650'][i%4];g.beginPath();g.ellipse(x,y,1.5+rnd()*3.2,1+rnd()*2,rnd()*3,0,7);g.fill();g.fillStyle='rgba(255,255,255,.2)';g.fillRect(x-1,y-1,1.8,.9)}}}
+ for(const [mx,my] of MNP){for(let i=0;i<90;i++){const a=rnd()*6.283,d=Math.sqrt(rnd())*78,x=mx+Math.cos(a)*d,y=my+Math.sin(a)*d*.85;if(rnd()<.55){g.fillStyle=['rgba(60,44,30,.5)','rgba(98,76,52,.5)','rgba(150,124,92,.45)'][i%3];g.beginPath();g.ellipse(x,y,1+rnd()*2.4,.8+rnd()*1.4,rnd()*3,0,7);g.fill()}else{g.fillStyle=['#9a8468','#ad9776','#7d6a52','#66584a'][i%4];g.beginPath();g.ellipse(x,y,1.5+rnd()*3.2,1+rnd()*2,rnd()*3,0,7);g.fill();g.fillStyle='rgba(255,255,255,.2)';g.fillRect(x-1,y-1,1.8,.9)}}}
  /* massifs de fleurs (luxuriant seulement) */
  for(let i=0,N=Math.round(110*ar);i<N;i++){const cx=rnd()*WW,cy=rnd()*WH,[D,S,L]=zone(cx,cy);if(L<.45)continue;const pal=[['#f4e04d','#ffd23a'],['#ffffff','#f1f1d8'],['#e86a8a','#f19ab4'],['#a56bd6','#c9a0ee'],['#ff9a3c','#ffc070']][Math.floor(rnd()*5)],n=4+Math.floor(rnd()*7),rr=8+rnd()*14;for(let k=0;k<n;k++){const a=rnd()*6.28,d=Math.sqrt(rnd())*rr,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*.7;g.fillStyle=pal[k%2];g.beginPath();g.arc(x,y,1.2+rnd()*.9,0,7);g.fill()}}
  for(let i=0,N=Math.round(70*ar);i<N;i++){const x=rnd()*WW,y=rnd()*WH,[D,S,L,Dr]=zone(x,y);if(D>.2)continue;g.fillStyle=['#f4e04d','#fff','#e86a8a'][i%3];g.beginPath();g.arc(x,y,1.4,0,7);g.fill()}
@@ -2983,6 +2997,8 @@ function resAt(p,ok){let g=null,gd=1e9,c=null,cy=-1e9;for(const o of R){if(!ok(o
 function inspAt(p){const u=U.find(e=>e.team!=0&&e.hp>0&&vis(e)&&dPick(e,p)<14*uSC(e));if(u)return u;const an=anAt(p);if(an)return an;
  const b=B.find(b=>b.team!=0&&b.hp>0&&ghv(b)&&D(b,p)<b.r+4);if(b)return b;/* y compris un chantier ennemi dont la construction n'a pas encore commencé */return resAt(p,o=>o.amt>0&&ex[cell(o.x,o.y)])}
 function ipHP(h,m){const f=Math.max(0,Math.min(1,h/m));return `<div class="ipb"><i style="width:${(f*100).toFixed(0)}%;background:${f>.6?'#5fbf4a':f>.3?'#e0b43a':'#d44a3a'}"></i><b>${Math.ceil(Math.max(0,h))}/${Math.round(m)}</b></div>`}
+/* icône d’une sorte d’unité pour le panneau d’infos (image en cache, tirée des sprites) */
+const IPUI={};function ipUIc(k){if(k in IPUI)return IPUI[k];let u=null;try{const d=(UIK||{})[k];if(d&&ZSON&&ISO){const cv=icoCanvas(d[0],d[1],d[2],32+zsCi(0));if(cv)u=cv.toDataURL()}}catch(x){}if(u)IPUI[k]=u;return u}
 function ipHtml(){let e=insp;
  if(e&&!(U.includes(e)||B.includes(e)||R.includes(e)||ANL.includes(e)))e=insp=null;
  if(e&&e.hp<=0)e=insp=null;if(e&&e.amt!==undefined&&e.amt<=0)e=insp=null;
@@ -2992,7 +3008,7 @@ function ipHtml(){let e=insp;
  if(!e){syncSel();if(selB&&B.includes(e=selB)){}else{e=null;const us=sel.filter(u=>u.hp>0);
    if(us.length==1)e=us[0];
    else if(us.length>1){const c={};us.forEach(u=>c[u.k]=(c[u.k]||0)+1);const th=us.reduce((s,u)=>s+u.hp,0),tm=us.reduce((s,u)=>s+u.mh,0);
-    return head(us.length+' unités','Toi',PC[0])+ipHP(th,tm)+'<div class="ips">'+Object.keys(c).map(k=>row('',c[k]+' '+UNM[k]+(c[k]>1&&k!='z'?'s':''))).join('')+'</div>'}}}
+    return head(us.length+' unités','Toi',PC[0])+ipHP(th,tm)+'<div class="ipg">'+Object.keys(c).sort((a,b)=>c[b]-c[a]).map(k=>{const im=ipUIc(k);return '<span class="ipu" title="'+UNM[k]+'">'+(im?'<img alt="" src="'+im+'">':'<i>'+((typeof UIE!='undefined'&&UIE[k])||'▫')+'</i>')+'<b>'+c[k]+' ×</b> <small>'+UNM[k]+'</small></span>'}).join('')+'</div>'}}}
  if(!e)return '';
  if(Array.isArray(e.q)){const nm=e.k=='h'&&e.lv?'Château':(BL.find(c=>c[0]==e.k)||[0,'Bâtiment'])[1],bt=e.bt>0,L=[];
   if(bt)L.push(row('🔨','Construction '+Math.round((1-e.bt/e.bm)*100)+' %'));
@@ -3259,6 +3275,9 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 /* ===== Développement : les dernières additions importantes ===== */
 const DEVNOTES=[
  ['Version 1.12 (en cours)',[
+  '<b>Panneau d’infos</b> : on ne peut plus donner d’ordres au travers (les clics ne passent plus à la carte) ; une sélection de plusieurs unités affiche une icône par type avec le nombre (par exemple 3 × Catapulte, 2 × Épéiste).',
+  '<b>Éclats d’or</b> : de petits scintillements dorés passent sur les mines (désactivés en qualité basse).',
+  '<b>Sol des mines d’or</b> : le sol sous les mines est maintenant de la terre brune avec des cailloux bruns, pour que les rochers gris et l’or ressortent mieux.',
   '<b>Barre du bas supprimée</b> (ordinateur) : la bande de texte sous l’écran de jeu n’existe plus ; la carte gagne cette hauteur. Les descriptions restent dans les infobulles.',
  ]],
  ['Version 1.11 (26 décembre)',[
