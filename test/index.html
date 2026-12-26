@@ -259,7 +259,7 @@ button:has(>.bi){display:inline-flex;align-items:center;justify-content:center}
 </main>
 <script>
 const $=i=>document.getElementById(i),C=$('c'),X=C.getContext('2d'),XG=X,M=$('mm'),Y=M.getContext('2d');
-const VER='1.10-test';/* numéro de version : +1 à chaque publication en prod (le fichier Test affiche « -test ») */
+const VER='1.11-test';/* numéro de version : +1 à chaque publication en prod (le fichier Test affiche « -test ») */
 {const w=document.getElementById('wip');if(w)w.textContent='En développement · v'+VER}
 const G=30;let ZM=1,WV=960,HV=540,VW=960,VH=540,WW=1800,WH=1100,FW=60,FH=37,MW=180,MH=110;
 /* ═══════════ ÉQUILIBRAGE ═══════════
@@ -2193,7 +2193,7 @@ function flag(x,y,c){if(ISO){X.save();upr(x,y);flagB(x,y,c);X.restore()}else fla
 function drawDmg(b,dm){if(dm<.08)return;const x=b.x,y=b.y,r=b.r,t=performance.now()/1000;let sd=((b.x*73856093)^(b.y*19349663))>>>0;const rn=()=>(sd=(sd*1664525+1013904223)>>>0)/4294967296;
  /* suie : taches de brûlure douces au pied du bâtiment */
  const ns=Math.ceil(dm*5)+1;for(let i=0;i<ns;i++){const px=x+(rn()-.5)*r*1.5,py=y+r*(.05+rn()*.6),rx=r*(.16+rn()*.22),g=X.createRadialGradient(px,py,0,px,py,rx);g.addColorStop(0,'rgba(22,14,10,'+(.2+.32*dm).toFixed(2)+')');g.addColorStop(1,'rgba(22,14,10,0)');X.fillStyle=g;X.beginPath();X.ellipse(px,py,rx,rx*.62,0,0,7);X.fill()}
- if(dm>=.22){const gh=!!b._real,nf=gh?Math.min(9,Math.ceil((dm-.18)*(r/3.2))+1):0;
+ if(dm>=.22){const gh=!!b._real,nf=gh&&!ISO?Math.min(9,Math.ceil((dm-.18)*(r/3.2))+1):0;/* style graphique actuel : les flammes vectorielles de l’ancien style ne servent plus (les bâtiments visibles brûlent avec des particules) */
   if(dm>.5){const g=X.createRadialGradient(x,y+r*.2,0,x,y+r*.2,r*1.3);g.addColorStop(0,'rgba(255,150,50,'+(.3*dm).toFixed(2)+')');g.addColorStop(1,'rgba(255,150,50,0)');X.fillStyle=g;X.beginPath();X.ellipse(x,y+r*.2,r*1.3,r*.8,0,0,7);X.fill()}
   const flame=(fx,fy,fw,fh,sw,col)=>{X.fillStyle=col;X.beginPath();X.moveTo(fx-fw,fy);X.bezierCurveTo(fx-fw*1.2,fy-fh*.38,fx-fw*.3+sw*.3,fy-fh*.7,fx+sw,fy-fh);X.bezierCurveTo(fx+fw*.3+sw*.3,fy-fh*.7,fx+fw*1.2,fy-fh*.38,fx+fw,fy);X.quadraticCurveTo(fx,fy+fw*.6,fx-fw,fy);X.fill()};
   for(let i=0;i<nf;i++){const fx=x+(rn()-.5)*r*1.6,fy=y+r*.2-rn()*r*.85,k=.75+.25*Math.sin(t*9+i*2.3),fh=(7+r*.62*(.35+dm))*k,fw=fh*.3,sw=Math.sin(t*6+i*1.7)*fw*.55;
@@ -3252,7 +3252,10 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 /*DEV_BEGIN*/
 /* ===== Développement : les dernières additions importantes ===== */
 const DEVNOTES=[
- ['Version 1.10 (en cours)',[
+ ['Version 1.11 (en cours)',[
+  '<b>Feu sous le brouillard de guerre</b> : un bâtiment ennemi en flammes, vu pour la dernière fois puis recouvert par le brouillard, n’affiche plus les anciennes flammes dessinées (ancien style graphique).',
+ ]],
+ ['Version 1.10 (26 décembre)',[
   '<b>Panneau du bas en trois panneaux</b> (ordinateur) : la minicarte (toujours là), un petit panneau d’infos sur la sélection et un panneau d’actions (construction, production, file d’attente). Les deux derniers n’apparaissent que quand ils servent ; la carte de jeu occupe toute la hauteur disponible. Le téléphone garde sa disposition.',
   '<b>Ours animés</b> : nouveau cycle de marche de 12 images (au lieu de 6), pas lourd en diagonale, corps qui se balance et tête qui oscille ; l’animation suit la distance parcourue.',
   '<b>Fenêtres très larges</b> : l’image du jeu occupe toute la largeur disponible (plus de marges vides sur les côtés quand la fenêtre est très large et peu haute).',
