@@ -2778,9 +2778,9 @@ function anTick(dt){if(!ANLi){ANLi=1;spawnAn();spawnBears()}const now=performanc
   let sp=0,dx=0,dy=0;
   if(a.sc>0&&a.fz<=0){let ax=a.thr&&a.thr.hp>0?a.x-a.thr.x:fx,ay=a.thr&&a.thr.hp>0?a.y-a.thr.y:fy;if(!ax&&!ay){ax=a.dir;ay=0}const m=Math.hypot(ax,ay)||1;dx=ax/m;dy=ay/m;sp=K.sp*(a.k=='d'?3.2:2.6);a.wt=.6}
   else if(a.cf>0&&a.fz<=0&&a.cp){let ax=a.x-a.cp.x,ay=a.y-6-a.cp.y;if(!ax&&!ay)ax=a.dir;const m=Math.hypot(ax,ay)||1;dx=ax/m;dy=ay/m;sp=K.sp*1.8;a.wt=.6}
-  else if(nf&&a.cl==0){const m=Math.hypot(fx,fy)||1;dx=fx/m;dy=fy/m;sp=K.sp*(a.k=='d'?3:2.2);a.wt=.6}
+  else if(nf&&a.cl==0){const m=Math.hypot(fx,fy)||1;dx=fx/m;dy=fy/m;sp=K.sp*(a.k=='d'?3:2.2);a.wt=1.2;/* destination d’errance dans la direction de fuite : sinon l’animal revient vers les unités et tremble en va-et-vient */a.tx=a.x+dx*150;a.ty=a.y+dy*150}
   else if(a.wt>0)a.wt-=dt;
-  else{const d=Math.hypot(a.tx-a.x,a.ty-a.y);if(d<6){a.wt=2+Math.random()*7;for(let tr=0;tr<6;tr++){const an=Math.random()*6.283,r=50+Math.random()*130;a.tx=a.x+Math.cos(an)*r;a.ty=a.y+Math.sin(an)*r;if(!U.some(e=>e.k=='b'&&e.hp>0&&Math.hypot(e.x-a.tx,e.y-a.ty)<230))break}/* les animaux n'errent pas vers un ours */}else{dx=(a.tx-a.x)/d;dy=(a.ty-a.y)/d;sp=K.sp}}
+  else{const d=Math.hypot(a.tx-a.x,a.ty-a.y);if(d<6){a.wt=2+Math.random()*7;for(let tr=0;tr<6;tr++){const an=Math.random()*6.283,r=50+Math.random()*130;a.tx=a.x+Math.cos(an)*r;a.ty=a.y+Math.sin(an)*r;if(!U.some(e=>e.k=='b'&&e.hp>0&&Math.hypot(e.x-a.tx,e.y-a.ty)<230)&&!U.some(e=>e.hp>0&&e.team!=9&&Math.hypot(e.x-a.tx,e.y-a.ty)<80))break}/* les animaux n'errent pas vers un ours */}else{dx=(a.tx-a.x)/d;dy=(a.ty-a.y)/d;sp=K.sp}}
   if(sp&&a.sc<=0){a.sk=(a.sk||0)+dt;if(a.sk>1.5){if(a.sx!==undefined&&Math.hypot(a.x-a.sx,a.y-a.sy)<10){a.tx=a.x;a.ty=a.y;a.wt=2.5;sp=0}a.sk=0;a.sx=a.x;a.sy=a.y}}else if(!sp)a.sk=0;
   if(sp){const nx=a.x+dx*sp*dt,ny=a.y+dy*sp*dt;if(anOK(nx,ny)){a.x=nx;a.y=ny;a.mv=.15;a.bk=0;if(Math.abs(dx)>.3){const nd=dx>0?1:-1;if(nd===a.dir)a.dT=0;else{a.dT=(a.dT||0)+dt;if(a.dT>.35){a.dir=nd;a.dT=0}}}}else{{let ok=0;if(!a.ss)a.ss=Math.random()<.5?1:-1;for(const k of[.6*a.ss,-.6*a.ss,1.2*a.ss,-1.2*a.ss,1.9*a.ss,-1.9*a.ss]){const c=Math.cos(k),sn=Math.sin(k),qx=a.x+(dx*c-dy*sn)*sp*dt,qy=a.y+(dx*sn+dy*c)*sp*dt;if(anOK(qx,qy)){a.x=qx;a.y=qy;a.mv=.15;ok=1;break}}if(ok){if(a.sc>0)a.wt=.6;else{a.bk=(a.bk||0)+dt;if(a.bk>1.2){a.bk=0;a.tx=a.x;a.ty=a.y;a.wt=.8}}continue}}if(a.sc>0){const px=a.x-dy*sp*dt,py=a.y+dx*sp*dt;if(anOK(px,py)){a.x=px;a.y=py;a.mv=.15}}a.tx=a.x;a.ty=a.y;a.wt=a.sc>0?.2:.8}}else a.mv-=dt}}
 function dAn(a){if(ISO&&zsA(a))return;const K=ANK[a.k],s=1+a.inf*.55+(a.bm>0?.06:0),sh=a.inf*1.6,m=a.mv>0,w=m?Math.sin(a.ph*(a.k=='d'&&a.mv>.1?14:9))*2.4:0,gz=!m&&a.wt>0&&a.k!='d'&&Math.sin(a.ph*.7+a.sd*9)>.2;
@@ -3116,6 +3116,7 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 /* ===== Développement : les dernières additions importantes ===== */
 const DEVNOTES=[
  ['Version 1.10 (en cours)',[
+  '<b>Cerfs qui tremblent</b> : un cerf qui fuyait des unités revenait vers elles puis refuyait, en tremblant sur place. Après une fuite, il repart maintenant dans la direction opposée, et ses promenades évitent les abords des unités.',
   '<b>Perspective près des bâtiments</b> : une unité placée sur la face avant (sud ou est) d’un bâtiment est maintenant toujours dessinée devant lui ; avant, le bas d’une tour du fort pouvait cacher la tête des ouvriers.',
   '<b>Cercle de sélection</b> : une unité proche du décor (tour, arbre) redessinait son cercle par-dessus l’unité placée devant elle. Le cercle n’est plus redessiné quand une autre unité se trouve juste devant.',
   '<b>Barre du haut</b> (ordinateur) : le titre est retiré ; les ressources sont à gauche, les boutons Inoccupés, Armée et Production au milieu, et les boutons Vitesse, Son, Qualité, Plein écran et Menu sont regroupés à droite (de droite à gauche : Menu, Plein écran, Qualité, Son, Vitesse).',
