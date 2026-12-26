@@ -406,11 +406,6 @@ function zsR(r){if(!ZSL)zsLoad();if(!ZSON||!ZSI.length)return 0;const x=r.x+(r.k
  else{const q=mineQ(r.amt);r.r=q;k='mine'+(r.amt>=1250?0:r.amt>=650?1:2)+'_'+Math.abs(Math.floor(r.x*7.3+r.y*3.1))%3;/* gros, moyen, petit : trois variantes de chaque */const f=ZSD.m[k];if(!f)return 0;sc=60*(.35+.65*Math.pow(Math.min(1.2,r.amt/1500),1.2))/(f[3]/f[7])/* taille visuelle plus contrastée : 500 → .52, 1000 → .75, 1500 → 1 */}
  sc=Math.pow(1.08,Math.round(Math.log(sc)/Math.log(1.08)));const e=zsTr(k,sc,zsR2());if(!e)return 0;
  const px=PX(r.x,r.y),py=PY(r.x,r.y),ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;(ZT||X).drawImage(e.c,0,0,e.nw,e.nh,Math.round(ox-e.ax),Math.round(oy-e.ay),e.w,e.h);
- /* éclats d’or : quelques scintillements discrets sur les mines, pour repérer l’or d’un coup d’œil */
- if(r.k=='g'&&!ZT&&!ZSIL&&r.amt>0&&zLite()<2){const bx=Math.round(ox-e.ax),by=Math.round(oy-e.ay),sd=Math.abs(Math.floor(r.x*7.3+r.y*3.1));X.save();X.globalCompositeOperation='lighter';X.lineCap='round';
-  for(let i=0;i<7;i++){const h=((sd*131+i*977)%1000)/1000,h2=((sd*57+i*389)%1000)/1000,ph=((clock*.55+i*.31+h)%1),al=ph<.3?Math.sin(ph/.3*Math.PI):0;if(al<.05)continue;const gx=bx+e.w*(.22+.56*h),gy=by+e.h*(.12+.58*h2),z=1.6+al*2.6;
-   X.strokeStyle='rgba(255,236,140,'+(al*.95).toFixed(2)+')';X.lineWidth=1.1;X.beginPath();X.moveTo(gx-z,gy);X.lineTo(gx+z,gy);X.moveTo(gx,gy-z*1.2);X.lineTo(gx,gy+z*1.2);X.stroke();X.fillStyle='rgba(255,250,210,'+al.toFixed(2)+')';X.beginPath();X.arc(gx,gy,.9+al*.8,0,7);X.fill()}
-  X.restore()}
  return 1}
 /* COULEURS D'ÉQUIPE : toutes les images sont en bleu ; on décale la teinte des pixels bleus vers la couleur du joueur */
 const ZSH=[218,5,140,47,283,28,330,180,218,218,25,85],ZSX={6:[1,1,.1],7:[1,1,0],8:[.05,.55,.45],9:[.05,.9,.05],10:[.75,.6,0],11:[1,1,0]};/* teinte, puis [saturation ×, luminosité ×, luminosité +] pour rose, blanc, gris, brun */
@@ -3315,7 +3310,6 @@ const DEVNOTES=[
   '<b>Signaux (flares)</b> : deux boutons ronds dans le coin bas gauche de la minicarte (visibles seulement quand tu as un allié). Blanc : un X blanc sur la minicarte et sur la carte, visible par tes alliés (repère général). Rouge : un X rouge qui demande à tes alliés d’attaquer là ; les alliés IA envoient leurs troupes libres à cet endroit. On clique le bouton, puis la minicarte ou la carte (Échap : annuler). En multijoueur, le signal est transmis aux alliés. Non testé avec de vrais joueurs.',
   '<b>File d’attente</b> : le titre ne répète plus « clic pour annuler ».',
   '<b>Panneau d’infos</b> : on ne peut plus donner d’ordres au travers (les clics ne passent plus à la carte) ; une sélection de plusieurs unités affiche une icône par type avec le nombre (par exemple 3 × Catapulte, 2 × Épéiste).',
-  '<b>Éclats d’or</b> : de petits scintillements dorés passent sur les mines (désactivés en qualité basse).',
   '<b>Sol des mines d’or</b> : le sol sous les mines est maintenant de la terre brune avec des cailloux bruns, pour que les rochers gris et l’or ressortent mieux.',
   '<b>Barre du bas supprimée</b> (ordinateur) : la bande de texte sous l’écran de jeu n’existe plus ; la carte gagne cette hauteur. Les descriptions restent dans les infobulles.',
  ]],
