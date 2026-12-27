@@ -924,7 +924,7 @@ function hgs(x,y){if(!HGS)return 0;x=Math.max(0,Math.min(WW,x))/20;y=Math.max(0,
 function hgt(x,y){if(!HGA)return 0;x=Math.max(0,Math.min(WW,x))/20;y=Math.max(0,Math.min(WH,y))/20;const i=x|0,j=y|0,fx=x-i,fy=y-j,w=HGW,o=j*w+i,a=HGA;return(a[o]*(1-fx)+a[o+1]*fx)*(1-fy)+(a[o+w]*(1-fx)+a[o+w+1]*fx)*fy}
 function genHeights(){const HW=Math.ceil(WW/20)+2,HHt=Math.ceil(WH/20)+2,A=new Float32Array(HW*HHt),PL=2.6;
  const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
- const mkN=sc=>{const w=Math.ceil(WW/sc)+3,h=Math.ceil(WH/sc)+3,a=new Float32Array(w*h);for(let i=0;i<a.length;i++)a[i]=Math.random();return(x,y)=>{const fx=x/sc,fy=y/sc,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),o=iy*w+ix;return(a[o]*(1-sx)+a[o+1]*sx)*(1-sy)+(a[o+w]*(1-sx)+a[o+w+1]*sx)*sy}},n1=mkN(300),n2=mkN(110);
+ const mkN=sc=>{const w=Math.ceil(WW/sc)+3,h=Math.ceil(WH/sc)+3,a=new Float32Array(w*h);for(let i=0;i<a.length;i++)a[i]=Math.random();return(x,y)=>{const fx=x/sc,fy=y/sc,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),o=iy*w+ix;return(a[o]*(1-sx)+a[o+1]*sx)*(1-sy)+(a[o+w]*(1-sx)+a[o+w+1]*sx)*sy}},n1=mkN(520),n2=mkN(190);
  const HSA=new Float32Array(HW*HHt);for(let j=0;j<HHt;j++)for(let i=0;i<HW;i++){const x=Math.min(WW-1,i*20),y=Math.min(WH-1,j*20);HSA[j*HW+i]=ss(.22,.78,.7*n1(x,y)+.3*n2(x,y))*3.6}
  const dRamp=(f,x,y)=>{let m=1e9;for(const r of f.ramps)m=Math.min(m,Math.hypot(r.x-x,r.y-y));return m};
  for(const f of CLF){const P=f.pts,n=P.length;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of P){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
@@ -2314,7 +2314,7 @@ var TGI=new Image(),TWI=new Image();TGI.src='data:image/webp;base64,UklGRm7vAABX
 function mkBG(sd0){BG=document.createElement('canvas');/* grandes cartes : le terrain est dessiné à résolution réduite (≈ 25 millions de pixels au plus) pour ne pas saturer la mémoire */const BGK=Math.min(1,Math.sqrt((RLF?13e6:25e6)/(WW*WH)));BG.width=Math.ceil(WW*BGK);BG.height=Math.ceil(WH*BGK);const g=BG.getContext('2d');g.scale(BG.width/WW,BG.height/WH);let sd=sd0||1+Math.floor(Math.random()*2147483000);BGSEED=sd;BG.addEventListener('contextlost',()=>{BGCHK=-1});const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,ar=WW*WH/1980000;
  /* bruits de valeur lissés (plusieurs échelles) */
  const mkN=sc=>{const w=Math.ceil(WW/sc)+3,h=Math.ceil(WH/sc)+3,a=new Float32Array(w*h);for(let i=0;i<a.length;i++)a[i]=rnd();return(x,y)=>{const fx=x/sc,fy=y/sc,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),o=iy*w+ix;return(a[o]*(1-sx)+a[o+1]*sx)*(1-sy)+(a[o+w]*(1-sx)+a[o+w+1]*sx)*sy}};
- const nA=mkN(380),nB=mkN(150),nC=mkN(60),nM=mkN(470),nN=mkN(170),nT=mkN(26),rlv=RLF&&HGA?(x,y)=>Math.max(-34,Math.min(34,(hgs(x-14,y-14)-hgs(x+14,y+14))*80))+(hgs(x,y)-1.8)*5:null;
+ const nA=mkN(380),nB=mkN(150),nC=mkN(60),nM=mkN(470),nN=mkN(170),nT=mkN(26),rlv=RLF&&HGA?(x,y)=>Math.max(-26,Math.min(26,(hgs(x+36,y-8)-hgs(x-36,y+8))*14))+(hgs(x,y)-1.6)*3:null;
  const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
  /* zone(x,y) -> [terre, clairsemé, luxuriant, sec] */
  const MNP=(typeof R!=='undefined'&&R?R.filter(r=>r.k=='g'):[]).map(r=>[r.x,r.y]);/* sol terreux autour des mines d'or */
