@@ -1907,8 +1907,8 @@ function backToWork(b){let n=b.gar.length;for(const u of U)if(u.o&&u.o.k=='gar'&
 function backAll(){const bs=(selBs.length?selBs:[selB]).filter(b=>b&&gk(b)&&b.bt<=0);if(state!='play'||!bs.length)return;let n=0;bs.forEach(b=>{n+=backToWork(b)});if(!n)return warn('Aucun ouvrier à renvoyer au travail.');say(n+' ouvrier'+(n>1?'s':'')+' retourne'+(n>1?'nt':'')+' au travail.')}
 function ejectGroup(){const bs=(selBs.length?selBs:[selB]).filter(b=>b&&gk(b)&&b.bt<=0);if(state!='play'||!bs.length)return;let n=0;bs.forEach(b=>{n+=ungarrison(b)});if(!n)return warn('La garnison est vide.');say(n+' ouvrier'+(n>1?'s':'')+' sorti'+(n>1?'s':'')+' de la garnison.')}
 function ejectAll(b){if(state!='play'||!b)return;if(!b.gar.length)return warn('La garnison est vide.');const n=ungarrison(b);say(n+' ouvrier'+(n>1?'s':'')+' sorti'+(n>1?'s':'')+' de la garnison.')}
-function updSpd(){document.querySelectorAll('#spd button').forEach(b=>{const v=b.dataset.s,on=v=='p'?paused:+v==spd;b.className=on?'':'alt';b.setAttribute('aria-pressed',on?'true':'false')});$('pz').hidden=!paused}
-function setSpd(v){if(v=='p'){paused=!paused}else{spd=+v;paused=false}updSpd()}
+function updSpd(){document.querySelectorAll('#spd button').forEach(b=>{const v=b.dataset.s,on=v=='p'?(MP.on?!!MPZ:paused):+v==spd;b.className=on?'':'alt';b.setAttribute('aria-pressed',on?'true':'false')});if(!MP.on)$('pz').hidden=!paused}
+function setSpd(v){if(MP.on){if(v=='p')mpPzReq();return}if(v=='p'){paused=!paused}else{spd=+v;paused=false}updSpd()}
 document.querySelectorAll('#spd button').forEach(b=>b.onclick=()=>{setSpd(b.dataset.s);b.blur()});
 const INFK={l:1,f:1,a:1},INFA={l:1,f:1},UREQ={f:['o']};
 const REQ={g:['c','e'],r:['s'],t:['r'],w:['s'],o:['b'],q:['s'],p:['s','n'],i:['c'],e:['c','b'],a:['c','o']},BN={e:'Écurie',c:'Château',b:'Caserne',s:'Scierie',r:'Archerie',o:'Forge',p:'Marché'};
@@ -3448,6 +3448,7 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 /* ===== Développement : les dernières additions importantes ===== */
 const DEVNOTES=[
  ['Version 1.15 (en cours)',[
+  '<b>Pause en multijoueur</b> : n’importe quel joueur peut mettre la partie en pause (bouton Pause ou Espace), et n’importe qui peut la reprendre ; la reprise passe par un compte à rebours de 5 secondes, visible par tous. Une nouvelle pause pendant le compte à rebours l’annule.',
   '<b>Départ synchronisé</b> : en multijoueur, l’hôte attend que tous les invités aient fini de créer la carte (jusqu’à 90 s) avant que la partie commence ; un écran « En attente des autres joueurs » s’affiche pendant ce temps. L’écran de chargement de l’invité s’affiche aussi avant le décodage des graphismes.',
   '<b>Diagnostic réseau</b> : en multijoueur, taper /diag dans le chat affiche (ou masque) un petit encadré avec les images par seconde, la fréquence et la taille des messages reçus ou envoyés, et le temps de traitement. Sert à trouver d’où vient un ralentissement chez l’invité.',
  ]],
@@ -3967,7 +3968,7 @@ function mpInit(){const o=Math.random;let sd=MP.on?MP.seed:1+Math.floor(o()*2147
  NID=1;for(const a of [U,B,R,ANL])for(const e of a)e.id=NID++;
  MP.ev=[];MP.inb=[];MP.tmp={};MP.tmpN=0;MP.winG=undefined;MP.dq=0;MP.acc=0;MP.fsent=0;MP.ready=0;MP.gs=0;MP.rdySent=0;MP.wait=MPH?1:0;
  if(!MP.on){MPH=MPG=0;RTS=[];MYT=1;if(LOADD){const d=LOADD;LOADD=null;svApply(d)}return}
- $('spd').hidden=true;MP.rm=new Map(R.map(r=>[r.id,r]));MP.im=new Map();
+ MPZ=0;$('spd').hidden=false;document.querySelectorAll('#spd button').forEach(b=>{if(b.dataset.s!='p')b.style.display='none'});$('pz').hidden=true;updSpd();MP.rm=new Map(R.map(r=>[r.id,r]));MP.im=new Map();
  if(MPH){DF=Object.assign({},DF,{dm:1});DFP=DFP.map(d=>Object.assign({},d,{dm:1}));BDM=1;for(const t of RTS){AG[t]=CFG.res?1000:250;AW[t]=CFG.res?1000:120}for(const p of MP.peers){p.ku=new Set();p.kb=new Set();p.dq=0;p.ra=new Map(R.map(r=>[r.id,Math.round(r.amt)]))}}
  if(MPG){RTS=[];MP.peers=[];MP.tmpN=MYT*1000000;for(const e of U)e.team=swt(e.team);for(const e of B)e.team=swt(e.team);const sw=a=>{[a[0],a[MYT]]=[a[MYT],a[0]]};sw(PC);sw(PD);sw(BP);sw(PN);TM=TM.slice();sw(TM);cam.x=PX(BP[0][0],BP[0][1])-300;cam.y=PY(BP[0][0],BP[0][1])-270;clampCam()}
  MP.ready=1;if(MPG&&!MP.gwi){MP.gwi=setInterval(()=>{if(!MPG||!MP.on){clearInterval(MP.gwi);MP.gwi=0;return}if(!MP.rdySent&&MP.ready){try{if(MP.dc&&MP.dc.readyState=='open'){MP.dc.send(JSON.stringify({t:'rdy'}));MP.rdySent=1}}catch(e){}}if(!MP.gs&&MP.rdySent)mpWaitUI('En attente des autres joueurs…');else if(MP.gs){mpWaitUI(null);clearInterval(MP.gwi);MP.gwi=0}},150)}chatAdd('','Partie multijoueur : le chat sert à discuter avec les autres joueurs. '+(MP.cheats?'Les codes de triche sont activés (l’adversaire est prévenu quand tu en utilises un).':'Les codes de triche sont désactivés.'),1)}
@@ -3992,7 +3993,8 @@ function mpChat(v){
  if(MPG&&!/^fog\s+toute$/i.test(v)){mpSend({t:'cheat',v:v.toLowerCase()==='developer'?'developer':v.toLowerCase()==='crypto'?'crypto':/^drakarys$/i.test(v)?'got':'miaw'});chatAdd('','Code envoyé à l’hôte.',1);return true}
  return false}
 function mpCheat(m,ft){if(!MP.cheats||!MPH)return;if(m.v=='developer'||m.v=='crypto'){AG[ft]+=10000;AW[ft]+=10000}else if(m.v=='miaw')spawnCat(ft);else if(m.v=='got')spawnDragon(ft)}
-function mpClose(){pjStop();const was=MP.on;MP.on=0;MPG=0;MPH=0;RTS=[];MYT=1;MP.ready=0;for(const p of (MP.peers||[])){try{if(p.dc){p.dc.onclose=null;p.dc.close()}}catch(e){}try{if(p.pc)p.pc.close()}catch(e){}}MP.peers=[];try{if(MP.dc){MP.dc.onclose=null;MP.dc.close()}}catch(e){}try{if(MP.pc)MP.pc.close()}catch(e){}MP.dc=MP.pc=null;if(was&&state!='menu')$('spd').hidden=true}
+function mpClose(){pjStop();MPZ=0;document.querySelectorAll('#spd button').forEach(b=>b.style.display='');
+const was=MP.on;MP.on=0;MPG=0;MPH=0;RTS=[];MYT=1;MP.ready=0;for(const p of (MP.peers||[])){try{if(p.dc){p.dc.onclose=null;p.dc.close()}}catch(e){}try{if(p.pc)p.pc.close()}catch(e){}}MP.peers=[];try{if(MP.dc){MP.dc.onclose=null;MP.dc.close()}}catch(e){}try{if(MP.pc)MP.pc.close()}catch(e){}MP.dc=MP.pc=null;if(was&&state!='menu')$('spd').hidden=true}
 
 /* ---------- hôte : exécution des commandes de l'invité (équipe 1) ---------- */
 function mpInbox(){const L=MP.inb;MP.inb=[];for(const m of L){try{mpApply(m)}catch(e){}}}
@@ -4017,6 +4019,13 @@ function mpApply(m){const ft=m.from;if(!RTS.includes(ft))return;
   else if(c.t=='ej'){const b=mpLook(c.id);if(b&&b.team===ft&&b.bt<=0&&gk(b))ungarrison(b,c.bk)}
   else if(c.t=='cs'){for(const id of c.ids||[]){const b=mpLook(id);if(!b||b.team!==ft||b.bt<=0||b.hp<=0)continue;const bl=BL.find(x=>x[0]==b.k),pr=Math.max(0,Math.min(1,1-b.bt/b.bm)),f=1-.5*pr;AG[ft]+=Math.round(bl[2]*f);AW[ft]+=Math.round(bl[3]*f);b.hp=0;B=B.filter(x=>x!==b);for(const u of U){if(u.bq)u.bq=u.bq.filter(x=>x!==b);if(u.o&&u.o.t===b){u.o=null;nextB(u)}}}}
  }}
+var MPZ=0,MPZT=0,MPZW='';
+function mpPzReq(){if(!MP.on||state!='play'||!MP.ready)return;const a=MPZ==1?'r':'p';if(MPH)mpPzAct(0,a);else try{if(MP.dc&&MP.dc.readyState=='open')MP.dc.send(JSON.stringify({t:'pzq',a}))}catch(e){}}
+function mpPzAct(tm,a){if(!MPH)return;if(a=='p'&&MPZ!=1){MPZ=1;MPZW=tm?mpName(tm):'Toi';mpPzBc(tm)}else if(a=='r'&&MPZ==1){MPZ=2;MPZT=performance.now()+5000;mpPzBc(tm)}updSpd()}
+function mpPzBc(tm){for(const p of MP.peers)if(p.live){const o={t:'pz',s:MPZ,w:tm===0?myName():(tm?mpName(tm):MPZW)};if(p.team==tm&&tm)o.w='Toi';mpSendP(p,o)}}
+function mpPzUI(){const e=$('pz');if(!e)return;if(MPH&&MPZ==2&&performance.now()>=MPZT){MPZ=0;for(const p of MP.peers)if(p.live)mpSendP(p,{t:'pz',s:0});updSpd()}
+ if(!MPZ){if(!e.hidden)e.hidden=true;return}
+ const t=MPZ==2?'Reprise dans '+Math.max(0,Math.ceil((MPZT-performance.now())/1000))+'…':'⏸ Pause';const w=MPZ==1&&MPZW?'<div style="font-size:16px;letter-spacing:1px;margin-top:8px">Pause demandée par '+MPZW+' — Espace ou bouton Pause pour reprendre</div>':'';const h='<div style="text-align:center">'+t+w+'</div>';if(e.dataset.h!=h){e.dataset.h=h;e.innerHTML=h}e.hidden=false}
 function mpWaitUI(txt){const e=window.ldGet&&window.ldGet();if(!e)return;if(txt){$('ldt').textContent=txt;e.style.display='flex'}else e.style.display='none'}
 function mpHostWait(){if(!MP.wait)return 0;if(MP.wait===1){MP.wait=2;MP.waitT0=performance.now()}const w=(MP.peers||[]).filter(p=>p.live&&!p.rdy),n=(MP.peers||[]).filter(p=>p.live).length;if(!w.length||performance.now()-MP.waitT0>90000){MP.wait=0;mpWaitUI(null);return 0}mpWaitUI('En attente des autres joueurs ('+(n-w.length)+'/'+n+')…');return 1}
 var _tick=tick;tick=function(dt){if(!MPH)return _tick(dt);if(mpHostWait())return;MP.inTick=1;mpInbox();try{_tick(dt)}finally{MP.inTick=0}MP.acc+=dt;if(MP.acc>=.1){MP.acc=0;mpSendSnap()}};
@@ -4135,8 +4144,9 @@ function mpDC(dc,peer){if(peer)peer.dc=dc;else MP.dc=dc;
  dc.onclose=()=>{if(peer){peer.open=0;if(MP.on&&state=='play'&&peer.live)mpPeerLost(peer);else if(!MP.on){mpSt(peer.i,'Connexion fermée.',0);mpGoChk()}return}
   if(MP.on&&state=='play'){chatAdd('','Connexion perdue.',1);fin('Connexion perdue avec l’hôte')}else if(!MP.on)mpStat('Connexion fermée.',0)};
  dc.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
-  if(peer){if(m.t=='rdy'){peer.rdy=1;return}if(m.t=='pref'&&!MP.on){mpApplyPref(peer,m);return}if((m.t=='cheat'||m.t=='c'||m.t=='chat'||m.t=='fl')&&MPH&&MP.ready&&peer.live){m.from=peer.team;MP.inb.push(m)}return}
+  if(peer){if(m.t=='rdy'){peer.rdy=1;return}if(m.t=='pzq'&&MPH&&peer.live&&MP.ready){mpPzAct(peer.team,m.a=='r'?'r':'p');return}if(m.t=='pref'&&!MP.on){mpApplyPref(peer,m);return}if((m.t=='cheat'||m.t=='c'||m.t=='chat'||m.t=='fl')&&MPH&&MP.ready&&peer.live){m.from=peer.team;MP.inb.push(m)}return}
   if(m.t=='s'){if(MPG){if(DG.on){const n=performance.now();if(DG.last)DG.t.push(n-DG.last);DG.last=n;const t0=n;mpApplySnap(m);DG.ap.push(performance.now()-t0);DG.sz.push(e.data.length)}else mpApplySnap(m)}}
+  else if(m.t=='pz'){if(MPG){MPZ=m.s|0;MPZW=String(m.w||'').slice(0,20);if(MPZ==2)MPZT=performance.now()+5000;updSpd()}}
   else if(m.t=='chat'){if(MPG){chatAdd(mpName(m.f===undefined?0:m.f),String(m.m).slice(0,120));snd('ui')}}
   else if(m.t=='fl'){if(MPG&&state=='play'&&(m.c=='w'||m.c=='r')){addFlare(swt(m.f===undefined?0:m.f),+m.x,+m.y,m.c);snd(m.c=='r'?'flr':'flw')}}
    else if(m.t=='sys'){if(MPG)chatAdd('',String(m.m).slice(0,160),1)}
@@ -4646,7 +4656,7 @@ var STGOK=0;function loop(t){if(state=='menu'){requestAnimationFrame(loop);retur
  cam.x+=dx*520*dt/ZM;cam.y+=dy*520*dt/ZM;clampCam();updMouse();
  if(wallDrag&&state=='play')wallTo(mouse);
  if(drag){drag.x=mouse.x;drag.y=mouse.y}
- if(MP.on&&(paused||spd!=1)){paused=false;spd=1;updSpd()}if(state=='play'&&!paused){const sc=spd<1?spd:1,n=spd>1?spd:1;for(let i=0;i<n;i++)(MPG?gtick:tick)(dt*sc)}ui();autoTick();if(MPG&&state=='play')mpSweep();quUI();bgChk(t);draw();mini();hud();requestAnimationFrame(loop)}
+ if(MP.on&&(paused||spd!=1)){paused=false;spd=1;updSpd()}if(MP.on)mpPzUI();if(state=='play'&&!paused&&!(MP.on&&MPZ)){const sc=spd<1?spd:1,n=spd>1?spd:1;for(let i=0;i<n;i++)(MPG?gtick:tick)(dt*sc)}ui();if(!(MP.on&&MPZ))autoTick();if(MPG&&state=='play')mpSweep();quUI();bgChk(t);draw();mini();hud();requestAnimationFrame(loop)}
 /* filet de sécurité : si le navigateur vide la grande image du sol (mémoire graphique saturée), on la régénère à l'identique */
 var BGT=0;function bgChk(t){if(!BG||state=='menu')return;if(BGCHK>=0&&t-BGT<8000)return;BGT=t;let bad=BGCHK<0;if(!bad)try{const g=BG.getContext('2d');bad=!!(g.isContextLost&&g.isContextLost())||g.getImageData(BG.width>>1,BG.height>>1,1,1).data[3]<200}catch(e){bad=true}if(bad){BGCHK=0;console.warn('sol régénéré');mkBG(BGSEED)}}
 /* derniers paramètres de création de partie, mémorisés dans ce navigateur */
