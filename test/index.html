@@ -331,7 +331,7 @@ const NM={h:'un château',b:'une caserne',r:'une archerie',a:'un atelier',e:'une
 const FX=[],PT=[],K={},cam={x:0,y:0},mouse={x:0,y:0,sx:0,sy:0};
 /* brouillard étendu : le sprite d'un arbre ou d'un bâtiment près du bord peut dépasser de la carte ; le brouillard se prolonge au-delà du bord (valeur de la case de bord) pour le recouvrir entièrement */
 const FPD=8,FP=document.createElement('canvas'),fpx=FP.getContext('2d');
-function fpUpd(){const w=FW+2*FPD,h=FH+2*FPD;if(FP.width!=w||FP.height!=h){FP.width=w;FP.height=h}fpx.imageSmoothingEnabled=false;fpx.clearRect(0,0,w,h);fpx.drawImage(FC,FPD,FPD);
+var FPV=0;function fpUpd(){FPV++;const w=FW+2*FPD,h=FH+2*FPD;if(FP.width!=w||FP.height!=h){FP.width=w;FP.height=h}fpx.imageSmoothingEnabled=false;fpx.clearRect(0,0,w,h);fpx.drawImage(FC,FPD,FPD);
  fpx.drawImage(FC,0,0,FW,1,FPD,0,FW,FPD);fpx.drawImage(FC,0,FH-1,FW,1,FPD,FPD+FH,FW,FPD);fpx.drawImage(FC,0,0,1,FH,0,FPD,FPD,FH);fpx.drawImage(FC,FW-1,0,1,FH,FPD+FW,FPD,FPD,FH);
  fpx.drawImage(FC,0,0,1,1,0,0,FPD,FPD);fpx.drawImage(FC,FW-1,0,1,1,FPD+FW,0,FPD,FPD);fpx.drawImage(FC,0,FH-1,1,1,0,FPD+FH,FPD,FPD);fpx.drawImage(FC,FW-1,FH-1,1,1,FPD+FW,FPD+FH,FPD,FPD)}
 const FC=document.createElement('canvas');FC.width=FW;FC.height=FH;const fx=FC.getContext('2d');let fi=fx.createImageData(FW,FH),FGt=null,FGb=null,FGa=null,FGi=1,FGn=0;
@@ -397,8 +397,14 @@ function selIdle(){if(state!='play')return;const w=idleW();if(!w.length)return w
 const say=t=>{$('m').textContent=t};
 /* CAMÉRA : cam.x/cam.y et WV/HV sont en coordonnées « projetées » (P). En mode classique P = monde ; en mode ?iso, P = projection isométrique du monde. */
 var ISO0=(()=>{const q=location.search;if(/[?&]iso\b/.test(q))return true;if(/[?&]classic\b/.test(q))return false;return true})(),ISO=ISO0,GISO=ISO0;const PCX=.7071,PSY=.4056;
-const PX=(x,y)=>ISO?(x-y)*PCX:x,PY=(x,y)=>ISO?(x+y)*PSY:y,WXf=(p,q)=>ISO?p/(2*PCX)+q/(2*PSY):p,WYf=(p,q)=>ISO?q/(2*PSY)-p/(2*PCX):q;
-const pBox=()=>ISO?{x0:-WH*PCX,x1:WW*PCX,y0:0,y1:(WW+WH)*PSY}:{x0:0,x1:WW,y0:0,y1:WH};
+/* vraie hauteur à l'écran (option Relief, mode isométrique) : un point d'altitude h apparaît LF·h pixels plus haut. PY et WXf/WYf en tiennent compte ; PYf, WXff et WYff sont les versions à plat (minicarte, bords de la carte) */
+const LF=14,LFMAX=LF*6.6;
+const lfs=(x,y)=>(ISO&&HGA)?LF*hgt(x,y)/(2*PSY):0;
+const PX=(x,y)=>ISO?(x-y)*PCX:x,PYf=(x,y)=>ISO?(x+y)*PSY:y,PY=(x,y)=>ISO?(x+y)*PSY-(HGA?LF*hgt(x,y):0):y,WXff=(p,q)=>ISO?p/(2*PCX)+q/(2*PSY):p,WYff=(p,q)=>ISO?q/(2*PSY)-p/(2*PCX):q;
+let _iP=NaN,_iQ=NaN,_iX=0,_iY=0;
+const lfInv=(p,q)=>{if(p===_iP&&q===_iQ)return;_iP=p;_iQ=q;const D=p/PCX;let S=q/PSY,x=0,y=0;for(let k=0;k<5;k++){x=(S+D)/2;y=(S-D)/2;const S2=(q+LF*hgt(x,y))/PSY;if(Math.abs(S2-S)<.05){S=S2;break}S=S2}_iX=(S+D)/2;_iY=(S-D)/2};
+const WXf=(p,q)=>{if(ISO&&HGA){lfInv(p,q);return _iX}return WXff(p,q)},WYf=(p,q)=>{if(ISO&&HGA){lfInv(p,q);return _iY}return WYff(p,q)};
+const pBox=()=>ISO?{x0:-WH*PCX,x1:WW*PCX,y0:HGA?-LFMAX:0,y1:(WW+WH)*PSY}:{x0:0,x1:WW,y0:0,y1:WH};
 let AUTOG=null;/* placement en série (Maj) : le fantôme saute à côté du bâtiment qu'on vient de poser, jusqu'à ce que la souris bouge */
 const curW=()=>{const p=mouse.sx/ZM+cam.x,q=mouse.sy/ZM+cam.y;return{x:WXf(p,q),y:WYf(p,q)}};/* position réelle du curseur dans le monde (sans le saut du fantôme) */
 const autoSpot=(g,k)=>{if(k=='w'||k=='q')return null;let best=null,bd=1e9;for(let dy=-320;dy<=320;dy+=20)for(let dx=-320;dx<=320;dx+=20){const q=snapB({x:g.x+dx,y:g.y+dy},k),d=Math.hypot(q.x-g.x,q.y-g.y);if(d<bd&&okAt(q,k)){bd=d;best=q}}return best};
@@ -546,7 +552,7 @@ function gateUpd(b){const n=performance.now();if(b.gt&&n<b.gt)return;b.gt=n+220+
 function zsB(b){if(!ZSL)zsLoad();if(!ZSON)return 0;const k=zsKey(b);if(!k)return 0;const e=zsTr(k,(b.k=='w'||b.k=='q'?8.5:b.k=='h'&&b.lv?ZSG*1.0:b.k=='h'?ZSG*1.12:b.k=='m'?ZSG*1.25:(b.k=='n'||b.k=='s')?ZSG*.7:b.k=='g'?ZSG*.75:ZSG)/44,zsR2(),zsCi(b.team));if(!e)return 0;/* murs et portes restent sur la grille de 20 px ; les maisons sont agrandies de 25 % (3 × 3 cases), le camp de mineurs et la scierie réduits à 70 % (4 × 4 cases) ; le château est réduit à 66 % pour avoir la même emprise que le fort en bois (80 px de demi-côté) */
  const x=b.x,y=b.y,r=b.r,kk=b.k,pr=b.bt>0?1-b.bt/b.bm:1,px=PX(x,y),py=PY(x,y),ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;
  if(ZSIL){if(kk=='w'||kk=='q')return 0;const T=ZT;T.save();T.translate(ox,oy);/* chantier : seule la partie déjà élevée (et l'ossature) cache réellement les unités */if(pr<1){const v=Math.min(1,pr*.9+.1);T.beginPath();T.rect(-e.ax-4,-e.ay+e.h*(1-v),e.w+8,e.h);T.clip()}T.drawImage(e.c,0,0,e.nw,e.nh,Math.round(-e.ax),Math.round(-e.ay),e.w,e.h);T.restore();if(pr<1)zsChantier(b,e,pr,ox,oy,T);return 1}
- if(b==selB||selBs.includes(b)){const hw=kk=='q'?(b.gv==1?10:40):r,hh=kk=='q'?(b.gv==1?40:10):r;X.save();X.setTransform(TIA);X.strokeStyle='#7CFC8A';X.lineWidth=2;if(kk=='q'&&b.gv>=2){const P=gRect(x,y,b.gv);X.beginPath();P.forEach((q,i)=>i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1]));X.closePath();X.stroke()}else X.strokeRect(x-hw-2,y-hh-2,hw*2+4,hh*2+4);X.restore()}
+ if(b==selB||selBs.includes(b)){const hw=kk=='q'?(b.gv==1?10:40):r,hh=kk=='q'?(b.gv==1?40:10):r;X.save();X.setTransform(TIA);{const _s=lfs(x,y);if(_s)X.translate(-_s,-_s)}X.strokeStyle='#7CFC8A';X.lineWidth=2;if(kk=='q'&&b.gv>=2){const P=gRect(x,y,b.gv);X.beginPath();P.forEach((q,i)=>i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1]));X.closePath();X.stroke()}else X.strokeRect(x-hw-2,y-hh-2,hw*2+4,hh*2+4);X.restore()}
  const e0=e; const dr=(mi,q,sx,sy)=>{const e=q||e0;X.save();X.translate(ox+(sx||0),oy+(sy||0));if(mi)X.scale(-1,1);if(pr<1){/* chantier : le sprite entier reste à sa place (aucun recadrage = aucun tremblement), seul le bord de révélation monte */const v=Math.min(1,pr*.9+.1);X.globalAlpha=.9;X.save();X.beginPath();X.rect(-e.ax-4,-e.ay+e.h*(1-v),e.w+8,e.h);X.clip();X.drawImage(e.c,0,0,e.nw,e.nh,Math.round(-e.ax),Math.round(-e.ay),e.w,e.h);X.restore()}else{X.drawImage(e.c,0,0,e.nw,e.nh,Math.round(-e.ax),Math.round(-e.ay),e.w,e.h);if(!mi&&b.hp<b.mh*.9)zsBurn(b,e)}X.restore()};
  if(kk=='w'){const o=zsWall(b);if(o.k){const e1=zsTr(o.k,8.5/44,zsR2(),zsCi(b.team));if(o.fl&&o.fl[2]>.5&&pr>=1&&e1)dr(0,e1,o.fl[0]*o.fl[2],o.fl[1]*o.fl[2]);if(e1)dr(0,e1);else dr(0)}if(o.d){const t=zsKey(b).slice(5);for(const[bit,nm]of[[4,'wallB_'],[8,'wallA_']])if(o.d&bit){const e2=zsTr(nm+t,8.5/44,zsR2(),zsCi(b.team));if(e2)dr(0,e2)}}}else if(kk=='q'){gateUpd(b);if(b.gv>=2){const e2=zsTr((b.gv==2?(b.go?'gateoB_':'gateB_'):(b.go?'gateoA_':'gateA_'))+zsT(b),8.5/44,zsR2(),zsCi(b.team));if(e2)dr(0,e2)}else dr(b.gv?1:0)}else dr(0);
  if(pr<1&&(kk=='w'||kk=='q'&&!(b.gv>=2)))zsScaf(b,pr,ox,oy);else if(pr<1&&kk!='w'&&kk!='q'&&!zsScaf(b,pr,ox,oy))zsChantier(b,e,pr,ox,oy);
@@ -881,13 +887,14 @@ function dRuin(d){const r=Math.max(10,d.r),k=d.bk,wood=k=='m'||k=='s'||k=='n'||k
  for(let i=0,N=Math.round(r*.08)+1;i<N;i++){const a=rn()*6.283,dd=rn()*r*.6,px=d.x+Math.cos(a)*dd,py=d.y+Math.sin(a)*dd,hh=5+rn()*(r*.25+4);if(rn()<.5)continue;X.save();upr(px,py);X.translate(px,py);X.globalAlpha=al;X.fillStyle='#241a12';X.fillRect(-1.3,-hh,2.6,hh);X.fillStyle='#14100c';X.fillRect(.3,-hh,1,hh);X.restore()}
  if(warm>0){for(let i=0;i<5;i++){const a=rn()*6.283,dd=rn()*r*.6;X.globalAlpha=al*warm*(.35+.35*Math.sin(clock*7+i*2));X.fillStyle='#ff7a2a';X.beginPath();X.ellipse(d.x+Math.cos(a)*dd,d.y+Math.sin(a)*dd,2.2,1.4,0,0,7);X.fill()}}
  X.restore();X.globalAlpha=1}
-function dDecals(){if(!DC.length)return;const vx=cam.x-40,vy=cam.y-40;
- for(const d of DC){if(!onScr(d.x,d.y,40)||!vs[cell(d.x,d.y)])continue;
+function dDecals(){X.save();try{dDecals0()}finally{X.restore()}}
+function dDecals0(){if(!DC.length)return;const vx=cam.x-40,vy=cam.y-40;let _p=0;
+ for(const d of DC){if(_p){X.translate(_p,_p);_p=0}if(!onScr(d.x,d.y,40)||!vs[cell(d.x,d.y)])continue;if(HGA&&ISO){_p=lfs(d.x,d.y);X.translate(-_p,-_p)}
   if(d.k=='c'){const f=d.a<d.cl-6?1:Math.max(0,(d.cl-d.a)/6);if(f<=0)continue;X.globalAlpha=.55*f;X.fillStyle='#1c140e';X.beginPath();X.ellipse(d.x,d.y,17,9,0,0,7);X.fill();continue}
   const t=Math.min(1,d.a/20),g=Math.min(1,d.a/.35),f=d.a>d.bl*.6?Math.max(0,1-(d.a-d.bl*.6)/(d.bl*.4)):1;if(f<=0)continue;
   if(d.k=='cr')anCrater(d,f);
   const bw=1-t;for(const b of d.bs){const px=d.x+b.x*g,py=d.y+b.y*g,rr=b.r*g;X.globalAlpha=.78*f;X.fillStyle='rgb('+Math.round(168-70*t)+','+Math.round(30-6*t)+','+Math.round(38-8*t)+')';X.beginPath();X.ellipse(px,py,rr*1.08,rr*.62,0,0,7);X.fill();X.globalAlpha=.5*f;X.fillStyle='rgb('+Math.round(96-24*t)+',20,26)';X.beginPath();X.ellipse(px+rr*.12,py+rr*.08,rr*.55,rr*.3,0,0,7);X.fill();if(bw>.5){X.globalAlpha=.4*f*(bw-.4);X.fillStyle='#ff9a94';X.beginPath();X.ellipse(px-rr*.3,py-rr*.18,rr*.3,rr*.14,0,0,7);X.fill()}}}
- for(const d of DC){if(d.a>=d.cl||!onScr(d.x,d.y,40)||!vs[cell(d.x,d.y)])continue;const f=d.a<d.cl-4?1:Math.max(0,(d.cl-d.a)/4);
+ for(const d of DC){if(_p){X.translate(_p,_p);_p=0}if(d.a>=d.cl||!onScr(d.x,d.y,40)||!vs[cell(d.x,d.y)])continue;if(HGA&&ISO){_p=lfs(d.x,d.y);X.translate(-_p,-_p)}const f=d.a<d.cl-4?1:Math.max(0,(d.cl-d.a)/4);
   if(d.k=='ru'){dRuin(d);continue}
   if(d.k!='c'&&d.k!='cr'&&d.k!='z'&&zsCorpse(d,f))continue;
   X.save();X.globalAlpha=f;X.translate(d.x,d.y);
@@ -911,7 +918,7 @@ function fordCor(x,y,m){for(const c of FCOR){const dx=x-c.cx,dy=y-c.cy,al=Math.a
 function wblk(x,y,m){return !!WT&&(waterNear(x,y,m)||fordCor(x,y))}
 function wfR(){if(!WT||!WSEEN)return;const gw=WSEEN.gw,seen=WSEEN.seen;R=R.filter(r=>{const m=r.k=='g'?r.r+10:rcol(r)+8;if(waterNear(r.x,r.y,m+22))return false;return !!seen[Math.round(r.y/20)*gw+Math.round(r.x/20)]});R=R.filter(r=>r.k!='t'||!fordCor(r.x,r.y));}
 /* ---- relief : collines (ombrage du sol, sans effet sur le jeu) et falaises (infranchissables, comme l'eau profonde ; une rampe laisse un passage) ---- */
-var RLF=0,CLF=[],HGA=null,HGW=0;
+var RLF=0,CLF=[],HGA=null,HGW=0,HGWF=null;
 /* altitude (unités arbitraires : 0 à ~3 pour les paliers du terrain, +2,6 sur un plateau) : sert à l'ombrage du sol et à la vision */
 function hgt(x,y){if(!HGA)return 0;x=Math.max(0,Math.min(WW,x))/20;y=Math.max(0,Math.min(WH,y))/20;const i=x|0,j=y|0,fx=x-i,fy=y-j,w=HGW,o=j*w+i,a=HGA;return(a[o]*(1-fx)+a[o+1]*fx)*(1-fy)+(a[o+w]*(1-fx)+a[o+w+1]*fx)*fy}
 function genHeights(){const HW=Math.ceil(WW/20)+2,HHt=Math.ceil(WH/20)+2,A=new Float32Array(HW*HHt),PL=2.6;
@@ -920,14 +927,16 @@ function genHeights(){const HW=Math.ceil(WW/20)+2,HHt=Math.ceil(WH/20)+2,A=new F
  for(let j=0;j<HHt;j++)for(let i=0;i<HW;i++){const x=Math.min(WW-1,i*20),y=Math.min(WH-1,j*20);A[j*HW+i]=ss(.22,.78,.7*n1(x,y)+.3*n2(x,y))*3.6}
  const dRamp=(f,x,y)=>{let m=1e9;for(const r of f.ramps)m=Math.min(m,Math.hypot(r.x-x,r.y-y));return m};
  for(const f of CLF){const P=f.pts,n=P.length;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of P){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
-  const ext=f.closed?0:170,i0=Math.max(0,Math.floor((x0-ext)/20)),i1=Math.min(HW-1,Math.ceil((x1+ext)/20)),j0=Math.max(0,Math.floor((y0-ext)/20)),j1=Math.min(HHt-1,Math.ceil((y1+ext)/20));
+  const ext=f.closed?30:190,i0=Math.max(0,Math.floor((x0-ext)/20)),i1=Math.min(HW-1,Math.ceil((x1+ext)/20)),j0=Math.max(0,Math.floor((y0-ext)/20)),j1=Math.min(HHt-1,Math.ceil((y1+ext)/20));
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=i*20,y=j*20;let add=0;
-   if(f.closed){let ins=false;for(let a=0,b=n-1;a<n;b=a++){const pa=P[a],pb=P[b];if((pa[1]>y)!=(pb[1]>y)&&x<(pb[0]-pa[0])*(y-pa[1])/(pb[1]-pa[1])+pa[0])ins=!ins}if(ins)add=PL}
+   if(f.closed){let ins=false,bd=1e9;for(let a=0,b=n-1;a<n;b=a++){const pa=P[a],pb=P[b];if((pa[1]>y)!=(pb[1]>y)&&x<(pb[0]-pa[0])*(y-pa[1])/(pb[1]-pa[1])+pa[0])ins=!ins;const vx=pa[0]-pb[0],vy=pa[1]-pb[1],L2=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((x-pb[0])*vx+(y-pb[1])*vy)/L2));bd=Math.min(bd,Math.hypot(pb[0]+vx*t-x,pb[1]+vy*t-y))}add=PL*ss(-12,12,ins?bd:-bd)}
    else{let bd=1e9,bs=0;for(let a=0;a<n-1;a++){const pa=P[a],pb=P[a+1],vx=pb[0]-pa[0],vy=pb[1]-pa[1],L2=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((x-pa[0])*vx+(y-pa[1])*vy)/L2)),qx=pa[0]+vx*t-x,qy=pa[1]+vy*t-y,dd=Math.hypot(qx,qy);if(dd<bd){bd=dd;bs=-(qx*f.nx+qy*f.ny)}}
-    if(bs<0&&bd<170)add=PL*ss(170,30,bd)}
+    const sd=bs<0?bd:-bd;add=PL*ss(-12,12,sd)*(sd>0?ss(170,40,sd):1)}
    if(add)A[j*HW+i]+=add*Math.min(1,dRamp(f,x,y)/190)}}
- HGA=A;HGW=HW}
-function genRelief(POS){CLF=[];HGA=null;if(!RLF)return;
+ if(HGWF&&HGWF.length==A.length)for(let i=0;i<A.length;i++)A[i]*=HGWF[i];/* l'eau reste à plat : le terrain redescend près des rivières et des lacs */
+ HGA=A;HGW=HW;HGAid++}
+function genRelief(POS){CLF=[];HGA=null;HGWF=null;if(!RLF)return;
+ if(WT){const HW=Math.ceil(WW/20)+2,HHt=Math.ceil(WH/20)+2;HGWF=new Float32Array(HW*HHt);for(let j=0;j<HHt;j++)for(let i=0;i<HW;i++){const x=Math.min(WW-1,i*20),y=Math.min(WH-1,j*20);HGWF[j*HW+i]=waterNear(x,y,30)?0:waterNear(x,y,90)?.3:waterNear(x,y,170)?.7:1}}
  const rb=(a,b)=>a+Math.random()*(b-a),ar=WW*WH/1980000;
  if(!WT){WTW=Math.ceil(WW/10);WTH=Math.ceil(WH/10);WT=new Uint8Array(WTW*WTH)}
  const gw=Math.ceil(WW/20),gh=Math.ceil(WH/20),blk=(i,j)=>i<0||j<0||i>=gw||j>=gh||waterNear(i*20,j*20,9,true);
@@ -969,21 +978,14 @@ function genRelief(POS){CLF=[];HGA=null;if(!RLF)return;
 /* dessin des falaises dans le sol (coordonnées du monde) : ombre, face verticale (visible vers la caméra), dessus rocheux, sentier de rampe */
 function drawCliffs(g,rnd){if(!CLF.length)return;
  const seg=(f,fn)=>{const P=f.pts,n=P.length,m=f.closed?n:n-1;for(let i=0;i<m;i++){if(f.skip[i])continue;const a=P[i],b=P[(i+1)%n];let nx,ny;if(f.closed){nx=(a[0]+b[0])/2-f.cx;ny=(a[1]+b[1])/2-f.cy;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l}else{nx=f.nx;ny=f.ny}fn(a,b,nx,ny,i)}};
- g.save();g.lineJoin='round';g.lineCap='round';
+ g.save();g.lineJoin='round';g.lineCap='butt';
  for(const f of CLF)if(f.closed){g.beginPath();f.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle='rgba(255,240,190,.10)';g.fill()}
- /* sentiers des rampes */
  for(const f of CLF)for(const r of f.ramps){const gr=g.createRadialGradient(r.x,r.y,0,r.x,r.y,r.r);gr.addColorStop(0,'rgba(150,120,80,.55)');gr.addColorStop(1,'rgba(150,120,80,0)');g.fillStyle=gr;g.beginPath();g.ellipse(r.x,r.y,r.r,r.r,0,0,7);g.fill()}
- /* face verticale : le haut (plateau) est du côté intérieur ; seule la partie tournée vers la caméra montre la paroi */
- const d=34;for(const f of CLF){seg(f,(a,b,nx,ny)=>{const v=(nx+ny)/1.4142;if(v<-.05)return;const t=Math.max(0,Math.min(1,v)),ax=a[0],ay=a[1],bx=b[0],by=b[1];
-   const gr=g.createLinearGradient(ax,ay,ax+d,ay+d);gr.addColorStop(0,'rgb('+Math.round(150-50*t)+','+Math.round(112-40*t)+','+Math.round(74-28*t)+')');gr.addColorStop(1,'rgb('+Math.round(62-24*t)+','+Math.round(40-16*t)+','+Math.round(26-10*t)+')');
-   g.fillStyle=gr;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.lineTo(bx+d,by+d+rnd()*4);g.lineTo(ax+d,ay+d+rnd()*4);g.closePath();g.fill();
-   g.strokeStyle='rgba(20,12,4,.3)';g.lineWidth=1.6;for(const q of[.3,.62]){g.beginPath();g.moveTo(ax+d*q+(rnd()-.5)*3,ay+d*q);g.lineTo(bx+d*q+(rnd()-.5)*3,by+d*q);g.stroke()}
-   g.strokeStyle='rgba(30,20,10,'+(.18+.2*rnd())+')';g.lineWidth=1;for(let k=0;k<2;k++){const u=rnd(),x=ax+(bx-ax)*u,y=ay+(by-ay)*u;g.beginPath();g.moveTo(x,y);g.lineTo(x+d*(.5+.5*rnd()),y+d*(.5+.5*rnd()));g.stroke()}})}
- /* pied de la paroi : ombre sur le bas, côté inférieur */
- g.strokeStyle='rgba(25,14,4,.22)';for(const f of CLF){g.lineWidth=f.w*.6;seg(f,(a,b,nx,ny)=>{if((nx+ny)<-.05)return;g.beginPath();g.moveTo(a[0]+d+nx*8,a[1]+d+ny*8);g.lineTo(b[0]+d+nx*8,b[1]+d+ny*8);g.stroke()})}
- /* lèvre du plateau : bord de terre clair, fin ; éclats de roche */
- for(const f of CLF){g.strokeStyle='#c4a46c';seg(f,(a,b,nx,ny)=>{g.lineWidth=7+6*rnd();g.beginPath();g.moveTo(a[0]-nx*4,a[1]-ny*4);g.lineTo(b[0]-nx*4,b[1]-ny*4);g.stroke()});
-  seg(f,(a,b)=>{for(let k=0;k<2;k++){const u=rnd(),x=a[0]+(b[0]-a[0])*u+(rnd()-.5)*10,y=a[1]+(b[1]-a[1])*u+(rnd()-.5)*10;g.fillStyle=rnd()<.5?'rgba(70,52,32,.5)':'rgba(236,220,180,.55)';g.beginPath();g.ellipse(x,y,1.5+rnd()*2.2,1+rnd()*1.4,rnd()*3,0,7);g.fill()}})}
+ /* la paroi : bande de roche le long du bord (en isométrique, le relief étire le sol à la verticale, ce qui forme la face de la falaise) */
+ for(const f of CLF){seg(f,(a,b,nx,ny)=>{const v=(nx+ny)/1.4142,t=Math.max(0,Math.min(1,v*.5+.5));g.strokeStyle='rgb('+Math.round(150-48*t)+','+Math.round(112-38*t)+','+Math.round(72-26*t)+')';g.lineWidth=f.w*1.5*(.9+.2*rnd());g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()});
+  g.strokeStyle='rgba(28,16,6,.34)';g.lineWidth=2.2;for(const o of[-.42,-.05,.32]){seg(f,(a,b,nx,ny)=>{const k=o*f.w;g.beginPath();g.moveTo(a[0]+nx*k,a[1]+ny*k);g.lineTo(b[0]+nx*k,b[1]+ny*k);g.stroke()})}
+  g.strokeStyle='#c9a96d';seg(f,(a,b,nx,ny)=>{const k=-f.w*.62;g.lineWidth=6+5*rnd();g.beginPath();g.moveTo(a[0]+nx*k,a[1]+ny*k);g.lineTo(b[0]+nx*k,b[1]+ny*k);g.stroke()});
+  seg(f,(a,b)=>{for(let k=0;k<4;k++){const u=rnd(),x=a[0]+(b[0]-a[0])*u+(rnd()-.5)*f.w,y=a[1]+(b[1]-a[1])*u+(rnd()-.5)*f.w;g.fillStyle=rnd()<.5?'rgba(60,40,22,.5)':'rgba(230,212,170,.5)';g.beginPath();g.ellipse(x,y,1.6+rnd()*2.4,1+rnd()*1.6,rnd()*3,0,7);g.fill()}})}
  g.restore()}
 function genWater(POS){WT=null;WS=null;WSEEN=null;FCOR=[];WMini=null;WGL=[];WTid++;
  const ar=WW*WH/1980000,rb=(a,b)=>a+Math.random()*(b-a),far=(x,y,m)=>POS.every(([bx,by])=>Math.hypot(bx-x,by-y)>m);
@@ -3436,7 +3438,7 @@ const DEVNOTES=[
   '<b>Infobulle du bouton Multijoueur</b> mise à jour : jusqu’à 4 humains et 8 joueurs, équipes et couleurs au choix (l’ancien texte parlait encore de modes fixes).',
   '<b>Tailles de carte</b> : la plus petite est retirée et les autres sont renommées. Les cartes gardent les mêmes dimensions : l’ancienne Moyenne devient Petite, l’ancienne Grande devient Moyenne, l’ancienne Très grande devient Grande, et la Géante ne change pas. La taille par défaut est la nouvelle Moyenne. Il reste quatre tailles : Petite, Moyenne, Grande, Géante.',
   '<b>Production automatique</b> : clic droit sur l’icône d’une unité pour l’ajouter à la production automatique du bâtiment sélectionné (de nouveau pour la retirer). On peut mettre plusieurs types d’unités : quand la file est vide, le bâtiment lance l’unité suivante de la liste, en alternance, parmi celles que l’or, le bois et la population permettent. Une icône verte avec ⟳ indique les unités en automatique. Si plusieurs bâtiments du même type sont sélectionnés, le réglage s’applique à tous. Les files faites à la main restent prioritaires : l’automatique n’ajoute qu’une unité quand la file est vide.',
-  '<b>Relief</b> (option du menu « Relief : Collines et falaises ») : le terrain a des collines douces (ombrage du sol, on circule partout) et des falaises, qui séparent brusquement un plateau du terrain plus bas et sont infranchissables ; une rampe laisse un passage. Les falaises sont peu nombreuses : quelques plateaux et lignes de falaises répartis au hasard, avec un ou deux passages chacun ; les bases de départ ne sont pas sur un plateau. La carte reste toujours entièrement reliée. Vision : de plus haut on voit plus loin vers le bas ; de plus bas on voit moins loin vers le haut, et une falaise coupe la vue au bord du plateau (châteaux et tours en hauteur voient aussi un peu plus loin). Les tirs et les catapultes ne changent pas ; les dragons survolent les falaises.',
+  '<b>Relief</b> (option du menu « Relief : Collines et falaises ») : le terrain a de vraies hauteurs à l’écran : collines douces (on circule partout) et plateaux surélevés dont les unités, bâtiments et arbres suivent le niveau du sol et des falaises, qui séparent brusquement un plateau du terrain plus bas et sont infranchissables ; une rampe laisse un passage. Les falaises sont peu nombreuses : quelques plateaux et lignes de falaises répartis au hasard, avec un ou deux passages chacun ; les bases de départ ne sont pas sur un plateau. La carte reste toujours entièrement reliée. Vision : de plus haut on voit plus loin vers le bas ; de plus bas on voit moins loin vers le haut, et une falaise coupe la vue au bord du plateau (châteaux et tours en hauteur voient aussi un peu plus loin). Les tirs et les catapultes ne changent pas ; les dragons survolent les falaises.',
   '<b>Plein écran</b> : les boutons de signal et les infobulles restent visibles en plein écran (ils étaient en dehors de la zone affichée).',
   '<b>Signaux (flares)</b> : deux boutons ronds dans le coin bas gauche de la minicarte (toujours visibles ; sans allié, seul toi vois le signal). Blanc : un X blanc sur la minicarte et sur la carte, visible par tes alliés (repère général). Rouge : un X rouge qui demande à tes alliés d’attaquer là ; les alliés IA envoient leurs troupes libres à cet endroit. On clique le bouton, puis la minicarte ou la carte (Échap : annuler). En multijoueur, le signal est transmis aux alliés. Non testé avec de vrais joueurs.',
   '<b>File d’attente</b> : le titre ne répète plus « clic pour annuler ».',
@@ -4467,9 +4469,34 @@ function waveFx(){if(!ZWAVE||!ISO||!WS||!TWI.complete||!TWI.naturalWidth)return;
  WP1.setTransform(new DOMMatrix().translate(t*11,t*5).scale(.4));WLx.fillStyle=WP1;WLx.fillRect(x0,y0,bw,bh);
  WLx.globalCompositeOperation='source-atop';WLx.globalAlpha=.42+.2*Math.sin(t*.8);WP2.setTransform(new DOMMatrix().translate(-t*8,t*12).rotate(35).scale(.62));WLx.fillStyle=WP2;WLx.fillRect(x0,y0,bw,bh);
  X.save();X.globalCompositeOperation='overlay';X.globalAlpha=.95;X.drawImage(WLc,0,0,cw,ch,x0,y0,bw,bh);X.drawImage(WLc,0,0,cw,ch,x0,y0,bw,bh);X.restore()}
+/* sol déformé : chaque case du terrain est dessinée en parallélogramme dont les coins sont remontés selon leur altitude (de l'arrière vers l'avant) */
+function warpImg(img,ox,oy,ww,wh,kx,ky,CS,ov,cx,mt){cx=cx||X;mt=mt||TIA;const vw=VW/ZM,vh=VH/ZM,cs=[[cam.x,cam.y],[cam.x+vw,cam.y],[cam.x,cam.y+vh],[cam.x+vw,cam.y+vh]],xs=cs.map(c=>WXff(c[0],c[1])),ys=cs.map(c=>WYff(c[0],c[1])),Mg=LFMAX/(2*PSY)+CS,
+  i0=Math.max(0,Math.floor((Math.min(...xs)-Mg-ox)/CS)),i1=Math.min(Math.ceil(ww/CS)-1,Math.ceil((Math.max(...xs)+Mg-ox)/CS)),j0=Math.max(0,Math.floor((Math.min(...ys)-Mg-oy)/CS)),j1=Math.min(Math.ceil(wh/CS)-1,Math.ceil((Math.max(...ys)+Mg-oy)/CS));
+ const cell=(x,y,CS,dp)=>{const w=Math.min(CS,ox+ww-x),h=Math.min(CS,oy+wh-y);if(w<=0||h<=0)return;
+  const s00=lfs(x,y),s10=lfs(x+CS,y),s01=lfs(x,y+CS),s11=lfs(x+CS,y+CS),tw=s11-(s10+s01-s00);cx.setTransform(mt);
+  if(Math.abs(tw)<.7){cx.transform((CS+s00-s10)/CS,(s00-s10)/CS,(s00-s01)/CS,(CS+s00-s01)/CS,x-s00,y-s00);const sx0=(x-ox)*kx,sy0=(y-oy)*ky,sw0=Math.min((w+ov)*kx,img.width-sx0),sh0=Math.min((h+ov)*ky,img.height-sy0);cx.drawImage(img,sx0,sy0,sw0,sh0,0,0,sw0/kx,sh0/ky);return}
+  if(dp<2&&CS>=20){const q=CS/2;cell(x,y,q,dp+1);cell(x+q,y,q,dp+1);cell(x,y+q,q,dp+1);cell(x+q,y+q,q,dp+1);return}
+  /* case tordue (falaise) : deux triangles aux coins exacts, pour ne laisser aucun trou entre cases voisines */
+  const A=[x-s00,y-s00],Bc=[x+CS-s10,y-s10],Cc=[x-s01,y+CS-s01],Dd=[x+CS-s11,y+CS-s11],sx=(x-ox)*kx,sy=(y-oy)*ky,sw=w*kx,sh=h*ky,tri=(P,Q,Rr)=>{const mx=(P[0]+Q[0]+Rr[0])/3,my=(P[1]+Q[1]+Rr[1])/3,e=1.07;cx.beginPath();for(const [i,V] of [P,Q,Rr].entries()){const X1=mx+(V[0]-mx)*e,Y1=my+(V[1]-my)*e+.3;i?cx.lineTo(X1,Y1):cx.moveTo(X1,Y1)}cx.closePath()};
+  cx.save();tri(A,Bc,Cc);cx.clip();cx.transform((Bc[0]-A[0])/CS,(Bc[1]-A[1])/CS,(Cc[0]-A[0])/CS,(Cc[1]-A[1])/CS,A[0],A[1]);cx.drawImage(img,sx,sy,sw,sh,0,0,w,h);cx.restore();
+  cx.save();tri(Dd,Bc,Cc);cx.clip();cx.transform((Cc[0]-Dd[0])/CS,(Cc[1]-Dd[1])/CS,(Bc[0]-Dd[0])/CS,(Bc[1]-Dd[1])/CS,Dd[0],Dd[1]);cx.transform(-1,0,0,-1,CS,CS);cx.drawImage(img,sx,sy,sw,sh,0,0,w,h);cx.restore()};
+ for(let d=i0+j0;d<=i1+j1;d++)for(let i=Math.max(i0,d-j1);i<=Math.min(i1,d-j0);i++)cell(ox+i*CS,oy+(d-i)*CS,CS,0);
+ cx.setTransform(mt)}
+/* brouillard déformé comme le sol : le voile est converti en image de transmission (blanc = visible), dessinée case par case avec « darken » (les recouvrements ne s'additionnent pas), puis appliquée en « multiply » */
+var FPU=null,FPT=null,FSC=null;
+var FSK='',GCV=null,GCK='',HGAid=0;
+function warpFog(){if(!FPU){FPU=document.createElement('canvas');FPT=document.createElement('canvas');FSC=document.createElement('canvas')}const fk=Math.floor(performance.now()/200)+'|'+cam.x+'|'+cam.y+'|'+ZM+'|'+C.width+'|'+HGAid,LR=3,fw=Math.ceil(C.width/LR),fh=Math.ceil(C.height/LR),drawFSC=()=>{X.save();X.setTransform(1,0,0,1,0,0);X.globalCompositeOperation='multiply';X.imageSmoothingEnabled=true;X.drawImage(FSC,0,0,C.width,C.height);X.restore()};
+ if(fk===FSK&&FSC.width==fw&&FSC.height==fh){drawFSC();return}FSK=fk;
+ const w=(FW+2*FPD)*4,h=(FH+2*FPD)*4;if(FPU.width!=w||FPU.height!=h){FPU.width=w;FPU.height=h;FPT.width=w;FPT.height=h}
+ const g=FPU.getContext('2d');g.imageSmoothingEnabled=true;g.clearRect(0,0,w,h);g.drawImage(FP,0,0,w,h);const t=FPT.getContext('2d');t.globalCompositeOperation='source-over';t.fillStyle='#fff';t.fillRect(0,0,w,h);t.drawImage(FPU,0,0);
+ if(FSC.width!=fw||FSC.height!=fh){FSC.width=fw;FSC.height=fh}const sx=FSC.getContext('2d');sx.setTransform(1,0,0,1,0,0);sx.globalCompositeOperation='source-over';sx.fillStyle='#fff';sx.fillRect(0,0,fw,fh);sx.globalCompositeOperation='darken';sx.imageSmoothingEnabled=true;
+ warpImg(FPT,-FPD*G,-FPD*G,(FW+2*FPD)*G,(FH+2*FPD)*G,4/G,4/G,ZM>.6?2*G:4*G,4,sx,new DOMMatrix([1/LR,0,0,1/LR,0,0]).multiply(TIA));drawFSC()}
+function warpGround(){const k=cam.x+'|'+cam.y+'|'+ZM+'|'+C.width+'|'+C.height+'|'+HGAid;if(!GCV)GCV=document.createElement('canvas');
+ if(k!==GCK||GCV.width!=C.width||GCV.height!=C.height){if(GCV.width!=C.width||GCV.height!=C.height){GCV.width=C.width;GCV.height=C.height}const g=GCV.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,GCV.width,GCV.height);g.setTransform(TIA);g.fillStyle='#4f6b36';g.fillRect(-40,-40,WW,WH);warpImg(BG,0,0,WW,WH,BG.width/WW,BG.height/WH,ZM>.9?48:ZM>.55?64:96,8,g);GCK=k}
+ X.save();X.setTransform(1,0,0,1,0,0);X.drawImage(GCV,0,0);X.restore()}
 function draw(){ipUpd();curUpd();if(ISO&&(C.width!=Math.round(VW*ZRS)||++ZSF%45==1))zsRes();
  X.save();X.setTransform(1,0,0,1,0,0);X.fillStyle='#0d110c';X.fillRect(0,0,C.width,C.height);X.restore();X.save();X.scale(ZRS,ZRS);
- X.save();X.scale(ZM,ZM);X.translate(-Math.round(cam.x*ZM)/ZM,-Math.round(cam.y*ZM)/ZM);TBA=X.getTransform();if(ISO)X.transform(PCX,PSY,-PCX,PSY,0,0);TIA=X.getTransform();X.drawImage(BG,0,0,WW,WH);waveFx();drawGlints();dDecals();
+ X.save();X.scale(ZM,ZM);X.translate(-Math.round(cam.x*ZM)/ZM,-Math.round(cam.y*ZM)/ZM);TBA=X.getTransform();if(ISO)X.transform(PCX,PSY,-PCX,PSY,0,0);TIA=X.getTransform();if(ISO&&HGA)warpGround();else X.drawImage(BG,0,0,WW,WH);waveFx();drawGlints();dDecals();
  if(ISO&&ZSON&&ZSI.length){X.strokeStyle='#7CFC8A';X.lineWidth=2;for(const u of sel)if(u.hp>0&&u.k!='d'&&u.x!==undefined&&onScr(u.x,u.y,80,100)){const big=u.k=='c'||u.k=='k'||u.k=='z'||u.k=='b';X.save();upr(u.x,u.y);X.beginPath();X.ellipse(u.x,u.y+3,(big?16:11),(big?8:6),0,0,7);X.stroke();X.restore()}}/* cercles de sélection au sol : tout est dessiné par-dessus */
  const on=o=>onScr(o.x,o.y,80,100),L=[];
  for(const o of R)if(on(o)){const gh=!(FOGOFF||vis(o))&&o._ma!==undefined&&o._ma!==o.amt;L.push([dk(o)+(o.k=='t'?8:0),gh?dResG:dRes,o])}
@@ -4505,20 +4532,20 @@ function draw(){ipUpd();curUpd();if(ISO&&(C.width!=Math.round(VW*ZRS)||++ZSF%45=
    if(f.fire){const fl=.8+.2*Math.sin(clock*40+f.a),px=-uy,py=ux;X.save();X.globalCompositeOperation='lighter';const g=X.createRadialGradient(A[0],A[1],0,A[0],A[1],9*fl);g.addColorStop(0,'rgba(255,220,120,.9)');g.addColorStop(.5,'rgba(255,120,30,.5)');g.addColorStop(1,'rgba(255,60,0,0)');X.fillStyle=g;X.beginPath();X.arc(A[0],A[1],9*fl,0,7);X.fill();X.globalAlpha=.85;X.fillStyle='#ff8a1e';X.beginPath();X.moveTo(A[0]+ux*3,A[1]+uy*3);X.quadraticCurveTo(A[0]+px*3.2,A[1]+py*3.2,A[0]-ux*(9+3*fl),A[1]-uy*(9+3*fl));X.quadraticCurveTo(A[0]-px*3.2,A[1]-py*3.2,A[0]+ux*3,A[1]+uy*3);X.fill();X.fillStyle='#ffe070';X.beginPath();X.moveTo(A[0]+ux*2,A[1]+uy*2);X.quadraticCurveTo(A[0]+px*1.5,A[1]+py*1.5,A[0]-ux*5,A[1]-uy*5);X.quadraticCurveTo(A[0]-px*1.5,A[1]-py*1.5,A[0]+ux*2,A[1]+uy*2);X.fill();X.restore()}}
   else{X.strokeStyle='#fff8d0';X.lineWidth=2;const qx=f.a+(f.c-f.a)*q,qy=f.b+(f.d-f.b)*q,px0=f.a+(f.c-f.a)*p,py0=f.b+(f.d-f.b)*p;X.beginPath();if(ISO)X.moveTo(qx+PX(px0,py0)-PX(qx,qy),qy+PY(px0,py0)-PY(qx,qy));else X.moveTo(px0,py0);X.lineTo(qx,qy);X.stroke()}if(ISO)X.restore()}
  /* le brouillard recouvre le monde ; l'interface (anneaux, marques d'ordre, cadre de sélection, grille et fantôme de construction) est dessinée par-dessus */
- if(ISO&&FP.width)X.drawImage(FP,-FPD*G,-FPD*G,(FW+2*FPD)*G,(FH+2*FPD)*G);else X.drawImage(FC,0,0,FW*G,FH*G);dMvx();
+ if(ISO&&FP.width&&HGA)warpFog();else if(ISO&&FP.width)X.drawImage(FP,-FPD*G,-FPD*G,(FW+2*FPD)*G,(FH+2*FPD)*G);else X.drawImage(FC,0,0,FW*G,FH*G);dMvx();
  if(drag&&drag.m){X.fillStyle='rgba(124,252,138,.12)';X.strokeStyle='#7CFC8A';X.lineWidth=1.5;X.save();if(ISO)X.setTransform(TBA);const a0=PX(drag.x0,drag.y0),b0=PY(drag.x0,drag.y0),a1=PX(drag.x,drag.y),b1=PY(drag.x,drag.y);X.fillRect(a0,b0,a1-a0,b1-b0);X.strokeRect(a0,b0,a1-a0,b1-b0);X.restore()}
  if(0&&ISO&&place){/* grille de construction désactivée (essai) */X.save();X.setTransform(TIA);/* grille : l'emprise du bâtiment + 2 cases tout autour */let cx,cy,hw,hh;if(place=='q'){const g=gateAt(mouse);cx=g.x;cy=g.y;hw=g.v?10:40;hh=g.v?40:10}else{const gp=place=='w'?{x:Math.round(mouse.x/20)*20,y:Math.round(mouse.y/20)*20}:snapB(mouse,place);cx=gp.x;cy=gp.y;hw=fhw(place);hh=fhh(place)}
  const gx0=Math.floor((cx-hw)/20)*20-40,gx1=Math.ceil((cx+hw)/20)*20+40,gy0=Math.floor((cy-hh)/20)*20-40,gy1=Math.ceil((cy+hh)/20)*20+40;X.strokeStyle='rgba(255,255,255,.3)';X.lineWidth=1.2;X.beginPath();for(let x=gx0;x<=gx1;x+=20){X.moveTo(x,gy0);X.lineTo(x,gy1)}for(let y=gy0;y<=gy1;y+=20){X.moveTo(gx0,y);X.lineTo(gx1,y)}X.stroke();X.restore()}
  if(place=='q'){const g=gateAt(mouse),P=gRect(g.x,g.y,g.v),pp=()=>{X.beginPath();P.forEach((q,i)=>i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1]));X.closePath()};X.globalAlpha=.55;X.fillStyle=g.ok?'#4aff7a':'#ff4a4a';pp();X.fill();X.globalAlpha=1;X.setLineDash([5,4]);X.strokeStyle='#fff';X.lineWidth=1.5;pp();X.stroke();X.setLineDash([])}
- else if(place){const sw=fhw(place),sh=fhh(place),gp=place=='w'?{x:Math.round(mouse.x/20)*20,y:Math.round(mouse.y/20)*20}:snapB(mouse,place);X.globalAlpha=ISO&&place!='w'?.25:.55;X.fillStyle=okAt(gp,place)?'#4aff7a':'#ff4a4a';X.fillRect(gp.x-sw,gp.y-sh,sw*2,sh*2);X.globalAlpha=1;X.setLineDash([5,4]);X.strokeStyle='#fff';X.lineWidth=1.5;X.strokeRect(gp.x-sw,gp.y-sh,sw*2,sh*2);X.setLineDash([])}
+ else if(place){const sw=fhw(place),sh=fhh(place),gp=place=='w'?{x:Math.round(mouse.x/20)*20,y:Math.round(mouse.y/20)*20}:snapB(mouse,place);X.save();{const _s=lfs(gp.x,gp.y);if(_s)X.translate(-_s,-_s)}X.globalAlpha=ISO&&place!='w'?.25:.55;X.fillStyle=okAt(gp,place)?'#4aff7a':'#ff4a4a';X.fillRect(gp.x-sw,gp.y-sh,sw*2,sh*2);X.globalAlpha=1;X.setLineDash([5,4]);X.strokeStyle='#fff';X.lineWidth=1.5;X.strokeRect(gp.x-sw,gp.y-sh,sw*2,sh*2);X.setLineDash([]);X.restore()}
  /* portée d'attaque : unités à distance et bâtiments qui tirent (sélectionnés ou survolés), tracée au sol */
  if(ISO&&TIA&&OPT.rg){const S=new Set(sel);for(const b of selBs)S.add(b);if(insp&&insp.hp>0)S.add(insp);let any=0;
   for(const e of S){if(e.hp<=0||e.bt>0)continue;const isB=B.includes(e);let ok,col=e.team==0?'255,255,255':'255,90,70';
    if(isB){if(e.k!='h'&&e.k!='t')continue}else if(OPT.rg<2||!(e.rg>50&&e.k!='d'&&e.k!='y'&&U.includes(e)))continue;
    if(!any){any=1;X.save();X.setTransform(TIA);X.lineWidth=1.4/ZM;X.setLineDash([6/ZM,5/ZM])}
-   X.strokeStyle='rgba('+col+',.7)';X.fillStyle='rgba('+col+',.07)';X.beginPath();
+   X.strokeStyle='rgba('+col+',.7)';X.fillStyle='rgba('+col+',.07)';X.save();{const _s=lfs(e.x,e.y);if(_s)X.translate(-_s,-_s)}X.beginPath();
    if(isB){const f=fp(e),r=bRgB(e);X.roundRect(e.x-f[0]-r,e.y+f[1]-r,2*f[0]+2*r,f[2]-f[1]+2*r,r)}else X.arc(e.x,e.y,e.rg,0,6.2832);
-   X.stroke()}
+   X.stroke();X.restore()}
   if(any){X.setLineDash([]);X.restore()}}
  for(const u of sel){const po=u.o&&(u.o.k=='pat'?u.o:u.o.pat);if(po){X.save();X.strokeStyle='#5ac8ff';X.fillStyle='#5ac8ff';X.lineWidth=1.3;X.setLineDash([3,5]);X.beginPath();X.moveTo(po.ax,po.ay);X.lineTo(po.bx,po.by);X.stroke();X.setLineDash([]);X.beginPath();X.arc(po.ax,po.ay,3,0,7);X.arc(po.bx,po.by,3,0,7);X.fill();X.restore()}}
  for(const u of sel)if(u.oq&&u.oq.length){let px=u.x,py=u.y;X.lineWidth=1.3;X.setLineDash([5,4]);for(const o of [u.o,...u.oq]){if(!o)continue;const tx=o.t?o.t.x:o.x,ty=o.t?o.t.y:o.y;if(tx==null)continue;const hot=o.k=='atk'||o.k=='am'||o.k=='ag';X.strokeStyle=hot?'#ff6a5a':'#7CFC8A';X.beginPath();X.moveTo(px,py);X.lineTo(tx,ty);X.stroke();X.setLineDash([]);X.fillStyle=hot?'#ff6a5a':'#7CFC8A';X.beginPath();X.arc(tx,ty,3,0,7);X.fill();X.setLineDash([5,4]);px=tx;py=ty}X.setLineDash([])}
@@ -4531,15 +4558,15 @@ function draw(){ipUpd();curUpd();if(ISO&&(C.width!=Math.round(VW*ZRS)||++ZSF%45=
  if(MOB&&amode){X.strokeStyle=pmode?'#5ac8ff':gmode?'#ffb347':'#ff5a4a';X.lineWidth=2;X.beginPath();X.arc(mouse.x,mouse.y,11,0,7);X.moveTo(mouse.x-16,mouse.y);X.lineTo(mouse.x-6,mouse.y);X.moveTo(mouse.x+6,mouse.y);X.lineTo(mouse.x+16,mouse.y);X.moveTo(mouse.x,mouse.y-16);X.lineTo(mouse.x,mouse.y-6);X.moveTo(mouse.x,mouse.y+6);X.lineTo(mouse.x,mouse.y+16);X.stroke()}
  X.restore();
  const v=X.createRadialGradient(VW/2,VH/2,VH*.5,VW/2,VH/2,VW*.62);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(10,20,5,.3)');X.fillStyle=v;X.fillRect(0,0,VW,VH);X.restore()}
-const mmS=()=>MW/(pBox().x1-pBox().x0),mmW=e=>{const r=M.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*M.width,py=(e.clientY-r.top)/r.height*M.height;if(!ISO)return{x:px/MW*WW,y:py/MH*WH};const sm=mmS(),p=px/sm+pBox().x0,q=py/sm;return{x:Math.max(0,Math.min(WW,WXf(p,q))),y:Math.max(0,Math.min(WH,WYf(p,q)))}};
+const mmS=()=>MW/(pBox().x1-pBox().x0),mmW=e=>{const r=M.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*M.width,py=(e.clientY-r.top)/r.height*M.height;if(!ISO)return{x:px/MW*WW,y:py/MH*WH};const sm=mmS(),p=px/sm+pBox().x0,q=py/sm;return{x:Math.max(0,Math.min(WW,WXff(p,q))),y:Math.max(0,Math.min(WH,WYff(p,q)))}};
 function mini(){if(ISO){miniI();return}const s=MW/WW;Y.fillStyle='#3d6b2e';Y.fillRect(0,0,MW,MH);if(WMini)Y.drawImage(WMini,0,0);
  for(const r of R)if(ex[cell(r.x,r.y)]){Y.fillStyle=r.k=='g'?'#f1c232':'#1f4a1f';const z=r.k=='g'?3+3*Math.min(1,r.amt/1500):2;Y.fillRect(r.x*s-z/2,r.y*s-z/2,z,z)}
  Y.drawImage(FC,0,0,FW*G*s,FH*G*s);
  for(const b of fogB()){Y.fillStyle=PC[b.team];const z=b.k=='h'?6:b.k=='w'?2:4;Y.fillRect(b.x*s-z/2,b.y*s-z/2,z,z)}
  for(const u of U)if(al(u.team)||vis(u)){Y.fillStyle=PC[u.team];Y.fillRect(u.x*s-1,u.y*s-1,2,2)}
- Y.strokeStyle='#fff';Y.lineWidth=1;if(ISO){const cs=[[cam.x,cam.y],[cam.x+WV,cam.y],[cam.x+WV,cam.y+HV],[cam.x,cam.y+HV]];Y.beginPath();cs.forEach((c,i)=>{const X1=WXf(c[0],c[1])*s,Y1=WYf(c[0],c[1])*s;i?Y.lineTo(X1,Y1):Y.moveTo(X1,Y1)});Y.closePath();Y.stroke()}else Y.strokeRect(cam.x*s,cam.y*s,WV*s,HV*s)}
+ Y.strokeStyle='#fff';Y.lineWidth=1;if(ISO){const cs=[[cam.x,cam.y],[cam.x+WV,cam.y],[cam.x+WV,cam.y+HV],[cam.x,cam.y+HV]];Y.beginPath();cs.forEach((c,i)=>{const X1=WXff(c[0],c[1])*s,Y1=WYff(c[0],c[1])*s;i?Y.lineTo(X1,Y1):Y.moveTo(X1,Y1)});Y.closePath();Y.stroke()}else Y.strokeRect(cam.x*s,cam.y*s,WV*s,HV*s)}
 var MRL=null,MRt=0,MRn=-1;
-function miniI(){const sm=mmS(),x0=pBox().x0,mx=(x,y)=>(PX(x,y)-x0)*sm,my=(x,y)=>PY(x,y)*sm,W=M.width,H=M.height;
+function miniI(){const sm=mmS(),x0=pBox().x0,mx=(x,y)=>(PX(x,y)-x0)*sm,my=(x,y)=>PYf(x,y)*sm,W=M.width,H=M.height;
  Y.setTransform(1,0,0,1,0,0);Y.clearRect(0,0,W,H);
  Y.beginPath();[[0,0],[WW,0],[WW,WH],[0,WH]].forEach((c,i)=>{i?Y.lineTo(mx(c[0],c[1]),my(c[0],c[1])):Y.moveTo(mx(c[0],c[1]),my(c[0],c[1]))});Y.closePath();Y.fillStyle='#0b0d0b';Y.fill();Y.fillStyle='#3d6b2e';Y.fill();const poly=new Path2D();[[0,0],[WW,0],[WW,WH],[0,WH]].forEach((c,i)=>{i?poly.lineTo(mx(c[0],c[1]),my(c[0],c[1])):poly.moveTo(mx(c[0],c[1]),my(c[0],c[1]))});poly.closePath();
  Y.save();Y.clip();Y.setTransform(PCX*sm,PSY*sm,-PCX*sm,PSY*sm,-x0*sm,0);if(WMini)Y.drawImage(WMini,0,0,WW,WH);
