@@ -918,13 +918,14 @@ function fordCor(x,y,m){for(const c of FCOR){const dx=x-c.cx,dy=y-c.cy,al=Math.a
 function wblk(x,y,m){return !!WT&&(waterNear(x,y,m)||fordCor(x,y))}
 function wfR(){if(!WT||!WSEEN)return;const gw=WSEEN.gw,seen=WSEEN.seen;R=R.filter(r=>{const m=r.k=='g'?r.r+10:rcol(r)+8;if(waterNear(r.x,r.y,m+22))return false;return !!seen[Math.round(r.y/20)*gw+Math.round(r.x/20)]});R=R.filter(r=>r.k!='t'||!fordCor(r.x,r.y));}
 /* ---- relief : collines (ombrage du sol, sans effet sur le jeu) et falaises (infranchissables, comme l'eau profonde ; une rampe laisse un passage) ---- */
-var RLF=0,CLF=[],HGA=null,HGW=0,HGWF=null;
+var RLF=0,CLF=[],HGS=null,HGA=null,HGW=0,HGWF=null;
 /* altitude (unités arbitraires : 0 à ~3 pour les paliers du terrain, +2,6 sur un plateau) : sert à l'ombrage du sol et à la vision */
+function hgs(x,y){if(!HGS)return 0;x=Math.max(0,Math.min(WW,x))/20;y=Math.max(0,Math.min(WH,y))/20;const i=x|0,j=y|0,fx=x-i,fy=y-j,w=HGW,o=j*w+i,a=HGS;return(a[o]*(1-fx)+a[o+1]*fx)*(1-fy)+(a[o+w]*(1-fx)+a[o+w+1]*fx)*fy}
 function hgt(x,y){if(!HGA)return 0;x=Math.max(0,Math.min(WW,x))/20;y=Math.max(0,Math.min(WH,y))/20;const i=x|0,j=y|0,fx=x-i,fy=y-j,w=HGW,o=j*w+i,a=HGA;return(a[o]*(1-fx)+a[o+1]*fx)*(1-fy)+(a[o+w]*(1-fx)+a[o+w+1]*fx)*fy}
 function genHeights(){const HW=Math.ceil(WW/20)+2,HHt=Math.ceil(WH/20)+2,A=new Float32Array(HW*HHt),PL=2.6;
  const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
  const mkN=sc=>{const w=Math.ceil(WW/sc)+3,h=Math.ceil(WH/sc)+3,a=new Float32Array(w*h);for(let i=0;i<a.length;i++)a[i]=Math.random();return(x,y)=>{const fx=x/sc,fy=y/sc,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),o=iy*w+ix;return(a[o]*(1-sx)+a[o+1]*sx)*(1-sy)+(a[o+w]*(1-sx)+a[o+w+1]*sx)*sy}},n1=mkN(300),n2=mkN(110);
- for(let j=0;j<HHt;j++)for(let i=0;i<HW;i++){const x=Math.min(WW-1,i*20),y=Math.min(WH-1,j*20);A[j*HW+i]=ss(.22,.78,.7*n1(x,y)+.3*n2(x,y))*3.6}
+ const HSA=new Float32Array(HW*HHt);for(let j=0;j<HHt;j++)for(let i=0;i<HW;i++){const x=Math.min(WW-1,i*20),y=Math.min(WH-1,j*20);HSA[j*HW+i]=ss(.22,.78,.7*n1(x,y)+.3*n2(x,y))*3.6}
  const dRamp=(f,x,y)=>{let m=1e9;for(const r of f.ramps)m=Math.min(m,Math.hypot(r.x-x,r.y-y));return m};
  for(const f of CLF){const P=f.pts,n=P.length;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of P){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
   const ext=f.closed?30:190,i0=Math.max(0,Math.floor((x0-ext)/20)),i1=Math.min(HW-1,Math.ceil((x1+ext)/20)),j0=Math.max(0,Math.floor((y0-ext)/20)),j1=Math.min(HHt-1,Math.ceil((y1+ext)/20));
@@ -933,8 +934,8 @@ function genHeights(){const HW=Math.ceil(WW/20)+2,HHt=Math.ceil(WH/20)+2,A=new F
    else{let bd=1e9,bs=0;for(let a=0;a<n-1;a++){const pa=P[a],pb=P[a+1],vx=pb[0]-pa[0],vy=pb[1]-pa[1],L2=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((x-pa[0])*vx+(y-pa[1])*vy)/L2)),qx=pa[0]+vx*t-x,qy=pa[1]+vy*t-y,dd=Math.hypot(qx,qy);if(dd<bd){bd=dd;bs=-(qx*f.nx+qy*f.ny)}}
     const sd=bs<0?bd:-bd;add=PL*ss(-12,12,sd)*(sd>0?ss(170,40,sd):1)}
    if(add)A[j*HW+i]+=add*Math.min(1,dRamp(f,x,y)/190)}}
- if(HGWF&&HGWF.length==A.length)for(let i=0;i<A.length;i++)A[i]*=HGWF[i];/* l'eau reste à plat : le terrain redescend près des rivières et des lacs */
- HGA=A;HGW=HW;HGAid++}
+ if(HGWF&&HGWF.length==A.length)for(let i=0;i<A.length;i++){A[i]*=HGWF[i];HSA[i]*=HGWF[i]}/* l'eau reste à plat : le terrain redescend près des rivières et des lacs */
+ for(let i=0;i<A.length;i++)HSA[i]+=A[i];HGS=HSA;HGA=A;HGW=HW;HGAid++}
 function genRelief(POS){CLF=[];HGA=null;HGWF=null;if(!RLF)return;
  if(WT){const HW=Math.ceil(WW/20)+2,HHt=Math.ceil(WH/20)+2;HGWF=new Float32Array(HW*HHt);for(let j=0;j<HHt;j++)for(let i=0;i<HW;i++){const x=Math.min(WW-1,i*20),y=Math.min(WH-1,j*20);HGWF[j*HW+i]=waterNear(x,y,30)?0:waterNear(x,y,90)?.3:waterNear(x,y,170)?.7:1}}
  const rb=(a,b)=>a+Math.random()*(b-a),ar=WW*WH/1980000;
@@ -2313,7 +2314,7 @@ var TGI=new Image(),TWI=new Image();TGI.src='data:image/webp;base64,UklGRm7vAABX
 function mkBG(sd0){BG=document.createElement('canvas');/* grandes cartes : le terrain est dessiné à résolution réduite (≈ 25 millions de pixels au plus) pour ne pas saturer la mémoire */const BGK=Math.min(1,Math.sqrt(25e6/(WW*WH)));BG.width=Math.ceil(WW*BGK);BG.height=Math.ceil(WH*BGK);const g=BG.getContext('2d');g.scale(BG.width/WW,BG.height/WH);let sd=sd0||1+Math.floor(Math.random()*2147483000);BGSEED=sd;BG.addEventListener('contextlost',()=>{BGCHK=-1});const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,ar=WW*WH/1980000;
  /* bruits de valeur lissés (plusieurs échelles) */
  const mkN=sc=>{const w=Math.ceil(WW/sc)+3,h=Math.ceil(WH/sc)+3,a=new Float32Array(w*h);for(let i=0;i<a.length;i++)a[i]=rnd();return(x,y)=>{const fx=x/sc,fy=y/sc,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),o=iy*w+ix;return(a[o]*(1-sx)+a[o+1]*sx)*(1-sy)+(a[o+w]*(1-sx)+a[o+w+1]*sx)*sy}};
- const nA=mkN(380),nB=mkN(150),nC=mkN(60),nM=mkN(470),nN=mkN(170),nT=mkN(26),rlv=RLF&&HGA?(x,y)=>Math.max(-80,Math.min(80,(hgt(x-14,y-14)-hgt(x+14,y+14))*185))+(hgt(x,y)-1.8)*14:null;
+ const nA=mkN(380),nB=mkN(150),nC=mkN(60),nM=mkN(470),nN=mkN(170),nT=mkN(26),rlv=RLF&&HGA?(x,y)=>Math.max(-80,Math.min(80,(hgs(x-14,y-14)-hgs(x+14,y+14))*185))+(hgs(x,y)-1.8)*14:null;
  const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
  /* zone(x,y) -> [terre, clairsemé, luxuriant, sec] */
  const MNP=(typeof R!=='undefined'&&R?R.filter(r=>r.k=='g'):[]).map(r=>[r.x,r.y]);/* sol terreux autour des mines d'or */
@@ -2357,7 +2358,7 @@ function mkBG(sd0){BG=document.createElement('canvas');/* grandes cartes : le te
  /* massifs de fleurs (luxuriant seulement) */
  for(let i=0,N=Math.round(110*ar);i<N;i++){const cx=rnd()*WW,cy=rnd()*WH,[D,S,L]=zone(cx,cy);if(L<.45)continue;const pal=[['#f4e04d','#ffd23a'],['#ffffff','#f1f1d8'],['#e86a8a','#f19ab4'],['#a56bd6','#c9a0ee'],['#ff9a3c','#ffc070']][Math.floor(rnd()*5)],n=4+Math.floor(rnd()*7),rr=8+rnd()*14;for(let k=0;k<n;k++){const a=rnd()*6.28,d=Math.sqrt(rnd())*rr,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*.7;g.fillStyle=pal[k%2];g.beginPath();g.arc(x,y,1.2+rnd()*.9,0,7);g.fill()}}
  for(let i=0,N=Math.round(70*ar);i<N;i++){const x=rnd()*WW,y=rnd()*WH,[D,S,L,Dr]=zone(x,y);if(D>.2)continue;g.fillStyle=['#f4e04d','#fff','#e86a8a'][i%3];g.beginPath();g.arc(x,y,1.4,0,7);g.fill()}
- drawWater(g,1,false);if(RLF)drawCliffs(g,rnd)}
+ drawWater(g,1,false);if(RLF){drawCliffs(g,rnd);if(HGA)bakeWarp()}}
 function sh(x,y,rx,ry){X.fillStyle='rgba(0,0,0,.25)';X.beginPath();X.ellipse(x,y,rx,ry,0,0,7);X.fill()}
 function flag(x,y,c){if(ISO){X.save();upr(x,y);flagB(x,y,c);X.restore()}else flagB(x,y,c)}function flagB(x,y,c){X.strokeStyle='#4a3520';X.lineWidth=1.5;X.beginPath();X.moveTo(x,y);X.lineTo(x,y-16);X.stroke();X.fillStyle=c;X.beginPath();X.moveTo(x,y-16);X.lineTo(x+11+Math.sin(clock*4)*2,y-12);X.lineTo(x,y-8);X.fill()}
 function drawDmg(b,dm){if(dm<.08)return;const x=b.x,y=b.y,r=b.r,t=performance.now()/1000;let sd=((b.x*73856093)^(b.y*19349663))>>>0;const rn=()=>(sd=(sd*1664525+1013904223)>>>0)/4294967296;
@@ -3438,7 +3439,7 @@ const DEVNOTES=[
   '<b>Infobulle du bouton Multijoueur</b> mise à jour : jusqu’à 4 humains et 8 joueurs, équipes et couleurs au choix (l’ancien texte parlait encore de modes fixes).',
   '<b>Tailles de carte</b> : la plus petite est retirée et les autres sont renommées. Les cartes gardent les mêmes dimensions : l’ancienne Moyenne devient Petite, l’ancienne Grande devient Moyenne, l’ancienne Très grande devient Grande, et la Géante ne change pas. La taille par défaut est la nouvelle Moyenne. Il reste quatre tailles : Petite, Moyenne, Grande, Géante.',
   '<b>Production automatique</b> : clic droit sur l’icône d’une unité pour l’ajouter à la production automatique du bâtiment sélectionné (de nouveau pour la retirer). On peut mettre plusieurs types d’unités : quand la file est vide, le bâtiment lance l’unité suivante de la liste, en alternance, parmi celles que l’or, le bois et la population permettent. Une icône verte avec ⟳ indique les unités en automatique. Si plusieurs bâtiments du même type sont sélectionnés, le réglage s’applique à tous. Les files faites à la main restent prioritaires : l’automatique n’ajoute qu’une unité quand la file est vide.',
-  '<b>Relief</b> (option du menu « Relief : Collines et falaises ») : le terrain a de vraies hauteurs à l’écran : collines douces (on circule partout) et plateaux surélevés dont les unités, bâtiments et arbres suivent le niveau du sol et des falaises, qui séparent brusquement un plateau du terrain plus bas et sont infranchissables ; une rampe laisse un passage. Les falaises sont peu nombreuses : quelques plateaux et lignes de falaises répartis au hasard, avec un ou deux passages chacun ; les bases de départ ne sont pas sur un plateau. La carte reste toujours entièrement reliée. Vision : de plus haut on voit plus loin vers le bas ; de plus bas on voit moins loin vers le haut, et une falaise coupe la vue au bord du plateau (châteaux et tours en hauteur voient aussi un peu plus loin). Les tirs et les catapultes ne changent pas ; les dragons survolent les falaises.',
+  '<b>Relief</b> (option du menu « Relief : Collines et falaises ») : le terrain a des collines douces (simple ombrage du sol, on circule partout) et des plateaux réellement surélevés à l’écran (les unités, bâtiments et arbres suivent la hauteur) ; le relief est dessiné une seule fois dans l’image du terrain, donc sans coût en jeu. Les falaises, qui séparent brusquement un plateau du terrain plus bas et sont infranchissables ; une rampe laisse un passage. Les falaises sont peu nombreuses : quelques plateaux et lignes de falaises répartis au hasard, avec un ou deux passages chacun ; les bases de départ ne sont pas sur un plateau. La carte reste toujours entièrement reliée. Vision : de plus haut on voit plus loin vers le bas ; de plus bas on voit moins loin vers le haut, et une falaise coupe la vue au bord du plateau (châteaux et tours en hauteur voient aussi un peu plus loin). Les tirs et les catapultes ne changent pas ; les dragons survolent les falaises.',
   '<b>Plein écran</b> : les boutons de signal et les infobulles restent visibles en plein écran (ils étaient en dehors de la zone affichée).',
   '<b>Signaux (flares)</b> : deux boutons ronds dans le coin bas gauche de la minicarte (toujours visibles ; sans allié, seul toi vois le signal). Blanc : un X blanc sur la minicarte et sur la carte, visible par tes alliés (repère général). Rouge : un X rouge qui demande à tes alliés d’attaquer là ; les alliés IA envoient leurs troupes libres à cet endroit. On clique le bouton, puis la minicarte ou la carte (Échap : annuler). En multijoueur, le signal est transmis aux alliés. Non testé avec de vrais joueurs.',
   '<b>File d’attente</b> : le titre ne répète plus « clic pour annuler ».',
@@ -4470,6 +4471,17 @@ function waveFx(){if(!ZWAVE||!ISO||!WS||!TWI.complete||!TWI.naturalWidth)return;
  WLx.globalCompositeOperation='source-atop';WLx.globalAlpha=.42+.2*Math.sin(t*.8);WP2.setTransform(new DOMMatrix().translate(-t*8,t*12).rotate(35).scale(.62));WLx.fillStyle=WP2;WLx.fillRect(x0,y0,bw,bh);
  X.save();X.globalCompositeOperation='overlay';X.globalAlpha=.95;X.drawImage(WLc,0,0,cw,ch,x0,y0,bw,bh);X.drawImage(WLc,0,0,cw,ch,x0,y0,bw,bh);X.restore()}
 /* sol déformé : chaque case du terrain est dessinée en parallélogramme dont les coins sont remontés selon leur altitude (de l'arrière vers l'avant) */
+/* le relief est « cuit » une seule fois dans l'image du terrain : en jeu, le sol est dessiné d'un seul coup comme sans relief */
+function bakeWarp(){const T=document.createElement('canvas');T.width=BG.width;T.height=BG.height;T.getContext('2d').drawImage(BG,0,0);const g=BG.getContext('2d'),k=BG.width/WW,kk=BG.height/WH,CS=10,ov=4;
+ g.setTransform(k,0,0,kk,0,0);const mt=g.getTransform();
+ const cell=(x,y)=>{const w=Math.min(CS,WW-x),h=Math.min(CS,WH-y);if(w<=0||h<=0)return;
+  const s00=lfs(x,y),s10=lfs(x+CS,y),s01=lfs(x,y+CS),s11=lfs(x+CS,y+CS);if(s00+s10+s01+s11<.01)return;const tw=s11-(s10+s01-s00);g.setTransform(mt);
+  if(Math.abs(tw)<.7){g.transform((CS+s00-s10)/CS,(s00-s10)/CS,(s00-s01)/CS,(CS+s00-s01)/CS,x-s00,y-s00);const sx0=x*k,sy0=y*kk,sw0=Math.min((w+ov)*k,T.width-sx0),sh0=Math.min((h+ov)*kk,T.height-sy0);g.drawImage(T,sx0,sy0,sw0,sh0,0,0,sw0/k,sh0/kk);return}
+  const A=[x-s00,y-s00],Bc=[x+CS-s10,y-s10],Cc=[x-s01,y+CS-s01],Dd=[x+CS-s11,y+CS-s11],sx=x*k,sy=y*kk,sw=w*k,sh=h*kk,tri=(P,Q,Rr)=>{const mx=(P[0]+Q[0]+Rr[0])/3,my=(P[1]+Q[1]+Rr[1])/3;g.beginPath();[P,Q,Rr].forEach((V,i)=>{const X1=mx+(V[0]-mx)*1.07,Y1=my+(V[1]-my)*1.07;i?g.lineTo(X1,Y1):g.moveTo(X1,Y1)});g.closePath()};
+  g.save();tri(A,Bc,Cc);g.clip();g.transform((Bc[0]-A[0])/CS,(Bc[1]-A[1])/CS,(Cc[0]-A[0])/CS,(Cc[1]-A[1])/CS,A[0],A[1]);g.drawImage(T,sx,sy,sw,sh,0,0,w,h);g.restore();
+  g.save();tri(Dd,Bc,Cc);g.clip();g.transform((Cc[0]-Dd[0])/CS,(Cc[1]-Dd[1])/CS,(Bc[0]-Dd[0])/CS,(Bc[1]-Dd[1])/CS,Dd[0],Dd[1]);g.transform(-1,0,0,-1,CS,CS);g.drawImage(T,sx,sy,sw,sh,0,0,w,h);g.restore()};
+ const NI=Math.ceil(WW/CS),NJ=Math.ceil(WH/CS);for(let d=0;d<NI+NJ-1;d++)for(let i=Math.max(0,d-NJ+1);i<=Math.min(NI-1,d);i++)cell(i*CS,(d-i)*CS);
+ g.setTransform(mt)}
 function warpImg(img,ox,oy,ww,wh,kx,ky,CS,ov,cx,mt){cx=cx||X;mt=mt||TIA;const vw=VW/ZM,vh=VH/ZM,cs=[[cam.x,cam.y],[cam.x+vw,cam.y],[cam.x,cam.y+vh],[cam.x+vw,cam.y+vh]],xs=cs.map(c=>WXff(c[0],c[1])),ys=cs.map(c=>WYff(c[0],c[1])),Mg=LFMAX/(2*PSY)+CS,
   i0=Math.max(0,Math.floor((Math.min(...xs)-Mg-ox)/CS)),i1=Math.min(Math.ceil(ww/CS)-1,Math.ceil((Math.max(...xs)+Mg-ox)/CS)),j0=Math.max(0,Math.floor((Math.min(...ys)-Mg-oy)/CS)),j1=Math.min(Math.ceil(wh/CS)-1,Math.ceil((Math.max(...ys)+Mg-oy)/CS));
  const cell=(x,y,CS,dp)=>{const w=Math.min(CS,ox+ww-x),h=Math.min(CS,oy+wh-y);if(w<=0||h<=0)return;
@@ -4496,7 +4508,7 @@ function warpGround(){const k=cam.x+'|'+cam.y+'|'+ZM+'|'+C.width+'|'+C.height+'|
  X.save();X.setTransform(1,0,0,1,0,0);X.drawImage(GCV,0,0);X.restore()}
 function draw(){ipUpd();curUpd();if(ISO&&(C.width!=Math.round(VW*ZRS)||++ZSF%45==1))zsRes();
  X.save();X.setTransform(1,0,0,1,0,0);X.fillStyle='#0d110c';X.fillRect(0,0,C.width,C.height);X.restore();X.save();X.scale(ZRS,ZRS);
- X.save();X.scale(ZM,ZM);X.translate(-Math.round(cam.x*ZM)/ZM,-Math.round(cam.y*ZM)/ZM);TBA=X.getTransform();if(ISO)X.transform(PCX,PSY,-PCX,PSY,0,0);TIA=X.getTransform();if(ISO&&HGA)warpGround();else X.drawImage(BG,0,0,WW,WH);waveFx();drawGlints();dDecals();
+ X.save();X.scale(ZM,ZM);X.translate(-Math.round(cam.x*ZM)/ZM,-Math.round(cam.y*ZM)/ZM);TBA=X.getTransform();if(ISO)X.transform(PCX,PSY,-PCX,PSY,0,0);TIA=X.getTransform();X.drawImage(BG,0,0,WW,WH);waveFx();drawGlints();dDecals();
  if(ISO&&ZSON&&ZSI.length){X.strokeStyle='#7CFC8A';X.lineWidth=2;for(const u of sel)if(u.hp>0&&u.k!='d'&&u.x!==undefined&&onScr(u.x,u.y,80,100)){const big=u.k=='c'||u.k=='k'||u.k=='z'||u.k=='b';X.save();upr(u.x,u.y);X.beginPath();X.ellipse(u.x,u.y+3,(big?16:11),(big?8:6),0,0,7);X.stroke();X.restore()}}/* cercles de sélection au sol : tout est dessiné par-dessus */
  const on=o=>onScr(o.x,o.y,80,100),L=[];
  for(const o of R)if(on(o)){const gh=!(FOGOFF||vis(o))&&o._ma!==undefined&&o._ma!==o.amt;L.push([dk(o)+(o.k=='t'?8:0),gh?dResG:dRes,o])}
@@ -4532,7 +4544,7 @@ function draw(){ipUpd();curUpd();if(ISO&&(C.width!=Math.round(VW*ZRS)||++ZSF%45=
    if(f.fire){const fl=.8+.2*Math.sin(clock*40+f.a),px=-uy,py=ux;X.save();X.globalCompositeOperation='lighter';const g=X.createRadialGradient(A[0],A[1],0,A[0],A[1],9*fl);g.addColorStop(0,'rgba(255,220,120,.9)');g.addColorStop(.5,'rgba(255,120,30,.5)');g.addColorStop(1,'rgba(255,60,0,0)');X.fillStyle=g;X.beginPath();X.arc(A[0],A[1],9*fl,0,7);X.fill();X.globalAlpha=.85;X.fillStyle='#ff8a1e';X.beginPath();X.moveTo(A[0]+ux*3,A[1]+uy*3);X.quadraticCurveTo(A[0]+px*3.2,A[1]+py*3.2,A[0]-ux*(9+3*fl),A[1]-uy*(9+3*fl));X.quadraticCurveTo(A[0]-px*3.2,A[1]-py*3.2,A[0]+ux*3,A[1]+uy*3);X.fill();X.fillStyle='#ffe070';X.beginPath();X.moveTo(A[0]+ux*2,A[1]+uy*2);X.quadraticCurveTo(A[0]+px*1.5,A[1]+py*1.5,A[0]-ux*5,A[1]-uy*5);X.quadraticCurveTo(A[0]-px*1.5,A[1]-py*1.5,A[0]+ux*2,A[1]+uy*2);X.fill();X.restore()}}
   else{X.strokeStyle='#fff8d0';X.lineWidth=2;const qx=f.a+(f.c-f.a)*q,qy=f.b+(f.d-f.b)*q,px0=f.a+(f.c-f.a)*p,py0=f.b+(f.d-f.b)*p;X.beginPath();if(ISO)X.moveTo(qx+PX(px0,py0)-PX(qx,qy),qy+PY(px0,py0)-PY(qx,qy));else X.moveTo(px0,py0);X.lineTo(qx,qy);X.stroke()}if(ISO)X.restore()}
  /* le brouillard recouvre le monde ; l'interface (anneaux, marques d'ordre, cadre de sélection, grille et fantôme de construction) est dessinée par-dessus */
- if(ISO&&FP.width&&HGA)warpFog();else if(ISO&&FP.width)X.drawImage(FP,-FPD*G,-FPD*G,(FW+2*FPD)*G,(FH+2*FPD)*G);else X.drawImage(FC,0,0,FW*G,FH*G);dMvx();
+ if(ISO&&FP.width)X.drawImage(FP,-FPD*G,-FPD*G,(FW+2*FPD)*G,(FH+2*FPD)*G);else X.drawImage(FC,0,0,FW*G,FH*G);dMvx();
  if(drag&&drag.m){X.fillStyle='rgba(124,252,138,.12)';X.strokeStyle='#7CFC8A';X.lineWidth=1.5;X.save();if(ISO)X.setTransform(TBA);const a0=PX(drag.x0,drag.y0),b0=PY(drag.x0,drag.y0),a1=PX(drag.x,drag.y),b1=PY(drag.x,drag.y);X.fillRect(a0,b0,a1-a0,b1-b0);X.strokeRect(a0,b0,a1-a0,b1-b0);X.restore()}
  if(0&&ISO&&place){/* grille de construction désactivée (essai) */X.save();X.setTransform(TIA);/* grille : l'emprise du bâtiment + 2 cases tout autour */let cx,cy,hw,hh;if(place=='q'){const g=gateAt(mouse);cx=g.x;cy=g.y;hw=g.v?10:40;hh=g.v?40:10}else{const gp=place=='w'?{x:Math.round(mouse.x/20)*20,y:Math.round(mouse.y/20)*20}:snapB(mouse,place);cx=gp.x;cy=gp.y;hw=fhw(place);hh=fhh(place)}
  const gx0=Math.floor((cx-hw)/20)*20-40,gx1=Math.ceil((cx+hw)/20)*20+40,gy0=Math.floor((cy-hh)/20)*20-40,gy1=Math.ceil((cy+hh)/20)*20+40;X.strokeStyle='rgba(255,255,255,.3)';X.lineWidth=1.2;X.beginPath();for(let x=gx0;x<=gx1;x+=20){X.moveTo(x,gy0);X.lineTo(x,gy1)}for(let y=gy0;y<=gy1;y+=20){X.moveTo(gx0,y);X.lineTo(gx1,y)}X.stroke();X.restore()}
