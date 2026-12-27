@@ -299,7 +299,7 @@ body:has(#menu:not([hidden])) #flb{display:none!important}
 </main>
 <script>
 const $=i=>document.getElementById(i),C=$('c'),X=C.getContext('2d'),XG=X,M=$('mm'),Y=M.getContext('2d');
-const VER='1.13';/* numéro de version : +1 à chaque publication en prod (le fichier Test affiche « -test ») */
+const VER='1.14';/* numéro de version : +1 à chaque publication en prod (le fichier Test affiche « -test ») */
 {const w=document.getElementById('wip');if(w)w.textContent='En développement · v'+VER}
 /* page en ligne : si le navigateur a gardé une ancienne copie (cache), le fichier v.json donne la version à jour et la page se recharge une fois avec un paramètre qui force la nouvelle copie */
 function verCheck(hosted){if(!hosted)return;try{fetch('v.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER)return;const u=new URL(location.href);if(u.searchParams.get('r')===j.v)return;u.searchParams.set('r',j.v);location.replace(u.toString())}).catch(()=>{})}catch(e){}}
@@ -1656,7 +1656,7 @@ function stShow(pk){stPk=pk;let e=$('sts');if(!pk){if(e)e.hidden=true;return}
  e.querySelectorAll('.stk button').forEach(b=>b.onclick=()=>{stCur=+b.dataset.i;e.querySelectorAll('.stk button').forEach(x=>x.classList.toggle('on',x===b));stChart()});
  requestAnimationFrame(stChart)}
 var CONT=0;function fin(t,pk){state='over';const w=/Victoire/.test(t);snd(w?'win':'lose');$('et').textContent=t;$('cn').hidden=!w;$('cn').textContent=MP.on&&MPG?'Continuer à jouer (l’hôte doit continuer aussi)':'Continuer à jouer';$('end').hidden=false;try{stShow(pk===undefined?(MP.on&&MPG?null:stPack()):pk)}catch(er){console.error(er)}}
-function hud(){afford();{const g=RSV.g+' '+gold,w=RSV.w+' '+wood;if($('g').dataset.v!=g){$('g').dataset.v=g;$('g').innerHTML=g;$('g').title='Or'}if($('w').dataset.v!=w){$('w').dataset.v=w;$('w').innerHTML=w;$('w').title='Bois'}}{const t=RSV.h+' '+pop(0)+' / '+(DEV?'∞':cap(0));if($('p').dataset.v!=t){$('p').dataset.v=t;$('p').innerHTML=t;$('p').title='Population (unités / maximum). Construis des maisons pour augmenter le maximum.'}}
+function hud(){afford();{const g=RSV.g+' '+gold,w=RSV.w+' '+wood;if($('g').dataset.v!=g){$('g').dataset.v=g;$('g').innerHTML=g;$('g').title='Or'}if($('w').dataset.v!=w){$('w').dataset.v=w;$('w').innerHTML=w;$('w').title='Bois'}}{const full=!DEV&&pop(0)>=cap(0),t=RSV.h+' '+pop(0)+' / '+(DEV?'∞':cap(0));if($('p').dataset.f!=(full?'1':'0')){$('p').dataset.f=full?'1':'0';$('p').style.color=full?'#c0221a':''}if($('p').dataset.v!=t){$('p').dataset.v=t;$('p').innerHTML=t;$('p').title='Population (unités / maximum). Construis des maisons pour augmenter le maximum.'}}
  {const n=idleW().length,t=RSV.i+' '+n;if($('idl').dataset.v!=t){$('idl').dataset.v=t;$('idl').innerHTML=t}$('idl').style.opacity=n?1:.5;const m=armyU().length,t2=RSV.a+' '+m;if($('arm').dataset.v!=t2){$('arm').dataset.v=t2;$('arm').innerHTML=t2}$('arm').style.opacity=m?1:.5;const np=prodB().length,t3=RSV.pr+' '+np;if($('prd').dataset.v!=t3){$('prd').dataset.v=t3;$('prd').innerHTML=t3}$('prd').style.opacity=np?1:.5}}
 let pmode=false,amode=false,rmode=false,repmode=false,RA={g:0,w:0},BLDB,BACKB,bmenu=0,FLAT0=/[?&]liste=plate/.test(location.search),flatB=()=>(FLAT0||OPT.fl==1)&&!document.documentElement.classList.contains('cp'),REPB,DECB,GARB,BRK2=document.createElement('div'),toastT=0,TN=null,paused=false,spd=1,BELL,EJB,CNB,RLB,AMB,PTB,GRB,ac=null;
 function startGar(){if(state!='play'||!sel.some(u=>u.k=='w'||u.k=='a'))return;amode=false;rmode=false;place=null;repmode=3;say('Garnison : clique sur un de tes châteaux ou une de tes tours (clic droit ou Échap : annuler). Les ouvriers et archers sélectionnés s’y abritent, sans sonner la cloche.')}
@@ -3447,6 +3447,9 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 /*DEV_BEGIN*/
 /* ===== Développement : les dernières additions importantes ===== */
 const DEVNOTES=[
+ ['Version 1.14 (27 décembre)',[
+  '<b>Population bloquée</b> : quand la population atteint le maximum, le compteur du haut passe en rouge.',
+ ]],
  ['Version 1.13 (27 décembre)',[
   '<b>Caractéristiques de la carte</b> : dans le menu, trois options à activer ou désactiver (falaises, rivières, lacs, tous activés par défaut) et un bouton « Aléatoire » qui tire les trois au hasard (au moins un actif). Les collines sont toujours présentes. Une option cochée garantit au moins un élément correspondant sur la carte.',
   '<b>Mémoire du menu</b> : le menu de création de partie retient les derniers paramètres utilisés (taille, dévoilement, ressources, caractéristiques de la carte, difficulté, joueurs).',
