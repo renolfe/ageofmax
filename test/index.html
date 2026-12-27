@@ -935,7 +935,7 @@ function genHeights(){const HW=Math.ceil(WW/20)+2,HHt=Math.ceil(WH/20)+2,A=new F
     const sd=bs<0?bd:-bd;add=PL*ss(-12,12,sd)*(sd>0?ss(170,40,sd):1)}
    if(add)A[j*HW+i]+=add*Math.min(1,dRamp(f,x,y)/190)}}
  if(HGWF&&HGWF.length==A.length)for(let i=0;i<A.length;i++){A[i]*=HGWF[i];HSA[i]*=HGWF[i]}/* l'eau reste à plat : le terrain redescend près des rivières et des lacs */
- for(let i=0;i<A.length;i++)HSA[i]+=A[i];HGS=HSA;HGA=A;HGW=HW;HGAid++}
+ HGS=HSA;/* l'ombrage ne tient compte que des collines, pas des plateaux */HGA=A;HGW=HW;HGAid++}
 var CLS=[];
 function genRelief(POS){CLF=[];CLS=[];HGA=null;HGWF=null;if(!RLF)return;
  if(WT){const HW=Math.ceil(WW/20)+2,HHt=Math.ceil(WH/20)+2;HGWF=new Float32Array(HW*HHt);for(let j=0;j<HHt;j++)for(let i=0;i<HW;i++){const x=Math.min(WW-1,i*20),y=Math.min(WH-1,j*20);HGWF[j*HW+i]=waterNear(x,y,30)?0:waterNear(x,y,90)?.3:waterNear(x,y,170)?.7:1}}
@@ -993,14 +993,13 @@ function dCliff(o){if(!ZSL)zsLoad();if(!ZSON||!ZSI.length)return;const e=zsTr(o.
 function drawCliffs(g,rnd){if(!CLF.length)return;
  const seg=(f,fn)=>{const P=f.pts,n=P.length,m=f.closed?n:n-1;for(let i=0;i<m;i++){if(f.skip[i])continue;const a=P[i],b=P[(i+1)%n];let nx,ny;if(f.closed){nx=(a[0]+b[0])/2-f.cx;ny=(a[1]+b[1])/2-f.cy;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l}else{nx=f.nx;ny=f.ny}fn(a,b,nx,ny,i)}};
  g.save();g.lineJoin='round';g.lineCap='butt';
- for(const f of CLF)if(f.closed){g.beginPath();f.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle='rgba(255,240,190,.10)';g.fill()}
  for(const f of CLF)for(const r of f.ramps){const gr=g.createRadialGradient(r.x,r.y,0,r.x,r.y,r.r);gr.addColorStop(0,'rgba(150,120,80,.55)');gr.addColorStop(1,'rgba(150,120,80,0)');g.fillStyle=gr;g.beginPath();g.ellipse(r.x,r.y,r.r,r.r,0,0,7);g.fill()}
  /* le sol autour : en bas de la falaise une ombre d'appui et de la terre éboulée (on se sent plus bas) ; en haut un liseré clair le long du bord (on se sent plus haut) */
  const runs=f=>{const P=f.pts,n=P.length,m=f.closed?n:n-1,out=[];let cur=null;for(let i=0;i<m;i++){if(f.skip[i]){cur=null;continue}if(!cur){cur=[i];out.push(cur)}cur.push((i+1)%n)}return out};
  const vn=(f,i)=>{if(!f.closed)return[f.nx,f.ny];const p=f.pts[i],x=p[0]-f.cx,y=p[1]-f.cy,l=Math.hypot(x,y)||1;return[x/l,y/l]};
  const band=(f,off,col,w)=>{g.strokeStyle=col;g.lineWidth=w;for(const r of runs(f)){g.beginPath();r.forEach((vi,j)=>{const p=f.pts[vi],q=vn(f,vi);j?g.lineTo(p[0]+q[0]*off,p[1]+q[1]*off):g.moveTo(p[0]+q[0]*off,p[1]+q[1]*off)});g.stroke()}};
  g.lineCap='round';g.lineJoin='round';
- for(const f of CLF){band(f,34,'rgba(30,22,12,.17)',f.w*.9);band(f,20,'rgba(120,92,58,.2)',f.w*.6);band(f,-26,'rgba(255,236,170,.13)',f.w*.5);band(f,-34,'rgba(30,22,12,.07)',f.w*.4)}
+ for(const f of CLF){band(f,22,'rgba(70,52,32,.16)',f.w*.55)}
  g.restore()}
 function genWater(POS){WT=null;WS=null;WSEEN=null;FCOR=[];WMini=null;WGL=[];WTid++;
  const ar=WW*WH/1980000,rb=(a,b)=>a+Math.random()*(b-a),far=(x,y,m)=>POS.every(([bx,by])=>Math.hypot(bx-x,by-y)>m);
