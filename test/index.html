@@ -708,11 +708,11 @@ function zsReady(){return typeof ZSD!='undefined'&&ZSL&&ZSD.s.every((_,i)=>ZSI[i
 addEventListener('DOMContentLoaded',()=>{if(ISO&&ZSON&&!ZSL)zsLoad()});
 {const g0=$('go').onclick;let busy=0;
  const ld=()=>{let e=$('ld');if(!e){e=document.createElement('div');e.id='ld';e.style.cssText='position:fixed;inset:0;z-index:99990;background:#e8dcc0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Georgia,serif;color:#3a2410;text-align:center';e.innerHTML='<style>@keyframes ldspin{to{transform:rotate(360deg)}}</style><div style="font-size:34px;font-weight:bold">Age of Max</div><div id="ldt" style="font-size:17px"></div><div style="width:46px;height:46px;border:5px solid #c9b385;border-top-color:#7a4a1e;border-radius:50%;animation:ldspin .9s linear infinite"></div>';document.body.appendChild(e)}return e};
- $('go').onclick=function(){if(busy)return;busy=1;prefSave();mapRand();const e=ld(),t=$('ldt');e.style.display='flex';t.textContent=(ISO&&ZSON&&!zsReady())?'Chargement des graphismes…':(LOADD?'Chargement de la carte…':'Création de la carte…');
+ $('go').onclick=function(){if(busy)return;busy=1;window.ldGet=ld;prefSave();mapRand();const e=ld(),t=$('ldt');e.style.display='flex';t.textContent=(ISO&&ZSON&&!zsReady())?'Chargement des graphismes…':(LOADD?'Chargement de la carte…':'Création de la carte…');
   const t0=performance.now(),fin=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.display='none';busy=0}))},
   run=()=>{t.textContent=LOADD?'Chargement de la carte…':'Création de la carte…';requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{g0()}catch(x){let m=String(x&&x.message||x)+' | '+String(x&&x.stack||'').split('\n').slice(1,4).join(' / ');if(CFG.relief&&!window.__rlRetry){window.__rlRetry=1;CFG.relief=0;try{g0();window.__rlRetry=0;window.__rlMsg='Le relief a échoué ('+m.slice(0,300)+') : carte créée sans relief.';fin();setTimeout(()=>{try{say(window.__rlMsg)}catch(_){}},300);return}catch(y){m+=' || sans relief : '+String(y&&y.message||y)}window.__rlRetry=0}e.style.display='none';busy=0;let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#400;color:#fff;font:12px monospace;padding:8px;white-space:pre-wrap;word-break:break-all;max-height:40vh;overflow:auto;border:2px solid #f88';d.onclick=()=>d.remove();document.body.appendChild(d)}d.textContent='Erreur de création (touche pour fermer) : '+m;throw x}stg('ok');fin();setTimeout(()=>{try{if(RLF&&CLF.length&&state=='play'){const bad=[27,28].filter(i=>!ZSI[i]);if(!CLS.length||bad.length)say('Relief : falaises absentes ('+(CLS.length?'':'aucun sprite généré ; ')+(bad.length?'feuilles '+bad.join(',')+' non chargées, erreurs '+JSON.stringify(ZSERR):'')+')')}}catch(_){}},5000)},0)))},
   w=()=>{if(!(ISO&&ZSON)||zsReady()||performance.now()-t0>20000)run();else setTimeout(w,60)};
-  if(!ZSL&&ISO&&ZSON)zsLoad();requestAnimationFrame(()=>requestAnimationFrame(w))}}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!ZSL&&ISO&&ZSON)zsLoad();w()}))}}
 function initOld(){
  U=[];B=[];R=[];sel=[];selB=null;sig='';gold=250;wood=120;DEV=0;FAST=0;FOGOFF=0;MUS.op=0;exSave=null;VT=0;ANL=[];ANLi=0;CRT=null;insp=null;DC=[];chatReset();egold=150;ewood=60;wave=0;etimer=100;state='play';place=null;clock=0;aiCd=3;aiN=0;FX.length=0;DL.length=0;
  aiPlan=['m','b','s','n','r','t','m','e','t','m','a','t','m','b','m','t'];
@@ -3448,6 +3448,7 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 /* ===== Développement : les dernières additions importantes ===== */
 const DEVNOTES=[
  ['Version 1.15 (en cours)',[
+  '<b>Départ synchronisé</b> : en multijoueur, l’hôte attend que tous les invités aient fini de créer la carte (jusqu’à 90 s) avant que la partie commence ; un écran « En attente des autres joueurs » s’affiche pendant ce temps. L’écran de chargement de l’invité s’affiche aussi avant le décodage des graphismes.',
   '<b>Diagnostic réseau</b> : en multijoueur, taper /diag dans le chat affiche (ou masque) un petit encadré avec les images par seconde, la fréquence et la taille des messages reçus ou envoyés, et le temps de traitement. Sert à trouver d’où vient un ralentissement chez l’invité.',
  ]],
  ['Version 1.14 (27 décembre)',[
@@ -3964,12 +3965,12 @@ const mpPrim=o=>{const r={};for(const k in o){const v=o[k];if(typeof v=='number'
 var GSEED=0,LOADD=null;
 function mpInit(){const o=Math.random;let sd=MP.on?MP.seed:1+Math.floor(o()*2147483000);if(LOADD&&!MP.on)sd=LOADD.seed;GSEED=sd;Math.random=mpSeed(sd);try{init()}finally{Math.random=o}
  NID=1;for(const a of [U,B,R,ANL])for(const e of a)e.id=NID++;
- MP.ev=[];MP.inb=[];MP.tmp={};MP.tmpN=0;MP.winG=undefined;MP.dq=0;MP.acc=0;MP.fsent=0;MP.ready=0;
+ MP.ev=[];MP.inb=[];MP.tmp={};MP.tmpN=0;MP.winG=undefined;MP.dq=0;MP.acc=0;MP.fsent=0;MP.ready=0;MP.gs=0;MP.rdySent=0;MP.wait=MPH?1:0;
  if(!MP.on){MPH=MPG=0;RTS=[];MYT=1;if(LOADD){const d=LOADD;LOADD=null;svApply(d)}return}
  $('spd').hidden=true;MP.rm=new Map(R.map(r=>[r.id,r]));MP.im=new Map();
  if(MPH){DF=Object.assign({},DF,{dm:1});DFP=DFP.map(d=>Object.assign({},d,{dm:1}));BDM=1;for(const t of RTS){AG[t]=CFG.res?1000:250;AW[t]=CFG.res?1000:120}for(const p of MP.peers){p.ku=new Set();p.kb=new Set();p.dq=0;p.ra=new Map(R.map(r=>[r.id,Math.round(r.amt)]))}}
  if(MPG){RTS=[];MP.peers=[];MP.tmpN=MYT*1000000;for(const e of U)e.team=swt(e.team);for(const e of B)e.team=swt(e.team);const sw=a=>{[a[0],a[MYT]]=[a[MYT],a[0]]};sw(PC);sw(PD);sw(BP);sw(PN);TM=TM.slice();sw(TM);cam.x=PX(BP[0][0],BP[0][1])-300;cam.y=PY(BP[0][0],BP[0][1])-270;clampCam()}
- MP.ready=1;chatAdd('','Partie multijoueur : le chat sert à discuter avec les autres joueurs. '+(MP.cheats?'Les codes de triche sont activés (l’adversaire est prévenu quand tu en utilises un).':'Les codes de triche sont désactivés.'),1)}
+ MP.ready=1;if(MPG&&!MP.gwi){MP.gwi=setInterval(()=>{if(!MPG||!MP.on){clearInterval(MP.gwi);MP.gwi=0;return}if(!MP.rdySent&&MP.ready){try{if(MP.dc&&MP.dc.readyState=='open'){MP.dc.send(JSON.stringify({t:'rdy'}));MP.rdySent=1}}catch(e){}}if(!MP.gs&&MP.rdySent)mpWaitUI('En attente des autres joueurs…');else if(MP.gs){mpWaitUI(null);clearInterval(MP.gwi);MP.gwi=0}},150)}chatAdd('','Partie multijoueur : le chat sert à discuter avec les autres joueurs. '+(MP.cheats?'Les codes de triche sont activés (l’adversaire est prévenu quand tu en utilises un).':'Les codes de triche sont désactivés.'),1)}
 const MP_CH=/^(stats?|equilibrage|équilibrage|create(\s+.+)?|developer|crypto|fog\s+toute|drakarys)$|\bmiaw\b/i;
 /* renvoie true si le message est traité ici (chat ou triche invité), false pour laisser la chaîne de triches normale (hôte, ou « Fog Toute » de l'invité) */
 var DG={on:0,t:[],ap:[],fr:[],sz:[],last:0,el:null,iv:0};
@@ -4016,7 +4017,9 @@ function mpApply(m){const ft=m.from;if(!RTS.includes(ft))return;
   else if(c.t=='ej'){const b=mpLook(c.id);if(b&&b.team===ft&&b.bt<=0&&gk(b))ungarrison(b,c.bk)}
   else if(c.t=='cs'){for(const id of c.ids||[]){const b=mpLook(id);if(!b||b.team!==ft||b.bt<=0||b.hp<=0)continue;const bl=BL.find(x=>x[0]==b.k),pr=Math.max(0,Math.min(1,1-b.bt/b.bm)),f=1-.5*pr;AG[ft]+=Math.round(bl[2]*f);AW[ft]+=Math.round(bl[3]*f);b.hp=0;B=B.filter(x=>x!==b);for(const u of U){if(u.bq)u.bq=u.bq.filter(x=>x!==b);if(u.o&&u.o.t===b){u.o=null;nextB(u)}}}}
  }}
-var _tick=tick;tick=function(dt){if(!MPH)return _tick(dt);MP.inTick=1;mpInbox();try{_tick(dt)}finally{MP.inTick=0}MP.acc+=dt;if(MP.acc>=.1){MP.acc=0;mpSendSnap()}};
+function mpWaitUI(txt){const e=window.ldGet&&window.ldGet();if(!e)return;if(txt){$('ldt').textContent=txt;e.style.display='flex'}else e.style.display='none'}
+function mpHostWait(){if(!MP.wait)return 0;if(MP.wait===1){MP.wait=2;MP.waitT0=performance.now()}const w=(MP.peers||[]).filter(p=>p.live&&!p.rdy),n=(MP.peers||[]).filter(p=>p.live).length;if(!w.length||performance.now()-MP.waitT0>90000){MP.wait=0;mpWaitUI(null);return 0}mpWaitUI('En attente des autres joueurs ('+(n-w.length)+'/'+n+')…');return 1}
+var _tick=tick;tick=function(dt){if(!MPH)return _tick(dt);if(mpHostWait())return;MP.inTick=1;mpInbox();try{_tick(dt)}finally{MP.inTick=0}MP.acc+=dt;if(MP.acc>=.1){MP.acc=0;mpSendSnap()}};
 var _snd=snd;snd=function(ty,x,y,dl){if(MPH&&MP.inTick&&x!=null&&MP.ev.length<90)MP.ev.push(['s',ty,mr1(x),mr1(y)]);return _snd(ty,x,y,dl)};
 var _sparks=sparks;sparks=function(x,y,cols,n,spd,life,g,s,w,sq){if(MPH&&MP.inTick&&MP.ev.length<90)MP.ev.push(['p',mr1(x),mr1(y),cols,n,spd,life,g,s,w,sq]);return _sparks.apply(this,arguments)};
 var _ptx=ptx;ptx=function(x,y,txt,c){if(MPH&&MP.inTick&&MP.ev.length<90)MP.ev.push(['x',mr1(x),mr1(y),txt,c]);return _ptx(x,y,txt,c)};
@@ -4048,7 +4051,7 @@ function mpSendSnap(){
 
 /* ---------- invité : application d'un instantané ---------- */
 function mpApplySnap(s){
- if(!MPG||!MP.ready||state!='play')return;
+ if(!MPG||!MP.ready||state!='play')return;MP.gs=1;
  const dc0=s.c-clock;if(Math.abs(dc0)>.4)clock=s.c;else clock+=dc0*.3;
  gold=s.g;wood=s.w;if(s.rs)RS[0]=s.rs;if(typeof s.mk=='number')MKP[0]=s.mk;
  for(const a of s.r){const r=MP.rm.get(a[0]);if(r)r.amt=a[1]}R=R.filter(r=>r.amt>0);
@@ -4132,7 +4135,7 @@ function mpDC(dc,peer){if(peer)peer.dc=dc;else MP.dc=dc;
  dc.onclose=()=>{if(peer){peer.open=0;if(MP.on&&state=='play'&&peer.live)mpPeerLost(peer);else if(!MP.on){mpSt(peer.i,'Connexion fermée.',0);mpGoChk()}return}
   if(MP.on&&state=='play'){chatAdd('','Connexion perdue.',1);fin('Connexion perdue avec l’hôte')}else if(!MP.on)mpStat('Connexion fermée.',0)};
  dc.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
-  if(peer){if(m.t=='pref'&&!MP.on){mpApplyPref(peer,m);return}if((m.t=='cheat'||m.t=='c'||m.t=='chat'||m.t=='fl')&&MPH&&MP.ready&&peer.live){m.from=peer.team;MP.inb.push(m)}return}
+  if(peer){if(m.t=='rdy'){peer.rdy=1;return}if(m.t=='pref'&&!MP.on){mpApplyPref(peer,m);return}if((m.t=='cheat'||m.t=='c'||m.t=='chat'||m.t=='fl')&&MPH&&MP.ready&&peer.live){m.from=peer.team;MP.inb.push(m)}return}
   if(m.t=='s'){if(MPG){if(DG.on){const n=performance.now();if(DG.last)DG.t.push(n-DG.last);DG.last=n;const t0=n;mpApplySnap(m);DG.ap.push(performance.now()-t0);DG.sz.push(e.data.length)}else mpApplySnap(m)}}
   else if(m.t=='chat'){if(MPG){chatAdd(mpName(m.f===undefined?0:m.f),String(m.m).slice(0,120));snd('ui')}}
   else if(m.t=='fl'){if(MPG&&state=='play'&&(m.c=='w'||m.c=='r')){addFlare(swt(m.f===undefined?0:m.f),+m.x,+m.y,m.c);snd(m.c=='r'?'flr':'flw')}}
@@ -4198,7 +4201,7 @@ async function mpGuestJoin(){try{const pc=mpPC();MP.pc=pc;pc.ondatachannel=e=>mp
 function mpHostStart(){const P0=(MP.peers||[]).filter(p=>p.open&&p.dc&&p.dc.readyState=='open');if(!P0.length||!MPS)return;
  for(const p of MP.peers)if(!P0.includes(p)){try{if(p.dc){p.dc.onclose=null;p.dc.close()}}catch(e){}try{if(p.pc)p.pc.close()}catch(e){}}
  const rows=MPS.map((x,r)=>({...x,r})),hum=rows.filter(x=>x.r>0&&x.t=='h'&&P0.some(p=>p.i===x.r-1)),ais=rows.filter(x=>x.r>0&&(x.t=='ai'||(x.t=='h'&&!hum.includes(x))));
- const P=hum.map(x=>P0.find(p=>p.i===x.r-1));MP.peers=P;P.forEach((p,k)=>{p.team=k+1;p.live=1});RTS=P.map(p=>p.team);
+ const P=hum.map(x=>P0.find(p=>p.i===x.r-1));MP.peers=P;P.forEach((p,k)=>{p.team=k+1;p.live=1;p.rdy=0});RTS=P.map(p=>p.team);
  const nm=x=>(x.n||'').trim().slice(0,16)||'Joueur '+(x.r+1);
  CFG.slots=[{t:'me',c:rows[0].c,tm:rows[0].tm,d:'normal',n:myName()}].concat(hum.map(x=>({t:'h',c:x.c,tm:x.tm,d:'normal',n:nm(x)})),ais.map(x=>({t:'ai',c:x.c,tm:x.tm,d:x.d||'normal',n:nm(x)})));CFG.useSlots=1;
  const seed=1+Math.floor(Math.random()*2000000000);MP.seed=seed;const ck=$('mpck');MP.cheats=!!(ck&&ck.checked);
