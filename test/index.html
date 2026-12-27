@@ -342,7 +342,7 @@ const MODES=[['1v1','1 contre 1',2,[0,1]],['2v2','2 contre 2',4,[0,0,1,1]],['ffa
 let MOB=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?1:0,panMode=0,addM=0,pan=null;
 const /* taille de la carte : la croissance par joueur supplémentaire (SZK, en fraction du côté à 2 joueurs) diminue avec la taille choisie */
 SZK={n:.22,g:.16,x:.10,xx:.06,gg:.03},SIZES=[['g','Petite',1.13],['x','Moyenne',1.6],['xx','Grande',2.26],['gg','Géante',3.2]];
-const CFG={mode:'1v1',cols:[0,1,2,3],diff:'normal',size:'g',known:1,res:0};
+const CFG={mode:'1v1',cols:[0,1,2,3],diff:'normal',size:'x',known:1,res:0};
 /* ═══ LOBBY : 6 lignes (joueur 1 = toi) ; t : 'me' | 'ai' | 'x' (fermé), c : couleur (PAL), tm : équipe (0-3), d : difficulté de l'IA ═══ */
 const MAXP=8;CFG.useSlots=1;CFG.slots=[{t:'me',c:0,tm:0,d:'normal'},{t:'ai',c:1,tm:1,d:'normal'},{t:'x',c:2,tm:2,d:'normal'},{t:'x',c:3,tm:3,d:'normal'},{t:'x',c:4,tm:4,d:'normal'},{t:'x',c:5,tm:5,d:'normal'},{t:'x',c:6,tm:6,d:'normal'},{t:'x',c:7,tm:7,d:'normal'}];
 var PSL=[],DFP=[],BDM=1,PN=[];const RACES=[['h','Humains']];/* races jouables : pour l'instant seulement les humains */
@@ -3346,7 +3346,7 @@ const DEVNOTES=[
   '<b>Panneau d’infos cliquable</b> : un clic sur une icône d’unité dans le panneau garde seulement ce type dans la sélection (Maj + clic : retire ce type).',
   '<b>Cache du navigateur</b> : la page en ligne vérifie sa version au chargement (fichier v.json) et se recharge une fois si le navigateur avait gardé une ancienne copie. Cela vaut à partir de cette version : une copie plus ancienne déjà en cache doit être rechargée une fois (Ctrl + Maj + R).',
   '<b>Infobulle du bouton Multijoueur</b> mise à jour : jusqu’à 4 humains et 8 joueurs, équipes et couleurs au choix (l’ancien texte parlait encore de modes fixes).',
-  '<b>Tailles de carte</b> : la plus petite est retirée et les autres sont renommées. Les cartes gardent les mêmes dimensions : l’ancienne Moyenne (par défaut) devient Petite, l’ancienne Grande devient Moyenne, l’ancienne Très grande devient Grande, et la Géante ne change pas. Il reste quatre tailles : Petite, Moyenne, Grande, Géante.',
+  '<b>Tailles de carte</b> : la plus petite est retirée et les autres sont renommées. Les cartes gardent les mêmes dimensions : l’ancienne Moyenne devient Petite, l’ancienne Grande devient Moyenne, l’ancienne Très grande devient Grande, et la Géante ne change pas. La taille par défaut est la nouvelle Moyenne. Il reste quatre tailles : Petite, Moyenne, Grande, Géante.',
   '<b>Plein écran</b> : les boutons de signal et les infobulles restent visibles en plein écran (ils étaient en dehors de la zone affichée).',
   '<b>Signaux (flares)</b> : deux boutons ronds dans le coin bas gauche de la minicarte (toujours visibles ; sans allié, seul toi vois le signal). Blanc : un X blanc sur la minicarte et sur la carte, visible par tes alliés (repère général). Rouge : un X rouge qui demande à tes alliés d’attaquer là ; les alliés IA envoient leurs troupes libres à cet endroit. On clique le bouton, puis la minicarte ou la carte (Échap : annuler). En multijoueur, le signal est transmis aux alliés. Non testé avec de vrais joueurs.',
   '<b>File d’attente</b> : le titre ne répète plus « clic pour annuler ».',
