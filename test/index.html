@@ -966,7 +966,7 @@ function genRelief(POS){CLF=[];CLS=[];HGA=null;HGWF=null;if(!RLF)return;
  POS.forEach(([hx,hy],i)=>{const Rp=homeR[i];if(true||Rp<400){homeR[i]=0;return}const dc=Math.hypot(WW/2-hx,WH/2-hy),ga=(dc>150?Math.atan2(WH/2-hy,WW/2-hx):rb(0,6.28))+rb(-.5,.5);if(!add(ring(hx,hy,Rp,38,.05,[ga],200)))homeR[i]=0});
  /* plateaux aléatoires et lignes de falaises */
  const placed=CLF.map(f=>({x:f.cx,y:f.cy,r:homeR[CLF.indexOf(f)]||0}));let tries=0;
- const np=CFG.relief?Math.round(ar*(.2+rb(0,.35))):0;for(let k=0;k<np&&tries<200;tries++){const R=rb(130,230),x=rb(R+80,WW-R-80),y=rb(R+80,WH-R-80);
+ const np=CFG.relief?Math.max(1,Math.round(ar*(.2+rb(0,.35)))):0;for(let k=0;k<np&&tries<200;tries++){const R=rb(130,230),x=rb(R+80,WW-R-80),y=rb(R+80,WH-R-80);
   if(POS.some(([bx,by],i)=>Math.hypot(bx-x,by-y)<(homeR[i]||330)+R+110))continue;if(placed.some(q=>Math.hypot(q.x-x,q.y-y)<q.r+R+90))continue;
   let wok=!water(x,y);for(let a=0;a<12&&wok;a++)if(water(x+Math.cos(a*.5236)*(R+30),y+Math.sin(a*.5236)*(R+30)))wok=false;if(!wok)continue;
   const ng=R>190&&Math.random()<.5?2:1,g0=rb(0,6.28),gaps=ng==1?[g0]:[g0,g0+3.1416+rb(-.6,.6)];
@@ -1007,9 +1007,9 @@ function drawCliffs(g,rnd){if(!CLF.length)return;
  g.restore()}
 function genWater(POS){WT=null;WS=null;WSEEN=null;FCOR=[];WMini=null;WGL=[];WTid++;
  const ar=WW*WH/1980000,rb=(a,b)=>a+Math.random()*(b-a),far=(x,y,m)=>POS.every(([bx,by])=>Math.hypot(bx-x,by-y)>m);
- const noRiv=Math.random()<.3,sz=Math.sqrt(ar/2.1),wf=sz>=1.55?Math.min(2.4,1.3+(sz-1.6)*.55):1;/* parfois aucune rivière ; rivières plus larges à partir des grandes cartes */
+ const noRiv=CFG.rivers===0,sz=Math.sqrt(ar/2.1),wf=sz>=1.55?Math.min(2.4,1.3+(sz-1.6)*.55):1;/* parfois aucune rivière ; rivières plus larges à partir des grandes cartes */
  for(let att=0;att<8;att++){const S={lakes:[],rivers:[]};
-  let nr=noRiv?0:(Math.random()<.7?1:0)+(ar>1.6&&Math.random()<.5?1:0);if(att>=4)nr=Math.min(nr,1);
+  let nr=noRiv?0:(Math.random()<.7?1:0)+(ar>1.6&&Math.random()<.5?1:0);if(att>=4)nr=Math.min(nr,1);if(CFG.rivers!==0)nr=Math.max(1,nr);
   /* rivières variées : droites ou en diagonale, avec affluents (Y et T), croisements (X) ou terminées dans un lac */
   const edge=(sd,u)=>sd==0?[u*WW,0]:sd==1?[WW,u*WH]:sd==2?[u*WW,WH]:[0,u*WH],
    cxB=POS.reduce((q,z)=>q+z[0],0)/POS.length,cyB=POS.reduce((q,z)=>q+z[1],0)/POS.length,
@@ -1039,7 +1039,7 @@ function genWater(POS){WT=null;WS=null;WSEEN=null;FCOR=[];WMini=null;WGL=[];WTid
      let cr=null;for(const p of pts){if(m.pts.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<24)){cr=p;break}}if(!cr)continue;
      if(m.fords.some(f=>{const q=m.pts[Math.round((f[0]+f[1])/2)];return Math.hypot(q[0]-cr[0],q[1]-cr[1])<260}))continue;
      const rv=mkRv(pts,W2,i=>Math.hypot(pts[i][0]-cr[0],pts[i][1]-cr[1])<260);if(rv){S.rivers.push(rv);return true}}return false};
-  for(let r=0;r<nr;r++){const mode=r==0?['s','s','l','l','y','t','x'][Math.floor(Math.random()*7)]:(Math.random()<.35?'l':'s');
+  for(let r=0;r<nr;r++){const mode0=r==0?['s','s','l','l','y','t','x'][Math.floor(Math.random()*7)]:(Math.random()<.35?'l':'s'),mode=CFG.lakes===0&&mode0=='l'?'s':mode0;
    for(let t=0;t<40;t++){const Wd=rb(56,84)*wf,vertB=WW>=WH?Math.random()<.65:Math.random()<.35,sA=vertB?(Math.random()<.5?0:2):(Math.random()<.5?1:3),adj=mode!='l'&&Math.random()<.2,sB=adj?(sA+(Math.random()<.5?1:3))%4:(sA+2)%4,p0=edge(sA,rb(.2,.8));
     let p1,lake=null;
     if(mode=='l'){const E=[rb(.3,.7)*WW,rb(.3,.7)*WH],r0=rb(110,170);if(Math.hypot(E[0]-p0[0],E[1]-p0[1])<600||!far(E[0],E[1],r0*1.45+300))continue;p1=E;lake=lakeMk(E,r0)}else p1=edge(sB,rb(.2,.8));
@@ -1059,6 +1059,7 @@ function genWater(POS){WT=null;WS=null;WSEEN=null;FCOR=[];WMini=null;WGL=[];WTid
    const f=[rb(0,6.28),rb(0,6.28),rb(0,6.28)],pts=[];for(let i=0;i<44;i++){const a=i/44*6.2832,rad=r0*(1+.22*Math.sin(2*a+f[0])+.14*Math.sin(3*a+f[1])+.08*Math.sin(5*a+f[2]));pts.push([c[0]+Math.cos(a)*rad,c[1]+Math.sin(a)*rad*.82])}
    S.lakes.push({c,r0,pts});break}}
   if(CFG.rivers===0)S.rivers=[];if(CFG.lakes===0){const LK=S.lakes;S.rivers=S.rivers.filter(r=>!LK.some(l=>[r.pts[0],r.pts[r.pts.length-1]].some(q=>Math.hypot(q[0]-l.c[0],q[1]-l.c[1])<l.r0*1.6+60)));S.lakes=[]}
+  if(att<6&&((CFG.rivers!==0&&!S.rivers.length)||(CFG.lakes!==0&&!S.lakes.length)))continue;
   if(!S.lakes.length&&!S.rivers.length)continue;
   /* masque 10 px : 1 = eau profonde, 2 = gué */
   const w=Math.ceil(WW/10),h=Math.ceil(WH/10),cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d',{willReadFrequently:true});g.scale(.1,.1);g.lineJoin='round';
