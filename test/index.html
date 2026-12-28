@@ -599,7 +599,7 @@ function init(){
  RS=[];MKP=[];AIS=[];FL=[];flArm(null);AG=[];AW=[];AC=[];AN=[];AWV=[];AET=[];AP=[];DF=DFP[1]||DIFFS.normal;for(let i=1;i<NP;i++){const Q0=DFP[i];AG[i]=CFG.res?1000:Q0.g;AW[i]=CFG.res?1000:Q0.w;AC[i]=Q0.t0+i;AN[i]=0;AWV[i]=0;ABT[i]=0;ACL[i]=0;AET[i]=Q0.f+i*5;AP[i]=['m','b','s','n','r','t','m','e','t','m','a','t','m','b','m','t']}
  ex=new Uint8Array(FW*FH).fill(CFG.known?1:0);sn=new Uint8Array(FW*FH);vs=new Uint8Array(FW*FH);FGi=1;
  const gm=(x,y,a)=>{const r={k:'g',x,y,amt:a,mx:a,r:Math.round(mineQ(a))};R.push(r);return r};
- const forest=(cx,cy,n,sp)=>{const bio=Math.random(),mix=bio<.32?CONI:bio<.75?DECI:MIXT;for(let i=0;i<n;i++){const x=Math.max(30,Math.min(WW-30,cx+(Math.random()-.5)*sp)),y=Math.max(30,Math.min(WH-30,cy+(Math.random()-.5)*sp*.7));if(wblk(x,y,44))continue;R.push(mkTree(x,y,mix))}};
+ const forest=(cx,cy,n,sp)=>{const bio=Math.random(),mix=bio<.32?CONI:bio<.75?DECI:MIXT;for(let i=0;i<n;i++){const x=Math.max(30,Math.min(WW-30,cx+(Math.random()-.5)*sp)),y=Math.max(30,Math.min(WH-30,cy+(Math.random()-.5)*sp*.7));if(wblk(x,y,26))continue;R.push(mkTree(x,y,mix))}};
  const fr=BS.h.r-34;POS.forEach(([hx,hy],i)=>{B.push(mkB(i,'h',hx,hy,1));const sx=hx<WW/2?1:-1,yd=hy>=WH/2?-1:1,ms=[0,1,2,3].map(j=>gm(hx+sx*(110+fr+(j%2)*52),hy+yd*(140+fr+(j>>1)*48),[1500,1500,1000,500][j])),m=ms[0];forest(hx,hy<WH/2?hy+300:hy-300,18,260);
   {const cx=Math.min(hx+82+fr,WW-36),cy=hy+10;for(let j=0;j<5;j++){const an=-1.57+j*Math.PI*2/5,w=mkU(i,'w',cx+Math.cos(an)*21,cy+Math.sin(an)*17);w.fc=Math.cos(an)>=0?1:-1;w.fa=GISO?Math.PI/4:Math.PI/2;/* en iso, face à la caméra */if(i)w.o={k:'gat',t:ms[j%4]};U.push(w)}}
   {const lx=Math.min(hx+82,WW-36);for(let j=0;j<3;j++){const l=mkU(i,'l',hx+(j-1)*28,hy+84+fr);l.fa=GISO?Math.PI/4:Math.PI/2;U.push(l)}}});
@@ -621,7 +621,7 @@ function init(){
    for(let d=0;d<nd;d++){const rx=rb(150,250),ry=rx*rb(.6,.9),q=pick(rx+250,50,rx*.5+40);if(!q)continue;
     const bio=Math.random(),mix=bio<.4?CONI:bio<.8?DECI:MIXT,rot=rb(0,3.14),cr=Math.cos(rot),sr=Math.sin(rot),n=Math.round(rx*ry/120),got=[];
     for(let t=0;t<n*14&&got.length<n;t++){const a=rb(0,6.28),rr=Math.sqrt(Math.random()),ex=Math.cos(a)*rr*rx*(.85+.3*Math.random()),ey=Math.sin(a)*rr*ry,x=q[0]+ex*cr-ey*sr,y=q[1]+ex*sr+ey*cr;
-     if(x<40||y<40||x>WW-40||y>WH-40||wblk(x,y,44))continue;
+     if(x<40||y<40||x>WW-40||y>WH-40||wblk(x,y,26))continue;
      if(R.some(o=>o.k=='g'&&Math.hypot(o.x-x,o.y-y)<o.r+34))continue;
      if(got.some(o=>Math.hypot(o.x-x,o.y-y)<13))continue;
      if(POS.some(([bx,by])=>Math.hypot(bx-x,by-y)<280))continue;
@@ -656,7 +656,7 @@ function init(){
    if(R.some(o=>o.k=='g'&&Math.hypot(o.x-cx,o.y-cy)<o.r+90))continue;
    const n=9+Math.floor(Math.random()*5),got=[];
    for(let t=0;t<n*14&&got.length<n;t++){const a2=Math.random()*6.283,r2=Math.sqrt(Math.random()),x=cx+Math.cos(a2)*r2*55,y=cy+Math.sin(a2)*r2*40;
-    if(x<50||y<50||x>WW-50||y>WH-50||wblk(x,y,44))continue;if(Math.hypot(x-px,y-py)<260)continue;
+    if(x<50||y<50||x>WW-50||y>WH-50||wblk(x,y,26))continue;if(Math.hypot(x-px,y-py)<260)continue;
     if(R.some(o=>o.k=='g'&&Math.hypot(o.x-x,o.y-y)<o.r+34))continue;if(R.some(o=>o.k=='t'&&Math.hypot(o.x-x,o.y-y)<13))continue;
     const t2=mkTree(x,y,mix);got.push(t2);R.push(t2)}
    if(got.length>=6)done=true;else for(const t2 of got){const k=R.indexOf(t2);if(k>=0)R.splice(k,1)}}}
@@ -926,7 +926,7 @@ function drawGlints(){if(!WGL.length)return;X.fillStyle='#fff';for(const q of WG
 var WSEEN=null,FCOR=[];
 function fordCor(x,y,m){for(const c of FCOR){const dx=x-c.cx,dy=y-c.cy,al=Math.abs(dx*c.tx+dy*c.ty),ac=Math.abs(-dx*c.ty+dy*c.tx);if((al<Math.max(70,c.L/2+40)&&ac<c.half)||Math.hypot(dx,dy)<110)return true}return false}
 function wblk(x,y,m){return !!WT&&(waterNear(x,y,m)||fordCor(x,y))}
-function wfR(){if(!WT||!WSEEN)return;const gw=WSEEN.gw,seen=WSEEN.seen;R=R.filter(r=>{const m=r.k=='g'?r.r+10:rcol(r)+8;if(waterNear(r.x,r.y,m+22))return false;return !!seen[Math.round(r.y/20)*gw+Math.round(r.x/20)]});R=R.filter(r=>r.k!='t'||!fordCor(r.x,r.y));}
+function wfR(){if(!WT||!WSEEN)return;const gw=WSEEN.gw,seen=WSEEN.seen;R=R.filter(r=>{const m=r.k=='g'?r.r+10:rcol(r)+8;if(waterNear(r.x,r.y,r.k=='g'?m+22:m+4))return false;return !!seen[Math.round(r.y/20)*gw+Math.round(r.x/20)]});R=R.filter(r=>r.k!='t'||!fordCor(r.x,r.y));}
 /* ---- relief : collines (ombrage du sol, sans effet sur le jeu) et falaises (infranchissables, comme l'eau profonde ; une rampe laisse un passage) ---- */
 var RLF=0,CLF=[],HGS=null,HGA=null,HGW=0,HGWF=null;
 /* altitude (unités arbitraires : 0 à ~3 pour les paliers du terrain, +2,6 sur un plateau) : sert à l'ombrage du sol et à la vision */
@@ -3471,6 +3471,7 @@ const DEVNOTES=[
   '<b>Vue en hauteur</b> : une unité ou un bâtiment sur un plateau voit par-dessus les arbres situés plus bas (la forêt ne bloque plus sa vue tant que le terrain visé est au moins une marche en dessous). Les falaises bloquent toujours la vue depuis le bas.',
   '<b>Falaises : liseré de roches</b> : les roches basses du bord des plateaux sont plus rapprochées, pour qu’on ne voie plus une unité passer entre elles.',
   '<b>Barres de production et de chantier</b> : elles s’affichent maintenant par-dessus les arbres.',
+  '<b>Forêts au bord de l’eau</b> : les arbres des forêts se collent à l’eau (plus d’espace libre d’apparence praticable entre la forêt et la rivière ou le lac). Les arbres isolés gardent leurs distances.',
   '<b>Équilibrage : garnisons</b> château 16 → 20 unités, fort 10 → 12 unités.',
   '<b>Équilibrage : portées</b> archer 160 → 200 px (224 / 248 avec les niveaux 1 et 2 de « Portée et vision ») ; château 258 → 290 px (325 / 360 aux niveaux 1 et 2), le fort reste à 258 ; catapulte 290 → 300 px (336 / 372 avec « Portée catapultes »).',
   '<b>Chat pendant la pause</b> : les messages passent tout de suite en pause. Correction : chez l’invité, les messages de l’hôte s’affichaient avec le nom de l’invité lui-même.',
