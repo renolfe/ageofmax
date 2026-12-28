@@ -3455,8 +3455,8 @@ function doTrade(d){syncSel();const b=selB;if(state!='play'||!b||b.k!='p'||b.bt>
 const MKB={};
 for(const d of['gw','wg']){const b=document.createElement('button');b.appendChild(document.createTextNode(''));const pr=document.createElement('small');pr.className='pr';b.appendChild(pr);b.onclick=()=>doTrade(d);
  b.title=d=='gw'?'Échange de l’or contre du bois. Chaque échange de ce type renchérit le bois.':'Échange du bois contre de l’or. Chaque échange de ce type fait baisser le prix du bois.';b.onmouseenter=b.onfocus=()=>{$('inf').textContent=b.title};MKB[d]=b}
-function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d],t=d=='gw'?'Or → Bois (Q)':'Bois → Or (Z)',s='Payer '+lot+(d=='gw'?' or':' bois')+' · recevoir '+mkRate(0,d)+(d=='gw'?' bois':' or');
- if(b.firstChild.textContent!=t)b.firstChild.textContent=t;if(b.lastChild.textContent!=s)b.lastChild.textContent=s;b.style.opacity=(d=='gw'?gold:wood)>=lot?1:.5}}
+function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d],t=d=='gw'?'Or → Bois (Q)':'Bois → Or (Z)',s=lot+(d=='gw'?' or':' bois')+'\n→ '+mkRate(0,d)+(d=='gw'?' bois':' or');
+ if(b.firstChild.textContent!=t)b.firstChild.textContent=t;if(b.lastChild.textContent!=s){b.lastChild.textContent=s;b.lastChild.style.whiteSpace='pre-line'}b.style.opacity=(d=='gw'?gold:wood)>=lot?1:.5}}
 /*MARKET_END*/
 /*DEV_BEGIN*/
 /* ===== Développement : les dernières additions importantes ===== */
@@ -3465,6 +3465,7 @@ const DEVNOTES=[
   '<b>Pause en multijoueur</b> : n’importe quel joueur peut mettre la partie en pause (bouton Pause ou Espace), et n’importe qui peut la reprendre ; la reprise passe par un compte à rebours de 5 secondes, visible par tous. Une confirmation (« Êtes-vous sûr… pour tous les joueurs ? ») est demandée avant de mettre en pause et avant de lancer le compte à rebours (Entrée = oui, Échap = non). Une nouvelle pause pendant le compte à rebours l’annule. Pendant la pause (et le compte à rebours), aucune action de jeu n’est possible (sauf le signal blanc de la minicarte) : ordres, production, construction et raccourcis sont bloqués ; la caméra, la minicarte, le chat et le menu restent utilisables.',
   '<b>Dévoilement par défaut</b> : « Inconnue » (au lieu de « Déjà explorée ») ; l’ancien choix mémorisé du menu est ignoré une fois pour ce paramètre.',
   '<b>Deux points de ralliement</b> : avec une sélection mixte, le clic droit définit le point de ralliement des bâtiments militaires seulement (caserne, archerie, atelier, écurie, église, éleveur de dragons) ; si seuls des forts ou châteaux sont sélectionnés, il définit leur ralliement d’ouvriers comme avant. Les forts et châteaux ont aussi un bouton « Ralliement ouvriers » (E ; Y si la sélection mélange les deux types), qui accepte une ressource ou un chantier. Une sélection mixte affiche les deux boutons.',
+  '<b>Marché</b> : les boutons d’échange affichent maintenant le montant reçu (le texte « Payer … recevoir … » était coupé).',
   '<b>Équilibrage : garnisons</b> château 16 → 20 unités, fort 10 → 12 unités.',
   '<b>Équilibrage : portées</b> archer 160 → 200 px (224 / 248 avec les niveaux 1 et 2 de « Portée et vision ») ; château 258 → 290 px (325 / 360 aux niveaux 1 et 2), le fort reste à 258 ; catapulte 290 → 300 px (336 / 372 avec « Portée catapultes »).',
   '<b>Chat pendant la pause</b> : les messages passent tout de suite en pause. Correction : chez l’invité, les messages de l’hôte s’affichaient avec le nom de l’invité lui-même.',
