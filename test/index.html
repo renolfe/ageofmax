@@ -569,8 +569,8 @@ function zsB(b){if(!ZSL)zsLoad();if(!ZSON)return 0;const k=zsKey(b);if(!k)return
  X.globalAlpha=1;const top=y-e.ay-6;
  if(kk=='h'||kk=='t'){if(b.gar.length&&al(b.team)){X.font='bold 12px Georgia';X.textAlign='center';const t='👷 '+b.gar.length+'/'+gcap(b),w=X.measureText(t).width+10;X.fillStyle='rgba(0,0,0,.65)';X.fillRect(x-w/2,y+14,w,16);X.fillStyle='#fff';X.fillText(t,x,y+26)}if(b.rg>0&&kk=='h'){X.save();X.translate(x-r-2,y-e.ay*.8);X.rotate(Math.sin(clock*28)*.45*Math.min(1,b.rg));X.font='18px serif';X.textAlign='center';X.fillStyle='#e8b830';X.fillText('🔔',0,0);X.restore()}if(kk=='h'&&upHint(b))drawUpHint(x,y-e.ay-14)}
  {const ex0=b.bt>0?Math.min(b.mh,b.mh*pr):b.mh;if(b.hp<ex0-(b.bt>0?3:0)&&(b.bt<=0||b.hp<b.mh)){drawDmg(b,Math.max(0,1-b.hp/ex0));bar(x,top,kk=='q'?80:Math.max(r*2,34),b.hp/b.mh)}}
- if(b.bt>0){X.fillStyle='rgba(0,0,0,.6)';X.fillRect(x-r,y+r*.4+6,r*2,4);X.fillStyle='#fc6';X.fillRect(x-r,y+r*.4+6,r*2*pr,4)}
- if(b.team==0&&b.q.length){X.fillStyle='rgba(0,0,0,.6)';X.fillRect(x-r,y+r*.4+12,r*2,4);X.fillStyle='#fff';X.fillRect(x-r,y+r*.4+12,r*2*Math.min(1,b.p/b.q[0].t),4)}
+ OVB.push([x,y,()=>{/* barres de chantier et de production : dessinées après tout le décor, donc par-dessus les arbres */if(b.bt>0){X.fillStyle='rgba(0,0,0,.6)';X.fillRect(x-r,y+r*.4+6,r*2,4);X.fillStyle='#fc6';X.fillRect(x-r,y+r*.4+6,r*2*pr,4)}
+ if(b.team==0&&b.q.length){X.fillStyle='rgba(0,0,0,.6)';X.fillRect(x-r,y+r*.4+12,r*2,4);X.fillStyle='#fff';X.fillRect(x-r,y+r*.4+12,r*2*Math.min(1,b.p/b.q[0].t),4)}}]);
  return 1}
 
 const camCtr=(wx,wy,dx=0,dy=0)=>{cam.x=PX(wx,wy)-VW/ZM/2+dx;cam.y=PY(wx,wy)-VH/ZM/2+dy};
@@ -998,7 +998,7 @@ function genCliffSprites(){CLS=[];if(!HGA)return;const ST=34,PI4=Math.PI/4;
    let k;if(prev&&next)k='cliff'+h%4+'_'+d;else{/* extrémité : le pan s'abaisse du côté où la falaise s'arrête */const dirx=next?-1:1,sg=(dirx*(s.tx*mx+s.ty*my))>=0?'p':'m';k='cliffe'+h%2+sg+'_'+d}
    CLS.push({x:s.x+s.nx*8,y:s.y+s.ny*8,k})}
   /* liseré de roches basses sur tout le bord du plateau (même là où la paroi est cachée) */
-  E.forEach((s,i)=>{if(i%1)return;const a=Math.atan2(-s.ty,s.tx),d=((Math.round(a/PI4)%8)+8)%8,h=Math.abs(Math.floor(s.x*5.1+s.y*2.3));CLS.push({x:s.x-s.nx*5,y:s.y-s.ny*5,k:'cliffr'+h%3+'_'+d,rim:1})})}
+  E.forEach((s,i)=>{if(i%1)return;const a=Math.atan2(-s.ty,s.tx),d=((Math.round(a/PI4)%8)+8)%8,h=Math.abs(Math.floor(s.x*5.1+s.y*2.3));CLS.push({x:s.x-s.nx*5,y:s.y-s.ny*5,k:'cliffr'+h%3+'_'+d,rim:1});/* roche intermédiaire : comble l'espace entre deux roches du liseré, où l'on voyait une unité passer entre elles */const t=E[i+1];if(t&&Math.hypot(t.x-s.x,t.y-s.y)<ST*1.6){const mx=(s.x+t.x)/2-s.nx*5,my=(s.y+t.y)/2-s.ny*5,h2=Math.abs(Math.floor(mx*3.7+my*6.1));CLS.push({x:mx,y:my,k:'cliffr'+h2%3+'_'+d,rim:1})}})}
  CLS.sort((p,q)=>p.x+p.y-q.x-q.y)}
 function dCliff(o){if(!ZSL)zsLoad();if(!ZSON||!ZSI.length)return;const e=zsTr(o.k,ZSG/44*1.3,zsR2());if(!e)return;const px=PX(o.x,o.y),py=PY(o.x,o.y),ox=Math.round(px)-px+o.x,oy=Math.round(py)-py+o.y;(ZT||X).drawImage(e.c,0,0,e.nw,e.nh,Math.round(ox-e.ax),Math.round(oy-e.ay),e.w,e.h)}
 /* dessin des falaises dans le sol (coordonnées du monde) : ombre, face verticale (visible vers la caméra), dessus rocheux, sentier de rampe */
@@ -1568,7 +1568,7 @@ function markLOS(x,y,r){if(!TG||R.length!==TGn||clock<TGt||clock-TGt>1.5)tgBuild
   /* relief : monter coûte de la portée (et une falaise coupe la vue au bord), descendre en rend */
   for(let d=0,acc=0;acc<=r;d+=st){const px=x+dx*d,py=y+dy*d,cx=px/G|0,cy=py/G|0;if(px<0||py<0||cx>=FW||cy>=FH)break;const i=cy*FW+cx;vs[i]=1;sn[i]=1;ex[i]=1;
    if(HGA){const hc=hgt(px,py),dh=hc-hv;if(d>20&&hc-hp0>=1.1)break;hp0=hc;acc+=dh>0?st*(1+.55*dh):st*(1-.1*Math.min(3,-dh))}else acc+=st;
-   if(d>26){const t=TG[i];if(t){let hit=0;for(const q of t){const ex2=px-q.x,ey2=py-q.y;if(ex2*ex2+ey2*ey2<q._tr*q._tr){hit=1;break}}if(hit)break}}}}}
+   if(d>26&&!(HGA&&hv-hgt(px,py)>=1)){/* en hauteur (au moins une marche au-dessus du terrain), on voit par-dessus la forêt */const t=TG[i];if(t){let hit=0;for(const q of t){const ex2=px-q.x,ey2=py-q.y;if(ex2*ex2+ey2*ey2<q._tr*q._tr){hit=1;break}}if(hit)break}}}}}
 function fog(){vs.fill(0);
  const mark=(x,y,r)=>{const c0=x/G|0,r0=y/G|0,n=Math.ceil(r/G);for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const cx=c0+i,cy=r0+j;if(cx<0||cy<0||cx>=FW||cy>=FH||i*i+j*j>n*n)continue;vs[cy*FW+cx]=1;sn[cy*FW+cx]=1;ex[cy*FW+cx]=1}};
  for(const u of U)if(al(u.team)){if(u.k=='d')mark(u.x,u.y,vrU(u));else{mark(u.x,u.y,G*.9);markLOS(u.x,u.y,vrU(u))}}
@@ -2734,7 +2734,7 @@ function bldArt(b,c,d,x,y,r,k,pr){const t=clock,act=pr>=1&&b.q&&b.q.length>0,lc=
 const hhq=b=>b.gv?40:10;
 /* aperçu de construction : le bâtiment lui-même en semi-transparence (teinté de rouge si l'emplacement est impossible) */
 var PGB=null,PVH=Math.floor(Math.random()*32);/* modèle de maison du aperçu : fixe tant qu'on ne pose pas, puis tiré à nouveau */
-function dBldGhost(b){X.save();X.globalAlpha=.55;if(!b._ok)X.filter='sepia(1) saturate(5) hue-rotate(-45deg) brightness(.9)';dBld(b);X.restore()}
+var OVB=[];function dBldGhost(b){X.save();X.globalAlpha=.55;if(!b._ok)X.filter='sepia(1) saturate(5) hue-rotate(-45deg) brightness(.9)';dBld(b);X.restore()}
 function dBld(b){if(ISO&&zsB(b))return;const c=PC[b.team],d=PD[b.team],x=b.x,y=b.y,r=b.r,k=b.k,pr=b.bt>0?1-b.bt/b.bm:1;
  if(b==selB||selBs.includes(b)){X.strokeStyle='#7CFC8A';X.lineWidth=2;X.beginPath();if(k=='q')X.ellipse(x,y+(b.gv?4:3),b.gv?20:52,b.gv?46:16,0,0,7);else if(k=='h'&&!b.lv)X.ellipse(x,y+r*.8,r*1.5,r*.3,0,0,7);else X.ellipse(x,y+r*.9,r*1.4,r*.5,0,0,7);X.stroke()}
  if(k!='w'&&k!='q'&&!(k=='h'&&!b.lv)){X.fillStyle='rgba(98,76,50,.3)';X.beginPath();X.ellipse(x,y+r*.72,r*1.38,r*.58,0,0,7);X.fill()}
@@ -2743,8 +2743,8 @@ function dBld(b){if(ISO&&zsB(b))return;const c=PC[b.team],d=PD[b.team],x=b.x,y=b
  X.globalAlpha=1;
  if(k=='h'||k=='t'){if(b.gar.length&&al(b.team)){X.font='bold 12px Georgia';X.textAlign='center';const t='👷 '+b.gar.length+'/'+gcap(b),w=X.measureText(t).width+10;X.fillStyle='rgba(0,0,0,.65)';X.fillRect(x-w/2,y+r+10,w,16);X.fillStyle='#fff';X.fillText(t,x,y+r+22)}if(b.rg>0&&k=='h'){X.save();X.translate(x-r-2,y-r*.9-20);X.rotate(Math.sin(clock*28)*.45*Math.min(1,b.rg));X.font='18px serif';X.textAlign='center';X.fillStyle='#e8b830';X.fillText('🔔',0,0);X.restore()}if(k=='h'&&upHint(b))drawUpHint(x,y-r*1.4-30)}
   {const ex0=b.bt>0?Math.min(b.mh,b.mh*pr):b.mh;if(b.hp<ex0-(b.bt>0?3:0)&&(b.bt<=0||b.hp<b.mh)){drawDmg(b,Math.max(0,1-b.hp/ex0));bar(x,k=='q'?y-(b.gv?hhq(b)+16:44):k=='w'?y-r-8:y-r*1.4-14,k=='q'?(b.gv?20:80):r*2,b.hp/b.mh)}}
- if(b.bt>0){X.fillStyle='rgba(0,0,0,.6)';X.fillRect(x-r,y+r+4,r*2,4);X.fillStyle='#fc6';X.fillRect(x-r,y+r+4,r*2*pr,4)}
- if(b.team==0&&b.q.length){X.fillStyle='rgba(0,0,0,.6)';X.fillRect(x-r,y+r+4,r*2,4);X.fillStyle='#fff';X.fillRect(x-r,y+r+4,r*2*Math.min(1,b.p/b.q[0].t),4)}}
+ OVB.push([x,y,()=>{if(b.bt>0){X.fillStyle='rgba(0,0,0,.6)';X.fillRect(x-r,y+r+4,r*2,4);X.fillStyle='#fc6';X.fillRect(x-r,y+r+4,r*2*pr,4)}
+ if(b.team==0&&b.q.length){X.fillStyle='rgba(0,0,0,.6)';X.fillRect(x-r,y+r+4,r*2,4);X.fillStyle='#fff';X.fillRect(x-r,y+r+4,r*2*Math.min(1,b.p/b.q[0].t),4)}}])}
 function swingA(p,idle,raise,hit){return p<.3?lerp(idle,raise,p/.3):p<.55?lerp(raise,hit,ease((p-.3)/.25)):lerp(hit,idle,(p-.55)/.45)}
 function tool(a,len,kind,hx,hy,col){X.save();X.translate(hx,hy);X.rotate(a);X.lineCap='round';
  if(kind=='lance'){/* grosse lance de cavalerie : hampe longue, garde ronde, pointe d'acier et fanion */
@@ -3468,6 +3468,9 @@ const DEVNOTES=[
   '<b>Marché</b> : les boutons d’échange affichent maintenant le montant reçu (le texte « Payer … recevoir … » était coupé).',
   '<b>Infobulles des recherches</b> : elles suivent le format des unités (nom, coût en icônes, description). « Ouvriers archers » commence par « Permet aux ouvriers d’attaquer avec un arc » ; l’amélioration en château précise que le fort devient plus puissant.',
   '<b>Guérison des clercs</b> : vitesse triplée (3 → 9 PV par seconde ; 12,6 et 16,2 avec les niveaux 1 et 2 de « Guérison rapide »), et plusieurs clercs peuvent maintenant soigner la même unité en même temps (leurs soins s’additionnent).',
+  '<b>Vue en hauteur</b> : une unité ou un bâtiment sur un plateau voit par-dessus les arbres situés plus bas (la forêt ne bloque plus sa vue tant que le terrain visé est au moins une marche en dessous). Les falaises bloquent toujours la vue depuis le bas.',
+  '<b>Falaises : liseré de roches</b> : les roches basses du bord des plateaux sont plus rapprochées, pour qu’on ne voie plus une unité passer entre elles.',
+  '<b>Barres de production et de chantier</b> : elles s’affichent maintenant par-dessus les arbres.',
   '<b>Équilibrage : garnisons</b> château 16 → 20 unités, fort 10 → 12 unités.',
   '<b>Équilibrage : portées</b> archer 160 → 200 px (224 / 248 avec les niveaux 1 et 2 de « Portée et vision ») ; château 258 → 290 px (325 / 360 aux niveaux 1 et 2), le fort reste à 258 ; catapulte 290 → 300 px (336 / 372 avec « Portée catapultes »).',
   '<b>Chat pendant la pause</b> : les messages passent tout de suite en pause. Correction : chez l’invité, les messages de l’hôte s’affichaient avec le nom de l’invité lui-même.',
@@ -4608,7 +4611,8 @@ function draw(){ipUpd();curUpd();if(ISO&&(C.width!=Math.round(VW*ZRS)||++ZSF%45=
   L.push([kk,dUnit,o])}
  for(const o of ANL)if(on(o)&&vis(o))L.push([dk(o)+3,dAn,o]);
  if(ISO&&place&&place!='w'&&place!='q'&&state=='play'){const gp=snapB(mouse,place);if(!PGB||PGB.k!=place)PGB=mkB(0,place,gp.x,gp.y,1);PGB.x=gp.x;PGB.y=gp.y;PGB.vh=PVH;PGB._ok=okAt(gp,place);L.push([dk(PGB)+PGB.r*.8+2,dBldGhost,PGB])}
-  L.sort((a,b)=>a[0]-b[0]);dInsp();dFlash();for(const e of L){if(ISO){X.save();upr(e[2].x,e[2].y);e[1](e[2]);X.restore()}else e[1](e[2])}
+  L.sort((a,b)=>a[0]-b[0]);OVB.length=0;dInsp();dFlash();for(const e of L){if(ISO){X.save();upr(e[2].x,e[2].y);e[1](e[2]);X.restore()}else e[1](e[2])}
+ for(const o of OVB){if(ISO){X.save();upr(o[0],o[1]);o[2]();X.restore()}else o[2]()}OVB.length=0;
  /* silhouettes : une unité cachée par un bâtiment, un arbre ou une mine est redessinée par-dessus, de la couleur du joueur, uniquement sur la partie réellement masquée (le dessin est limité aux pixels du décor qui la recouvre) */
  {let ns=0,ng=0,nx=0;const cap=0;/* silhouette de couleur abandonnée (trop coûteuse) : version légère à toutes les qualités */for(let i=0;i<L.length&&ng<50&&nx<160;i++){const en=L[i];const an=en[1]===dAn;if(en[1]!==dUnit&&!an)continue;const u=en[2];if((!an&&u.k=='d')||u.hp<=0||!ISO)continue;nx++;const ux=PX(u.x,u.y),uy=PY(u.x,u.y),occ=[];
   for(let j=i+1;j<L.length;j++){const o=L[j][2],f=L[j][1];if(f===dBld){const fq=fp(o),hw=fq[0],hh=(fq[2]-fq[1])/2,hy1=o.y+fq[2],bx=PX(o.x,o.y),by=PY(o.x,o.y),hm=Math.max(hw,hh);if(u.x<o.x+hw+2&&u.y<hy1+2&&Math.abs(ux-bx)<(hw+hh)*PCX+30&&uy>by-(hw+hh)*PSY-hm*1.3-4)occ.push(o)}
