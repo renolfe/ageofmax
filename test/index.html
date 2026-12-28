@@ -3456,7 +3456,7 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 /* ===== Développement : les dernières additions importantes ===== */
 const DEVNOTES=[
  ['Version 1.15 (en cours)',[
-  '<b>Pause en multijoueur</b> : n’importe quel joueur peut mettre la partie en pause (bouton Pause ou Espace), et n’importe qui peut la reprendre ; la reprise passe par un compte à rebours de 5 secondes, visible par tous. Une nouvelle pause pendant le compte à rebours l’annule. Pendant la pause (et le compte à rebours), aucune action de jeu n’est possible (sauf le signal blanc de la minicarte) : ordres, production, construction et raccourcis sont bloqués ; la caméra, la minicarte, le chat et le menu restent utilisables.',
+  '<b>Pause en multijoueur</b> : n’importe quel joueur peut mettre la partie en pause (bouton Pause ou Espace), et n’importe qui peut la reprendre ; la reprise passe par un compte à rebours de 5 secondes, visible par tous. Une confirmation (« Êtes-vous sûr… pour tous les joueurs ? ») est demandée avant de mettre en pause et avant de lancer le compte à rebours (Entrée = oui, Échap = non). Une nouvelle pause pendant le compte à rebours l’annule. Pendant la pause (et le compte à rebours), aucune action de jeu n’est possible (sauf le signal blanc de la minicarte) : ordres, production, construction et raccourcis sont bloqués ; la caméra, la minicarte, le chat et le menu restent utilisables.',
   '<b>Chat pendant la pause</b> : les messages passent tout de suite en pause. Correction : chez l’invité, les messages de l’hôte s’affichaient avec le nom de l’invité lui-même.',
   '<b>Départ synchronisé</b> : en multijoueur, l’hôte attend que tous les invités aient fini de créer la carte (jusqu’à 90 s) avant que la partie commence ; un écran « En attente des autres joueurs » s’affiche pendant ce temps. L’écran de chargement de l’invité s’affiche aussi avant le décodage des graphismes.',
   '<b>Diagnostic réseau</b> : en multijoueur, taper /diag dans le chat affiche (ou masque) un petit encadré avec les images par seconde, la fréquence et la taille des messages reçus ou envoyés, et le temps de traitement. Sert à trouver d’où vient un ralentissement chez l’invité.',
@@ -4029,7 +4029,14 @@ function mpApply(m){const ft=m.from;if(!RTS.includes(ft))return;
   else if(c.t=='cs'){for(const id of c.ids||[]){const b=mpLook(id);if(!b||b.team!==ft||b.bt<=0||b.hp<=0)continue;const bl=BL.find(x=>x[0]==b.k),pr=Math.max(0,Math.min(1,1-b.bt/b.bm)),f=1-.5*pr;AG[ft]+=Math.round(bl[2]*f);AW[ft]+=Math.round(bl[3]*f);b.hp=0;B=B.filter(x=>x!==b);for(const u of U){if(u.bq)u.bq=u.bq.filter(x=>x!==b);if(u.o&&u.o.t===b){u.o=null;nextB(u)}}}}
  }}
 var MPZ=0,MPZT=0,MPZW='';
-function mpPzReq(){if(!MP.on||state!='play'||!MP.ready)return;const a=MPZ==1?'r':'p';if(MPH)mpPzAct(0,a);else try{if(MP.dc&&MP.dc.readyState=='open')MP.dc.send(JSON.stringify({t:'pzq',a}))}catch(e){}}
+function mpPzReq(){if(!MP.on||state!='play'||!MP.ready)return;if($('pzc'))return;const a=MPZ==1?'r':'p';
+ const d=document.createElement('div');d.id='pzc';d.style.cssText='position:fixed;inset:0;z-index:99995;display:flex;align-items:center;justify-content:center;background:rgba(10,10,5,.45)';
+ d.innerHTML='<div style="background:linear-gradient(#f2e4ba,#d6bf84);border:3px solid #5a3a16;border-radius:10px;padding:18px 22px;max-width:420px;text-align:center;font-family:Georgia,serif;color:#3a2812;box-shadow:0 6px 24px rgba(0,0,0,.6)"><div style="font-size:17px;font-weight:700;margin-bottom:14px">'+(a=='p'?'Êtes-vous sûr de vouloir faire pause pour tous les joueurs ?':'Êtes-vous sûr de vouloir lancer le décompte de reprise pour tous les joueurs ?')+'</div><button id="pzy" style="margin-right:10px">Oui</button><button id="pzn" class="alt">Non</button></div>';
+ document.body.appendChild(d);const z0=MPZ,close=()=>{clearInterval(iv);removeEventListener('keydown',kd,true);d.remove()},
+ yes=()=>{close();if(MPZ!==z0||!MP.on||state!='play')return;if(MPH)mpPzAct(0,a);else try{if(MP.dc&&MP.dc.readyState=='open')MP.dc.send(JSON.stringify({t:'pzq',a}))}catch(e){}},
+ kd=e=>{const k=e.key;if(k=='Enter'||k=='o'||k=='O'){e.stopImmediatePropagation();e.preventDefault();yes()}else if(k=='Escape'||k=='n'||k=='N'||k==' '||k=='p'||k=='P'){e.stopImmediatePropagation();e.preventDefault();close()}},
+ iv=setInterval(()=>{if(MPZ!==z0||!MP.on)close()},200);
+ $('pzy').onclick=yes;$('pzn').onclick=close;addEventListener('keydown',kd,true);$('pzy').focus()}
 function mpPzAct(tm,a){if(!MPH)return;if(a=='p'&&MPZ!=1){MPZ=1;MPZW=tm?mpName(tm):'Toi';mpPzBc(tm)}else if(a=='r'&&MPZ==1){MPZ=2;MPZT=performance.now()+5000;mpPzBc(tm)}updSpd()}
 function mpPzBc(tm){for(const p of MP.peers)if(p.live){const o={t:'pz',s:MPZ,w:tm===0?myName():(tm?mpName(tm):MPZW)};if(p.team==tm&&tm)o.w='Toi';mpSendP(p,o)}}
 function mpPzUI(){const e=$('pz');if(!e)return;if(MPH&&MPZ==2&&performance.now()>=MPZT){MPZ=0;for(const p of MP.peers)if(p.live)mpSendP(p,{t:'pz',s:0});updSpd()}
