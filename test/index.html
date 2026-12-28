@@ -305,7 +305,7 @@ const $=i=>document.getElementById(i),C=$('c'),X=C.getContext('2d'),XG=X,M=$('mm
  stop=e=>{e.stopImmediatePropagation();e.preventDefault()};
  for(const ty of ['pointerdown','pointerup','mousedown','mouseup','click','dblclick','contextmenu','touchstart','touchend'])addEventListener(ty,e=>{if(!pzOn())return;const t=e.target;if(!gameT(t))return;
   if(t.closest('#mm')&&(e.button===0||e.button===undefined)&&ty!='contextmenu'&&!(e.pointerType=='touch'&&0))return;
-  if(e.button===1)return;stop(e)},true);
+  if(e.button===1)return;if(typeof fmode!=='undefined'&&fmode=='w'&&(ty=='pointerdown'||ty=='pointerup')&&(e.button===0||e.button===undefined))return;stop(e)},true);
  addEventListener('keydown',e=>{if(!pzOn())return;const t=e.target;if(t&&(t.tagName=='INPUT'||t.tagName=='TEXTAREA'||t.tagName=='SELECT'))return;const k=e.key;if(k==' '||k=='p'||k=='P'||k=='Escape'||k=='Enter'||k=='Tab'||k.startsWith('Arrow')||e.ctrlKey||e.metaKey||e.altKey||k=='F11'||k=='F5')return;stop(e)},true)})();
 const VER='1.15-test';/* numéro de version : +1 à chaque publication en prod (le fichier Test affiche « -test ») */
 {const w=document.getElementById('wip');if(w)w.textContent='En développement · v'+VER}
@@ -1776,10 +1776,10 @@ function goAlert(){const a=LASTAL;if(!a||performance.now()-a.t>60000){say('Aucun
 /* ===== signaux (flares) : blanc = repère pour les alliés, rouge = « attaquez ici » (les alliés IA y envoient leurs troupes) ===== */
 var FL=[],fmode=null,flLast={};const FLT=15000;
 function addFlare(team,x,y,c){const n=performance.now();FL=FL.filter(f=>n-f.t<FLT);FL.push({x,y,c,team,t:n});if(FL.length>14)FL.shift()}
-function flArm(c){fmode=c||null;document.documentElement.classList.toggle('flm',!!fmode);for(const [i,k] of [['flw','w'],['flr','r']]){const b=$(i);if(b)b.classList.toggle('on',fmode==k)}}
+function flArm(c){if(c=='r'&&MP.on&&MPZ)c=null;fmode=c||null;document.documentElement.classList.toggle('flm',!!fmode);for(const [i,k] of [['flw','w'],['flr','r']]){const b=$(i);if(b)b.classList.toggle('on',fmode==k)}}
 function flareRelay(ft,x,y,c){if(!MPH)return;for(const p of MP.peers)if(p.live&&p.team!==ft&&TM[p.team]==TM[ft])mpSendP(p,{t:'fl',x,y,c,f:ft})}
 function flareAI(ft,x,y){if(MPG)return;for(let p=1;p<NP;p++){if(p==ft||isH(p)||TM[p]!=TM[ft])continue;const S=aiS(p);S.fl={x,y,d:0}}}
-function flarePlace(x,y,c){if(state!='play')return;const n=performance.now();if(n-(flLast[c]||0)<1500)return;flLast[c]=n;x=Math.round(Math.max(0,Math.min(WW,x)));y=Math.round(Math.max(0,Math.min(WH,y)));addFlare(0,x,y,c);snd(c=='r'?'flr':'flw');
+function flarePlace(x,y,c){if(state!='play')return;if(c=='r'&&MP.on&&MPZ)return;const n=performance.now();if(n-(flLast[c]||0)<1500)return;flLast[c]=n;x=Math.round(Math.max(0,Math.min(WW,x)));y=Math.round(Math.max(0,Math.min(WH,y)));addFlare(0,x,y,c);snd(c=='r'?'flr':'flw');
  if(MPG)mpSend({t:'fl',x,y,c});else{if(c=='r')flareAI(0,x,y);flareRelay(0,x,y,c)}}
 function flPos(){const b=$('flb');if(!b)return;const ok=state=='play';b.style.display=ok?'block':'none';if(!ok){if(fmode)flArm(null);return}
  const r=M.getBoundingClientRect();if(!r.width){b.style.display='none';return}const sz=document.documentElement.classList.contains('cp')?20:24,a=$('flw'),c=$('flr');a.style.width=a.style.height=c.style.width=c.style.height=sz+'px';
@@ -3456,7 +3456,7 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 /* ===== Développement : les dernières additions importantes ===== */
 const DEVNOTES=[
  ['Version 1.15 (en cours)',[
-  '<b>Pause en multijoueur</b> : n’importe quel joueur peut mettre la partie en pause (bouton Pause ou Espace), et n’importe qui peut la reprendre ; la reprise passe par un compte à rebours de 5 secondes, visible par tous. Une nouvelle pause pendant le compte à rebours l’annule. Pendant la pause (et le compte à rebours), aucune action de jeu n’est possible : ordres, production, construction et raccourcis sont bloqués ; la caméra, la minicarte, le chat et le menu restent utilisables.',
+  '<b>Pause en multijoueur</b> : n’importe quel joueur peut mettre la partie en pause (bouton Pause ou Espace), et n’importe qui peut la reprendre ; la reprise passe par un compte à rebours de 5 secondes, visible par tous. Une nouvelle pause pendant le compte à rebours l’annule. Pendant la pause (et le compte à rebours), aucune action de jeu n’est possible (sauf le signal blanc de la minicarte) : ordres, production, construction et raccourcis sont bloqués ; la caméra, la minicarte, le chat et le menu restent utilisables.',
   '<b>Départ synchronisé</b> : en multijoueur, l’hôte attend que tous les invités aient fini de créer la carte (jusqu’à 90 s) avant que la partie commence ; un écran « En attente des autres joueurs » s’affiche pendant ce temps. L’écran de chargement de l’invité s’affiche aussi avant le décodage des graphismes.',
   '<b>Diagnostic réseau</b> : en multijoueur, taper /diag dans le chat affiche (ou masque) un petit encadré avec les images par seconde, la fréquence et la taille des messages reçus ou envoyés, et le temps de traitement. Sert à trouver d’où vient un ralentissement chez l’invité.',
  ]],
@@ -4152,7 +4152,7 @@ function mpDC(dc,peer){if(peer)peer.dc=dc;else MP.dc=dc;
  dc.onclose=()=>{if(peer){peer.open=0;if(MP.on&&state=='play'&&peer.live)mpPeerLost(peer);else if(!MP.on){mpSt(peer.i,'Connexion fermée.',0);mpGoChk()}return}
   if(MP.on&&state=='play'){chatAdd('','Connexion perdue.',1);fin('Connexion perdue avec l’hôte')}else if(!MP.on)mpStat('Connexion fermée.',0)};
  dc.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
-  if(peer){if(m.t=='rdy'){peer.rdy=1;return}if(m.t=='pzq'&&MPH&&peer.live&&MP.ready){mpPzAct(peer.team,m.a=='r'?'r':'p');return}if(m.t=='pref'&&!MP.on){mpApplyPref(peer,m);return}if((m.t=='cheat'||m.t=='c'||m.t=='chat'||m.t=='fl')&&MPH&&MP.ready&&peer.live){m.from=peer.team;MP.inb.push(m)}return}
+  if(peer){if(m.t=='rdy'){peer.rdy=1;return}if(m.t=='pzq'&&MPH&&peer.live&&MP.ready){mpPzAct(peer.team,m.a=='r'?'r':'p');return}if(m.t=='pref'&&!MP.on){mpApplyPref(peer,m);return}if(m.t=='fl'&&m.c=='w'&&MPH&&MP.ready&&peer.live&&MPZ){m.from=peer.team;try{mpApply(m)}catch(x){}return}if((m.t=='cheat'||m.t=='c'||m.t=='chat'||m.t=='fl')&&MPH&&MP.ready&&peer.live){m.from=peer.team;MP.inb.push(m)}return}
   if(m.t=='s'){if(MPG){if(DG.on){const n=performance.now();if(DG.last)DG.t.push(n-DG.last);DG.last=n;const t0=n;mpApplySnap(m);DG.ap.push(performance.now()-t0);DG.sz.push(e.data.length)}else mpApplySnap(m)}}
   else if(m.t=='pz'){if(MPG){MPZ=m.s|0;MPZW=String(m.w||'').slice(0,20);if(MPZ==2)MPZT=performance.now()+5000;updSpd()}}
   else if(m.t=='chat'){if(MPG){chatAdd(mpName(m.f===undefined?0:m.f),String(m.m).slice(0,120));snd('ui')}}
