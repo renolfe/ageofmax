@@ -3457,6 +3457,7 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 const DEVNOTES=[
  ['Version 1.15 (en cours)',[
   '<b>Pause en multijoueur</b> : n’importe quel joueur peut mettre la partie en pause (bouton Pause ou Espace), et n’importe qui peut la reprendre ; la reprise passe par un compte à rebours de 5 secondes, visible par tous. Une nouvelle pause pendant le compte à rebours l’annule. Pendant la pause (et le compte à rebours), aucune action de jeu n’est possible (sauf le signal blanc de la minicarte) : ordres, production, construction et raccourcis sont bloqués ; la caméra, la minicarte, le chat et le menu restent utilisables.',
+  '<b>Chat pendant la pause</b> : les messages passent tout de suite en pause. Correction : chez l’invité, les messages de l’hôte s’affichaient avec le nom de l’invité lui-même.',
   '<b>Départ synchronisé</b> : en multijoueur, l’hôte attend que tous les invités aient fini de créer la carte (jusqu’à 90 s) avant que la partie commence ; un écran « En attente des autres joueurs » s’affiche pendant ce temps. L’écran de chargement de l’invité s’affiche aussi avant le décodage des graphismes.',
   '<b>Diagnostic réseau</b> : en multijoueur, taper /diag dans le chat affiche (ou masque) un petit encadré avec les images par seconde, la fréquence et la taille des messages reçus ou envoyés, et le temps de traitement. Sert à trouver d’où vient un ralentissement chez l’invité.',
  ]],
@@ -4152,10 +4153,10 @@ function mpDC(dc,peer){if(peer)peer.dc=dc;else MP.dc=dc;
  dc.onclose=()=>{if(peer){peer.open=0;if(MP.on&&state=='play'&&peer.live)mpPeerLost(peer);else if(!MP.on){mpSt(peer.i,'Connexion fermée.',0);mpGoChk()}return}
   if(MP.on&&state=='play'){chatAdd('','Connexion perdue.',1);fin('Connexion perdue avec l’hôte')}else if(!MP.on)mpStat('Connexion fermée.',0)};
  dc.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
-  if(peer){if(m.t=='rdy'){peer.rdy=1;return}if(m.t=='pzq'&&MPH&&peer.live&&MP.ready){mpPzAct(peer.team,m.a=='r'?'r':'p');return}if(m.t=='pref'&&!MP.on){mpApplyPref(peer,m);return}if(m.t=='fl'&&m.c=='w'&&MPH&&MP.ready&&peer.live&&MPZ){m.from=peer.team;try{mpApply(m)}catch(x){}return}if((m.t=='cheat'||m.t=='c'||m.t=='chat'||m.t=='fl')&&MPH&&MP.ready&&peer.live){m.from=peer.team;MP.inb.push(m)}return}
+  if(peer){if(m.t=='rdy'){peer.rdy=1;return}if(m.t=='pzq'&&MPH&&peer.live&&MP.ready){mpPzAct(peer.team,m.a=='r'?'r':'p');return}if(m.t=='pref'&&!MP.on){mpApplyPref(peer,m);return}if((m.t=='chat'||(m.t=='fl'&&m.c=='w'))&&MPH&&MP.ready&&peer.live&&MPZ){m.from=peer.team;try{mpApply(m)}catch(x){}return}if((m.t=='cheat'||m.t=='c'||m.t=='chat'||m.t=='fl')&&MPH&&MP.ready&&peer.live){m.from=peer.team;MP.inb.push(m)}return}
   if(m.t=='s'){if(MPG){if(DG.on){const n=performance.now();if(DG.last)DG.t.push(n-DG.last);DG.last=n;const t0=n;mpApplySnap(m);DG.ap.push(performance.now()-t0);DG.sz.push(e.data.length)}else mpApplySnap(m)}}
   else if(m.t=='pz'){if(MPG){MPZ=m.s|0;MPZW=String(m.w||'').slice(0,20);if(MPZ==2)MPZT=performance.now()+5000;updSpd()}}
-  else if(m.t=='chat'){if(MPG){chatAdd(mpName(m.f===undefined?0:m.f),String(m.m).slice(0,120));snd('ui')}}
+  else if(m.t=='chat'){if(MPG){chatAdd(mpName(swt(m.f===undefined?0:m.f)),String(m.m).slice(0,120));snd('ui')}}
   else if(m.t=='fl'){if(MPG&&state=='play'&&(m.c=='w'||m.c=='r')){addFlare(swt(m.f===undefined?0:m.f),+m.x,+m.y,m.c);snd(m.c=='r'?'flr':'flw')}}
    else if(m.t=='sys'){if(MPG)chatAdd('',String(m.m).slice(0,160),1)}
   else if(m.t=='el'){if(MPG&&state=='play')mpElimMe()}
