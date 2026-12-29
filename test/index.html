@@ -3220,7 +3220,7 @@ function crPlace(p){const o=CRT;if(p.x<20||p.y<20||p.x>WW-20||p.y>WH-20||(o.t!='
   else{const a=[1500,1000,500][Math.floor(Math.random()*3)];R.push({k:'g',x,y,amt:a,mx:a,r:Math.round(mineQ(a))})}
   sparks(x,y-4,['#fff1b0','#ffd24a','#ffffff'],8,60,.45,40,2,0)}
  pt({x:p.x,y:p.y,k:'r',c:'#ffe28a',s:40,t:.4,w:0});snd('spawn',p.x,p.y);CRT=null;C.style.cursor=''}
-function anDecal(a,boom){const sd=Math.random(),n=boom?16:4,sp=boom?34:10;
+function anDecal(a,boom){if(boom&&waterNear(a.x,a.y,(a.k=='v'?32:a.k=='d'?27:24)*.75))return;/* pas de cratère sur l'eau */const sd=Math.random(),n=boom?16:4,sp=boom?34:10;
  DC.push({x:a.x,y:a.y+(boom?0:3),k:boom?'cr':'an',ak:a.k,an:a.an,t:0,rot:(Math.random()-.5)*2.4+(a.dir<0?Math.PI:0),a:0,sd,cl:boom?0:34,bl:boom?75:50,rr:a.k=='v'?32:a.k=='d'?27:24,
   bs:Array.from({length:n},()=>({x:(Math.random()-.5)*sp*2,y:(Math.random()-.5)*sp,r:(boom?2.4:2)+Math.random()*(boom?4.2:2.6)}))});if(DC.length>240)DC.splice(0,DC.length-240)}
 function anCorpse(d){const k=d.ak,E=(x,y,rx,ry,c)=>{X.fillStyle=c;X.beginPath();X.ellipse(x,y,rx,ry,0,0,7);X.fill()},L=(a,b,c,e,col,w)=>{X.strokeStyle=col;X.lineWidth=w;X.lineCap='round';X.beginPath();X.moveTo(a,b);X.lineTo(c,e);X.stroke()};
@@ -3530,6 +3530,7 @@ const DEVNOTES=[
   'Les taches de sang, les cratères d\'explosion, les ruines de bâtiments et les épaves de catapulte utilisent maintenant des sprites isométriques prérendus en 3D, comme le reste du jeu, au lieu de dessins vectoriels à plat.',
   'Le sang passe progressivement du rouge vif brillant au brun séché ; les ruines varient selon le matériau (pierre, mixte, bois) et la taille du bâtiment.',
   'Cercles de portée : par défaut, seuls ceux des bâtiments sont affichés (touche X ou Options pour changer ; un réglage déjà enregistré dans ton navigateur est conservé).',
+  'Plus de cratères sur l\'eau : une explosion au bord d\'une rivière ou d\'un lac ne laisse pas de cratère.',
   'Technique : nouvelle planche de sprites (zs29) ; repli automatique sur l\'ancien dessin si les sprites ne sont pas chargés.'
  ]],
  ['Version 1.15 (28 décembre)',[
