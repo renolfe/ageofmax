@@ -985,7 +985,7 @@ function genRelief(POS){CLF=[];CLS=[];HGA=null;HGWF=null;if(!RLF)return;
  const stamp=(x,y,r,list)=>{const i0=Math.max(0,Math.floor((x-r)/10)),i1=Math.min(WTW-1,Math.floor((x+r)/10)),j0=Math.max(0,Math.floor((y-r)/10)),j1=Math.min(WTH-1,Math.floor((y+r)/10));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){if(WT[j*WTW+i])continue;const cx=i*10+5-x,cy=j*10+5-y;if(cx*cx+cy*cy<=r*r){WT[j*WTW+i]=1;list.push(j*WTW+i)}}};
  const raster=f=>{const P=f.pts,n=P.length,m=f.closed?n:n-1,list=[];for(let i=0;i<m;i++){if(f.skip[i])continue;const a=P[i],b=P[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;for(let d=0;d<=L;d+=5)stamp(a[0]+(b[0]-a[0])*d/L,a[1]+(b[1]-a[1])*d/L,f.w/2,list)}return list};
  let cur=pockets();
- const add=f=>{const list=raster(f);const c=pockets();if(!c.ok||c.un>base+6){for(const k of list)WT[k]=0;return false}CLF.push(f);return true};
+ const add=f=>{const list=raster(f);const c=pockets();if(!c.ok||c.un>base+6){for(const k of list)WT[k]=0;return false}f.cells=list;CLF.push(f);return true};
  const water=(x,y)=>wd(x,y)>0||waterNear(x,y,30);
  const ring=(cx,cy,R,w,irr,gaps,gapW)=>{const n=Math.max(24,Math.round(6.2832*R/22)),k1=2+Math.floor(rb(0,3)),k2=4+Math.floor(rb(0,4)),p1=rb(0,6.28),p2=rb(0,6.28),pts=[],skip=new Uint8Array(n),ramps=[];
   for(let i=0;i<n;i++){const th=i/n*6.2832,r=R*(1+irr*(.6*Math.sin(k1*th+p1)+.4*Math.sin(k2*th+p2)))+rb(-9,9);pts.push([cx+Math.cos(th)*r,cy+Math.sin(th)*r])}
@@ -1007,16 +1007,19 @@ function genRelief(POS){CLF=[];CLS=[];HGA=null;HGWF=null;if(!RLF)return;
   const f=ring(x,y,R,34,.14,gaps,150);if(add(f)){placed.push({x,y,r:R});k++}}
  const nl=CFG.relief?Math.round(ar*(.12+rb(0,.25))):0;for(let k=0,t2=0;k<nl&&t2<200;t2++){const L=rb(450,900),x=rb(100,WW-100),y=rb(100,WH-100),an=rb(0,6.28),f=line(x,y,an,L,32,L>650?2:1,140);
   if(f.pts.some(([px,py])=>px<60||py<60||px>WW-60||py>WH-60||water(px,py)||POS.some(([bx,by],i)=>Math.hypot(bx-px,by-py)<(homeR[i]||330)+90)))continue;if(add(f))k++}
- stg('relief:hauteurs');genHeights();stg('relief:sprites de falaises');genCliffSprites();stg('relief:fait');
+ stg('relief:hauteurs');genHeights();stg('relief:sprites de falaises');genCliffSprites();cliffOpen();stg('relief:fait');
  /* minicarte */
  if(CLF.length){if(!WMini){WMini=document.createElement('canvas');WMini.width=MW;WMini.height=MH}const g=WMini.getContext('2d'),sc=MW/WW;g.save();g.scale(sc,sc);g.strokeStyle='#6b5a44';g.lineCap='butt';g.lineJoin='round';
   for(const f of CLF){const P=f.pts,n=P.length,m=f.closed?n:n-1;g.lineWidth=f.w*1.9;for(let i=0;i<m;i++){if(f.skip[i])continue;const a=P[i],b=P[(i+1)%n];g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}}g.restore()}}
 /* falaises en sprites : des pans de roche posés tout le long du bord des plateaux, là où la différence de hauteur est nette et où la face regarde la caméra ; aux extrémités (rampe ou côté caché) un pan qui s'abaisse */
-function genCliffSprites(){CLS=[];if(!HGA)return;const ST=34,PI4=Math.PI/4;
+var CEP=[],CLOP=0;
+/* le passage n'est bloqué que là où il y a vraiment une falaise (dénivelé net) : près des rampes et aux extrémités le terrain n'est qu'en pente, on peut le franchir */
+function cliffOpen(){CLOP=0;for(const f of CLF){if(!f.cells)continue;const rr=(f.w/2+10)*(f.w/2+10),keep=[];for(const c of f.cells){const cx=(c%WTW)*10+5,cy=((c/WTW)|0)*10+5;let ok=false;for(const q of CEP){const dx=q[0]-cx,dy=q[1]-cy;if(dx*dx+dy*dy<=rr){ok=true;break}}if(ok)keep.push(c);else{WT[c]=0;CLOP++}}f.cells=keep}}
+function genCliffSprites(){CLS=[];CEP=[];if(!HGA)return;const ST=34,PI4=Math.PI/4;
  for(const f of CLF){const P=f.pts,n=P.length,m=f.closed?n:n-1,S=[],E=[];
   for(let i=0;i<m;i++){if(f.skip[i]){S.push(null);continue}const a=P[i],b=P[(i+1)%n],Lg=Math.hypot(b[0]-a[0],b[1]-a[1])||1,tx=(b[0]-a[0])/Lg,ty=(b[1]-a[1])/Lg;
    for(let d=0;d<Lg-1;d+=ST){const x=a[0]+tx*d,y=a[1]+ty*d;let nx=-ty,ny=tx;const ox=f.closed?x-f.cx:f.nx,oy=f.closed?y-f.cy:f.ny;if(nx*ox+ny*oy<0){nx=-nx;ny=-ny}
-    const dh=hgt(x-nx*14,y-ny*14)-hgt(x+nx*14,y+ny*14),fc=(nx+ny)/1.4142;if(dh>1.0)E.push({x,y,nx,ny,tx,ty});S.push(dh>1.0&&fc>-.1?{x,y,nx,ny,tx,ty}:null)}}
+    const dh=hgt(x-nx*14,y-ny*14)-hgt(x+nx*14,y+ny*14),fc=(nx+ny)/1.4142;if(dh>1.0){E.push({x,y,nx,ny,tx,ty});CEP.push([x,y])}S.push(dh>1.0&&fc>-.1?{x,y,nx,ny,tx,ty}:null)}}
   for(let i=0;i<S.length;i++){const s=S[i];if(!s)continue;const prev=S[i-1===-1?(f.closed?S.length-1:-1):i-1],next=S[i+1===S.length?(f.closed?0:S.length):i+1];
    const a=Math.atan2(s.nx,s.ny),d=((Math.round(a/PI4)%8)+8)%8,ang=d*PI4,mx=Math.cos(ang),my=-Math.sin(ang),h=Math.abs(Math.floor(s.x*7.3+s.y*3.1));
    let k;if(prev&&next)k='cliff'+h%4+'_'+d;else{/* extrémité : le pan s'abaisse du côté où la falaise s'arrête */const dirx=next?-1:1,sg=(dirx*(s.tx*mx+s.ty*my))>=0?'p':'m';k='cliffe'+h%2+sg+'_'+d}
@@ -3494,6 +3497,7 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 /* ===== Développement : les dernières additions importantes ===== */
 const DEVNOTES=[
  ['Version 1.15 (en cours)',[
+  '<b>Falaises : passage</b> : le passage n’est plus bloqué que là où une falaise est réellement visible (dénivelé net). Près des rampes et aux extrémités, où le terrain n’est qu’en pente, les unités peuvent marcher au lieu de contourner.',
   '<b>Tour d’archer, tour à catapulte, tour à balliste</b> : la tour s’appelle maintenant « Tour d’archer ». Avec un atelier, on peut l’améliorer en <b>tour à catapulte</b> (Q ; 220 or, 150 bois, 40 s ; +200 PV) ou en <b>tour à balliste</b> (R ; 160 or, 110 bois, 35 s ; +150 PV). Une catapulte (ou une balliste) est installée au sommet : elle ne peut que tourner sur elle-même (2,2 rad/s), puis tire avec l’attaque de l’unité correspondante (mêmes dégâts, portée, portée minimale, cadence ; les recherches de catapulte comptent pour la tour à catapulte). Cette attaque remplace les flèches automatiques de la tour, mais les ouvriers en garnison tirent toujours (1 flèche par groupe de 3). L’IA ne fait pas encore ces améliorations. Rendu seulement en mode 3D (sprites).',
   '<b>Pause en multijoueur</b> : n’importe quel joueur peut mettre la partie en pause (bouton Pause ou Espace), et n’importe qui peut la reprendre ; la reprise passe par un compte à rebours de 5 secondes, visible par tous. Une confirmation (« Êtes-vous sûr… pour tous les joueurs ? ») est demandée avant de mettre en pause et avant de lancer le compte à rebours (Entrée = oui, Échap = non). Une nouvelle pause pendant le compte à rebours l’annule. Pendant la pause (et le compte à rebours), aucune action de jeu n’est possible (sauf le signal blanc de la minicarte) : ordres, production, construction et raccourcis sont bloqués ; la caméra, la minicarte, le chat et le menu restent utilisables.',
   '<b>Dévoilement par défaut</b> : « Inconnue » (au lieu de « Déjà explorée ») ; l’ancien choix mémorisé du menu est ignoré une fois pour ce paramètre.',
