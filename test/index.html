@@ -588,7 +588,7 @@ const BOTM=150;/* marge sous la carte (px écran) : le bas de la carte peut pass
 const clampCam=()=>{if(ZM<minZ())ZM=minZ();WV=VW/ZM;HV=VH/ZM;{const b=pBox();cam.x=WV>=b.x1-b.x0?(b.x0+b.x1-WV)/2:Math.max(b.x0,Math.min(b.x1-WV,cam.x));cam.y=HV-BOTM/ZM>=b.y1-b.y0?(b.y0+b.y1-HV+BOTM/ZM)/2:Math.max(b.y0,Math.min(b.y1-HV+BOTM/ZM,cam.y))}};
 function setZoom(z,sx,sy){const wx=sx/ZM+cam.x,wy=sy/ZM+cam.y;ZM=Math.max(minZ(),Math.min(FREEZ?16:ZMAX,z));cam.x=wx-sx/ZM;cam.y=wy-sy/ZM;clampCam();updMouse()}
 function nearRes(p,k,ex){let b=null,bd=1e9,b2=null,bd2=1e9;for(const r of R)if(r.k==k&&r.amt>0&&!(ex&&ex.includes(r))){const d=D(p,r);if(k=='t'){if(d<bd2){bd2=d;b2=r}if(d<bd&&accPts(r).length){bd=d;b=r}}else if(d<bd){bd=d;b=r}}return b||b2}
-const CONI=[[2,.46],[8,.2],[3,.2],[10,.03],[0,.04],[6,.07]],DECI=[[0,.22],[1,.16],[12,.08],[13,.06],[9,.08],[4,.08],[7,.06],[3,.04],[6,.12],[2,.04],[11,.02],[5,.02],[10,.02]],MIXT=[[0,.16],[1,.12],[2,.2],[3,.08],[6,.08],[4,.06],[5,.04],[7,.05],[8,.06],[9,.05],[12,.04],[13,.03],[10,.02],[11,.01]];
+const CONI=[[2,.46],[8,.2],[3,.2],[10,.03],[0,.04],[6,.07]],DECI=[[0,.30],[1,.2],[12,.08],[13,.06],[9,.08],[7,.06],[3,.04],[6,.12],[2,.04],[10,.02]],MIXT=[[0,.2],[1,.18],[2,.21],[3,.08],[6,.08],[7,.05],[8,.06],[9,.05],[12,.04],[13,.03],[10,.02]];
 function mkTree(x,y,mix){let v=0,q=Math.random(),a=0;for(const [k,w] of mix){a+=w;if(q<a){v=k;break}}
  const s=v==6?1.7+Math.random()*.8:.75+Math.random()*.65+(Math.random()<.06?.3:0);return{k:'t',x,y,amt:Math.round(30+55*s),r:9,v,s,c:Math.floor(Math.random()*3),ph:Math.random()*6.28}}
 const mineQ=a=>9+18*Math.pow(Math.max(a,0)/2000,.8),GT=[500,1000,1500],gtier=w=>{const v=Math.random();return v<w[0]?GT[0]:v<w[0]+w[1]?GT[1]:GT[2]};
@@ -3531,7 +3531,7 @@ const DEVNOTES=[
   'Le sang passe progressivement du rouge vif brillant au brun séché ; les ruines varient selon le matériau (pierre, mixte, bois) et la taille du bâtiment.',
   'Cercles de portée : par défaut, seuls ceux des bâtiments sont affichés (touche X ou Options pour changer ; un réglage déjà enregistré dans ton navigateur est conservé).',
   'Plus de cratères sur l\'eau : une explosion au bord d\'une rivière ou d\'un lac ne laisse pas de cratère.',
-  'Forêts plus variées : sept nouvelles sortes d\'arbres (peuplier, cyprès, vieux chêne, arbre mort, arbre en fleurs, chênes olive et bleu-vert) avec 4 variantes chacune, et les bouleaux et arbres d\'automne déjà dessinés apparaissent enfin dans les forêts. Chaque type de forêt (conifères, feuillus, mixte) a son propre mélange.',
+  'Forêts plus variées : de nouvelles sortes d\'arbres (peuplier, cyprès, vieux chêne, arbre mort, chênes olive et bleu-vert) avec 4 variantes chacune. Les bouleaux, les arbres orange et les arbres roses n\'apparaissent pas dans les forêts. Chaque type de forêt (conifères, feuillus, mixte) a son propre mélange.',
   'Technique : nouvelles planches de sprites (zs29 et zs30) ; repli automatique sur l\'ancien dessin si les sprites ne sont pas chargés.'
  ]],
  ['Version 1.15 (28 décembre)',[
