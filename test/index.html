@@ -1295,11 +1295,25 @@ const UPW={w:.3,f:1,a:1.1,k:2.4,c:2.6,x:2.4,z:25,y:.4,d:6},pw=l=>l.reduce((s,u)=
 const SGN=['eq','dr','si','ru','ar'];/* équilibrée, dragons, siège, rush, archers + soigneurs */
 function aiS(p){return AIS[p]||(AIS[p]={sg:SGN[Math.floor(Math.random()*SGN.length)],t:0,wf:.45,eco:0,thr:null,thrT:0,tc:0,rt:0,atk:null,atkT:0,sawT:-99,saw:null,noSp:{},save:null,saveT:0,wallN:0,wallT:0,ea:0,rally:null,lastW:0,log:[]})}
 /* emplacement libre pour un bâtiment : tirage dans un secteur, on garde le candidat le plus proche du point visé */
+/* ours : l'IA ne construit ni ne récolte près d'un ours vivant ; elle le fait d'abord tuer par ses soldats (lanciers en priorité) et rappelle ses ouvriers menacés */
+function bearNear(x,y,m){m=m||330;for(const u of U){if(u.team!==9||u.k!='b'||u.hp<=0)continue;if(Math.hypot(x-u.x,y-u.y)<m*.7||(u.hx!==undefined&&Math.hypot(x-u.hx,y-u.hy)<m))return u}return null}
+function aiBears(p,S,eh,eb,ew,es,inWave){if(MPG&&!MPH)return;const bears=U.filter(u=>u.team===9&&u.k=='b'&&u.hp>0);if(!bears.length)return;
+ const pts=eb.filter(b=>b.k!='w'&&b.k!='q').map(b=>b),tg=[];for(const w of ew){const o=w.o;if(o&&(o.k=='gat'||o.k=='bld')&&o.t&&o.t.x!==undefined)tg.push([w,o.t]);else if(o&&o.x!==undefined&&o.k=='move'&&!o.dg)tg.push([w,o])}
+ let bear=null,bd=1e9;for(const b of bears){let hit=pts.some(q=>Math.hypot(q.x-b.x,q.y-b.y)<330||(b.hx!==undefined&&Math.hypot(q.x-b.hx,q.y-b.hy)<330))||tg.some(([w,t])=>Math.hypot(t.x-b.x,t.y-b.y)<260||(b.hx!==undefined&&Math.hypot(t.x-b.hx,t.y-b.hy)<300))||ew.some(w=>Math.hypot(w.x-b.x,w.y-b.y)<BEAR.aggro+80);if(hit){const d=D(b,eh);if(d<bd){bd=d;bear=b}}}
+ if(!bear)return;
+ /* ouvriers : ceux qui se dirigent vers la zone de l'ours, ou qui y sont déjà, rentrent au château */
+ for(const w of ew){if(w.hp<=0||w.gar!==undefined&&w.gar)continue;const o=w.o,t=o&&(o.k=='gat'||o.k=='bld')&&o.t&&o.t.x!==undefined?o.t:null;const near=Math.hypot(w.x-bear.x,w.y-bear.y)<BEAR.aggro+90,go=t&&bearNear(t.x,t.y,300);if((near||go)&&(!o||o.k=='gat'||o.k=='bld')){w.o={k:'move',x:eh.x+(Math.random()-.5)*60,y:eh.y+50+Math.random()*30,fl:1}}}
+ if(S.thr)return;/* une vraie attaque passe avant */
+ const mine=u=>u.o&&u.o.k=='atk'&&u.o.t===bear;let n=es.filter(mine).length;if(n>=8)return;
+ const cand=es.filter(u=>u.hp>0&&!mine(u)&&!inWave(u)&&u.k!='c'&&u.k!='x'&&u.k!='d'&&u.k!='z'&&D(u,bear)<1400).sort((a,b)=>((a.k=='l'?0:a.k=='f'?1:2)-(b.k=='l'?0:b.k=='f'?1:2))*400+D(a,bear)-D(b,bear));
+ if(n+cand.length<5)return;/* trop peu de soldats : on évite la zone en attendant */
+ for(const u of cand.slice(0,8-n)){if(u.o&&!(u.o.k=='move'||u.o.k=='am'))u.oq=[u.o,...(u.oq||[])].filter(q=>q&&q.k!='atk');u.o={k:'atk',t:bear}}}
 function aiSpot(k,cx,cy,r0,r1,o){o=o||{};const rr=BS[k].r,n=o.n||40,ideal=o.px!==undefined?[o.px,o.py]:o.a!==undefined?[cx+Math.cos(o.a)*(r0+r1)/2,cy+Math.sin(o.a)*(r0+r1)/2*(o.sq||1)]:[cx,cy];
  for(let pass=0;pass<3;pass++){const sp=pass==0?(o.sp||1.2):pass==1?3.2:6.3,ra=r1+pass*45;let best=null,bs=1e9;
   for(let i=0;i<n*(pass+1);i++){const a=o.a!==undefined?o.a+(Math.random()-.5)*sp:Math.random()*6.283,r=r0+Math.random()*(ra-r0),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*(o.sq||1);
    if(x<70||y<70||x>WW-70||y>WH-70)continue;
    if(wHit(x,y)||wHit(x+rr,y)||wHit(x-rr,y)||wHit(x,y+rr)||wHit(x,y-rr))continue;
+   if(bearNear(x,y))continue;
    if(R.some(z=>Math.hypot(z.x-x,z.y-y)<(z.k=='g'?z.r:rcol(z))+rr+(k=='s'?6:14)))continue;
    if(B.some(z=>z.hp>0&&Math.hypot(z.x-x,z.y-y)<z.r+rr+(z.k=='w'?4:GISO&&!FORTK(z.k)&&!FORTK(k)?24:14)))continue;
    if(o.pr&&!o.pr(x,y))continue;
@@ -1310,7 +1324,7 @@ function aiSpot(k,cx,cy,r0,r1,o){o=o||{};const rr=BS[k].r,n=o.n||40,ideal=o.px!=
 function aiAssign(u,kind,cr){const p=u.team,deps=B.filter(b=>b.team==p&&b.bt<=0&&b.hp>0&&(b.k=='h'||b.k==(kind=='g'?'n':'s'))),foesB=B.filter(b=>hos(b.team,p)&&b.hp>0&&(b.k=='h'||b.k=='t'));
  if(!cr){cr=new Map();for(const w of U)if(w.team==p&&w.k=='w'&&w!==u&&w.o&&w.o.k=='gat')cr.set(w.o.t,(cr.get(w.o.t)||0)+1)}
  let best=null,bs=1e9;
- for(const r of R){if(r.k!=kind||r.amt<=0)continue;if(kind=='t'&&!accPts(r).length)continue;
+ for(const r of R){if(r.k!=kind||r.amt<=0)continue;if(kind=='t'&&!accPts(r).length)continue;if(bearNear(r.x,r.y,260))continue;
   let dd=1e9;for(const d of deps){const x=D(d,r)-d.r;if(x<dd)dd=x}
   let sc=dd+D(u,r)*.25+(cr.get(r)||0)*(kind=='g'?45:16);
   for(const f of foesB)if(D(f,r)<280){sc+=600;break}
@@ -1486,7 +1500,7 @@ function aiRun(p,dt){
   for(const b of eb)if(b.k=='t'&&b.gar.length){if(hostU.some(e=>D(e,b)<330))b.gt=0;else{b.gt=(b.gt||0)+dt;if(b.gt>8){ungarrison(b);b.gt=0}}}}
  /* menace : ennemis militaires près de nos bâtiments ou de nos ouvriers -> l'armée de la base intervient */
  S.tc-=dt;
- if(S.tc<=0){S.tc=.8;aiWdef(p,S,eh,eb,ew);let tg=null,td=1e9;const sites=eb.filter(b=>b.k!='w').concat(ew);
+ if(S.tc<=0){S.tc=.8;aiWdef(p,S,eh,eb,ew);aiBears(p,S,eh,eb,ew,es,inWave);let tg=null,td=1e9;const sites=eb.filter(b=>b.k!='w').concat(ew);
   for(const e of hostU)for(const s of sites){const d=D(e,s);if(d<340&&d<td){td=d;tg=e}}
   if(tg){const grp=hostU.filter(e=>D(e,tg)<260);S.thr={x:tg.x,y:tg.y,pw:pw(grp),air:grp.every(isDr)};/* air : que des unités volantes : seuls les archers peuvent s'en occuper */S.thrT=S.t}else if(S.thr&&S.t-S.thrT>6)S.thr=null;
   /* siège : des catapultes ennemies à portée de nos bâtiments -> soldats (puis ouvriers s'il en manque) leur foncent dessus */
@@ -3535,6 +3549,7 @@ const DEVNOTES=[
   'Plus de cratères sur l\'eau : une explosion au bord d\'une rivière ou d\'un lac ne laisse pas de cratère.',
   'Forêts plus variées : de nouvelles sortes d\'arbres (peuplier, cyprès, vieux chêne, arbre mort, chênes olive et bleu-vert) avec 8 variantes chacune (arbres morts : 12 silhouettes, dont chicot, tordu, fourchu et souche). Les pins, chênes, parasols et buissons passent de 5 à 10 variantes, dessinées sous des angles différents. Les bouleaux, les arbres orange et les arbres roses n\'apparaissent pas dans les forêts. Chaque type de forêt (conifères, feuillus, mixte) a son propre mélange.',
   'Performances : la vision (rayons de vue de chaque unité, la partie la plus coûteuse de la boucle de jeu) n\'est recalculée que dix fois par seconde au plus au lieu de chaque image (mesuré : environ 6 ms par image avec 80 unités, contre 0,5 ms en cache) ; le fondu du brouillard reste fluide. Les reflets sur l\'eau sont tracés en 4 passes au lieu d\'un rectangle par reflet.',
+  'IA : elle se méfie des ours. Elle ne construit ni ne récolte près d\'un ours vivant, rappelle ses ouvriers menacés et envoie d\'abord ses soldats (lanciers en priorité, jusqu\'à 8) le tuer. Si elle a trop peu de soldats, elle évite simplement la zone.',
   'Technique : nouvelles planches de sprites (zs29, zs30 et zs31) ; repli automatique sur l\'ancien dessin si les sprites ne sont pas chargés.'
  ]],
  ['Version 1.15 (28 décembre)',[
