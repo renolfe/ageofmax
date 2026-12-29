@@ -969,7 +969,8 @@ function dDecals0(){if(!DC.length)return;const vx=cam.x-40,vy=cam.y-40;let _p=0;
    else if(d.k=='z')catCorpse(d);else if(d.k=='b')bearCorpse(d);else if(d.k=='an')anCorpse(d);else humCorpse(d,d.k)}
   X.restore()}
  X.globalAlpha=1}
-function drawGlints(){if(!WGL.length)return;X.fillStyle='#fff';for(const q of WGL){if(!onScr(q.x,q.y,12,4))continue;X.globalAlpha=.06+.3*(.5+.5*Math.sin(clock*1.7+q.ph));X.fillRect(q.x-q.w/2,q.y,q.w,1.3)}X.globalAlpha=1}
+var GLB=[[],[],[],[]];/* reflets sur l'eau : 4 niveaux de transparence, un seul tracé par niveau (au lieu d'un rectangle et d'un changement d'état par reflet) */
+function drawGlints(){if(!WGL.length)return;for(const a of GLB)a.length=0;const tm=clock*1.7;for(const q of WGL){if(!onScr(q.x,q.y,12,4))continue;GLB[Math.min(3,Math.floor((.5+.5*Math.sin(tm+q.ph))*4))].push(q)}X.fillStyle='#fff';for(let b=0;b<4;b++){const a=GLB[b];if(!a.length)continue;X.globalAlpha=.06+.3*(b+.5)/4;X.beginPath();for(const q of a)X.rect(q.x-q.w/2,q.y,q.w,1.3);X.fill()}X.globalAlpha=1}
 /* l'eau est tracée AVANT les arbres et les mines : les placements l'évitent (wblk) ; wfR est un filet de sécurité (reste d'eau, zones inaccessibles, couloirs des gués) */
 var WSEEN=null,FCOR=[];
 function fordCor(x,y,m){for(const c of FCOR){const dx=x-c.cx,dy=y-c.cy,al=Math.abs(dx*c.tx+dy*c.ty),ac=Math.abs(-dx*c.ty+dy*c.tx);if((al<Math.max(70,c.L/2+40)&&ac<c.half)||Math.hypot(dx,dy)<110)return true}return false}
@@ -1621,13 +1622,14 @@ function markLOS(x,y,r){if(!TG||R.length!==TGn||clock<TGt||clock-TGt>1.5)tgBuild
   for(let d=0,acc=0;acc<=r;d+=st){const px=x+dx*d,py=y+dy*d,cx=px/G|0,cy=py/G|0;if(px<0||py<0||cx>=FW||cy>=FH)break;const i=cy*FW+cx;vs[i]=1;sn[i]=1;ex[i]=1;
    if(HGA){const hc=hgt(px,py),dh=hc-hv;if(d>20&&hc-hp0>=1.1)break;hp0=hc;acc+=dh>0?st*(1+.55*dh):st*(1-.1*Math.min(3,-dh))}else acc+=st;
    if(d>26&&!(HGA&&hv-hgt(px,py)>=1)){/* en hauteur (au moins une marche au-dessus du terrain), on voit par-dessus la forêt */const t=TG[i];if(t){let hit=0;for(const q of t){const ex2=px-q.x,ey2=py-q.y;if(ex2*ex2+ey2*ey2<q._tr*q._tr){hit=1;break}}if(hit)break}}}}}
-function fog(){vs.fill(0);
+var FGv=-9,FGk=0;/* la vision (rayons, la partie coûteuse) est recalculée dix fois par seconde au plus ; le fondu du brouillard, lui, reste fluide */
+function fog(){const FGs=FGk&&clock>=FGv&&clock-FGv<.1&&vsR&&vsR.length==vs.length;FGk=1;if(FGs)vs.set(vsR);else{FGv=clock;vs.fill(0);
  const mark=(x,y,r)=>{const c0=x/G|0,r0=y/G|0,n=Math.ceil(r/G);for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const cx=c0+i,cy=r0+j;if(cx<0||cy<0||cx>=FW||cy>=FH||i*i+j*j>n*n)continue;vs[cy*FW+cx]=1;sn[cy*FW+cx]=1;ex[cy*FW+cx]=1}};
  for(const u of U)if(al(u.team)){if(u.k=='d')mark(u.x,u.y,vrU(u));else{mark(u.x,u.y,G*.9);markLOS(u.x,u.y,vrU(u))}}
  for(const b of B)if(al(b.team)&&!(b.bt>0)){if(b.k=='h'||b.k=='t')mark(b.x,b.y,vrB(b)*(HGA?1+.1*Math.min(3,hgt(b.x,b.y)):1));else{mark(b.x,b.y,G*.9);markLOS(b.x,b.y,vrB(b))}}/* un bâtiment en chantier ne voit rien */
  for(const g of new Set(TM.slice(0,NP)))if(g!=TM[0]){let a=VG[g];if(!a||a.length!=FW*FH)a=VG[g]=new Uint8Array(FW*FH);a.fill(0);const mk=(x,y,r)=>{const c0=x/G|0,r0=y/G|0,n=Math.ceil(r/G);for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const cx=c0+i,cy=r0+j;if(cx<0||cy<0||cx>=FW||cy>=FH||i*i+j*j>n*n)continue;a[cy*FW+cx]=1}};
   for(const u of U)if(TM[u.team]==g)mk(u.x,u.y,vrU(u));for(const b of B)if(TM[b.team]==g&&!(b.bt>0))mk(b.x,b.y,vrB(b))}
- if(!vsR||vsR.length!=vs.length)vsR=new Uint8Array(vs.length);vsR.set(vs);/* vision réelle, utilisée par les tirs à distance */
+ if(!vsR||vsR.length!=vs.length)vsR=new Uint8Array(vs.length);vsR.set(vs);}/* vision réelle, utilisée par les tirs à distance */
  if(FOGOFF){if(!exSave||exSave.length!=sn.length){exSave=sn.slice();exS2=ex.slice()}for(let i=0;i<vs.length;i++){exSave[i]|=vsR[i];exS2[i]|=vsR[i]}vs.fill(1);sn.fill(1);ex.fill(1)}
  const d=fi.data,NC=FW*FH;if(!FGt||FGt.length!=NC){FGt=new Float32Array(NC);FGb=new Float32Array(NC);FGa=new Float32Array(NC);FGi=1}
  for(let i=0;i<NC;i++)FGt[i]=vs[i]?0:CFG.known?(sn[i]?105:205):(ex[i]?105:255);
@@ -3532,6 +3534,7 @@ const DEVNOTES=[
   'Cercles de portée : par défaut, seuls ceux des bâtiments sont affichés (touche X ou Options pour changer ; un réglage déjà enregistré dans ton navigateur est conservé).',
   'Plus de cratères sur l\'eau : une explosion au bord d\'une rivière ou d\'un lac ne laisse pas de cratère.',
   'Forêts plus variées : de nouvelles sortes d\'arbres (peuplier, cyprès, vieux chêne, arbre mort, chênes olive et bleu-vert) avec 8 variantes chacune (arbres morts : 12 silhouettes, dont chicot, tordu, fourchu et souche). Les pins, chênes, parasols et buissons passent de 5 à 10 variantes, dessinées sous des angles différents. Les bouleaux, les arbres orange et les arbres roses n\'apparaissent pas dans les forêts. Chaque type de forêt (conifères, feuillus, mixte) a son propre mélange.',
+  'Performances : la vision (rayons de vue de chaque unité, la partie la plus coûteuse de la boucle de jeu) n\'est recalculée que dix fois par seconde au plus au lieu de chaque image (mesuré : environ 6 ms par image avec 80 unités, contre 0,5 ms en cache) ; le fondu du brouillard reste fluide. Les reflets sur l\'eau sont tracés en 4 passes au lieu d\'un rectangle par reflet.',
   'Technique : nouvelles planches de sprites (zs29, zs30 et zs31) ; repli automatique sur l\'ancien dessin si les sprites ne sont pas chargés.'
  ]],
  ['Version 1.15 (28 décembre)',[
