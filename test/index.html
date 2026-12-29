@@ -1812,7 +1812,7 @@ function snd(ty,x,y,dl){if(!AU.sfx||AU.vol<=0||state=='menu'&&ty!='ui')return;if
  case'win':[[293.7,0,.5],[440,.36,.5],[587.3,.72,.5],[740,1.08,.3],[880,1.4,1.4]].forEach(([f,d,l])=>{brass(o,t+d,f,l,.09);brass(o,t+d,f/2,l,.07)});timp(o,t,.4);timp(o,t+1.4,.5);break;
  case'lose':[[293.7,0,.8],[261.6,.9,.8],[233,1.8,.8],[220,2.7,1.8]].forEach(([f,d,l])=>{brass(o,t+d,f/2,l,.1);brass(o,t+d,f/4,l,.07)});timp(o,t,.4);timp(o,t+.9,.35);timp(o,t+1.8,.3);timp(o,t+2.7,.5);break}}
 /* options du joueur (enregistrées dans ce navigateur) : rg = cercles de portée (2 toutes les unités et bâtiments, 1 bâtiments seulement, 0 aucun) ; nw = ouvriers exclus du cadre de sélection quand il contient des militaires */
-var OPT={rg:2,nw:1,fl:0};try{const q=JSON.parse(localStorage.getItem('warmax-opts')||'null');if(q){if(q.rg===0||q.rg===1||q.rg===2)OPT.rg=q.rg;if(q.nw===0||q.nw===1)OPT.nw=q.nw;if(q.fl===0||q.fl===1)OPT.fl=q.fl}}catch(e){}
+var OPT={rg:1,nw:1,fl:0};try{const q=JSON.parse(localStorage.getItem('warmax-opts')||'null');if(q){if(q.rg===0||q.rg===1||q.rg===2)OPT.rg=q.rg;if(q.nw===0||q.nw===1)OPT.nw=q.nw;if(q.fl===0||q.fl===1)OPT.fl=q.fl}}catch(e){}
 function optSave(){try{localStorage.setItem('warmax-opts',JSON.stringify(OPT));return true}catch(e){return false}}
 const RGN=['aucun cercle de portée','cercles de portée des bâtiments seulement','cercles de portée de toutes les unités et bâtiments'];
 function zrgTog(){OPT.rg=(OPT.rg+2)%3;ZRG=OPT.rg>0;say('Portées : '+RGN[OPT.rg]+' (touche X pour changer, ou menu ☰ › Options)')}
@@ -3529,6 +3529,7 @@ const DEVNOTES=[
  ['Version 1.16 (en cours)',[
   'Les taches de sang, les cratères d\'explosion, les ruines de bâtiments et les épaves de catapulte utilisent maintenant des sprites isométriques prérendus en 3D, comme le reste du jeu, au lieu de dessins vectoriels à plat.',
   'Le sang passe progressivement du rouge vif brillant au brun séché ; les ruines varient selon le matériau (pierre, mixte, bois) et la taille du bâtiment.',
+  'Cercles de portée : par défaut, seuls ceux des bâtiments sont affichés (touche X ou Options pour changer ; un réglage déjà enregistré dans ton navigateur est conservé).',
   'Technique : nouvelle planche de sprites (zs29) ; repli automatique sur l\'ancien dessin si les sprites ne sont pas chargés.'
  ]],
  ['Version 1.15 (28 décembre)',[
