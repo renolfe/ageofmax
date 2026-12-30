@@ -1048,12 +1048,12 @@ function genRelief(POS){CLF=[];CLS=[];HGA=null;HGWF=null;if(!RLF)return;
 /* falaises en sprites : des pans de roche posés tout le long du bord des plateaux, là où la différence de hauteur est nette et où la face regarde la caméra ; aux extrémités (rampe ou côté caché) un pan qui s'abaisse */
 var CEP=[],CLOP=0;
 /* le passage n'est bloqué que là où il y a vraiment une falaise (dénivelé net) : près des rampes et aux extrémités le terrain n'est qu'en pente, on peut le franchir */
-function cliffOpen(){CLOP=0;for(const f of CLF){if(!f.cells)continue;const rr=(f.w/2+10)*(f.w/2+10),keep=[];for(const c of f.cells){const cx=(c%WTW)*10+5,cy=((c/WTW)|0)*10+5;let ok=false;for(const q of CEP){const dx=q[0]-cx,dy=q[1]-cy;if(dx*dx+dy*dy<=rr){ok=true;break}}if(ok)keep.push(c);else{WT[c]=0;CLOP++}}f.cells=keep}}
+function cliffOpen(){CLOP=0;for(const f of CLF){if(!f.cells)continue;const rr=(f.w/2+10)*(f.w/2+10),keep=[];for(const c of f.cells){const cx=(c%WTW)*10+5,cy=((c/WTW)|0)*10+5;let ok=false;for(const q of CEP){const dx=q[0]-cx,dy=q[1]-cy;if(dx*dx+dy*dy<=rr){/* le dénivelé doit être net à cet endroit même (pas seulement près d'un morceau de falaise) */ok=hgt(cx-q[2]*14,cy-q[3]*14)-hgt(cx+q[2]*14,cy+q[3]*14)>.9;if(ok)break}}if(ok)keep.push(c);else{WT[c]=0;CLOP++}}f.cells=keep}}
 function genCliffSprites(){CLS=[];CEP=[];if(!HGA)return;const ST=34,PI4=Math.PI/4;
  for(const f of CLF){const P=f.pts,n=P.length,m=f.closed?n:n-1,S=[],E=[];
   for(let i=0;i<m;i++){if(f.skip[i]){S.push(null);continue}const a=P[i],b=P[(i+1)%n],Lg=Math.hypot(b[0]-a[0],b[1]-a[1])||1,tx=(b[0]-a[0])/Lg,ty=(b[1]-a[1])/Lg;
    for(let d=0;d<Lg-1;d+=ST){const x=a[0]+tx*d,y=a[1]+ty*d;let nx=-ty,ny=tx;const ox=f.closed?x-f.cx:f.nx,oy=f.closed?y-f.cy:f.ny;if(nx*ox+ny*oy<0){nx=-nx;ny=-ny}
-    const dh=hgt(x-nx*14,y-ny*14)-hgt(x+nx*14,y+ny*14),fc=(nx+ny)/1.4142;if(dh>1.0){E.push({x,y,nx,ny,tx,ty});CEP.push([x,y])}S.push(dh>1.0&&fc>-.1?{x,y,nx,ny,tx,ty}:null)}}
+    const dh=hgt(x-nx*14,y-ny*14)-hgt(x+nx*14,y+ny*14),fc=(nx+ny)/1.4142;if(dh>1.0){E.push({x,y,nx,ny,tx,ty});CEP.push([x,y,nx,ny])}S.push(dh>1.0&&fc>-.1?{x,y,nx,ny,tx,ty}:null)}}
   for(let i=0;i<S.length;i++){const s=S[i];if(!s)continue;const prev=S[i-1===-1?(f.closed?S.length-1:-1):i-1],next=S[i+1===S.length?(f.closed?0:S.length):i+1];
    const a=Math.atan2(s.nx,s.ny),d=((Math.round(a/PI4)%8)+8)%8,ang=d*PI4,mx=Math.cos(ang),my=-Math.sin(ang),h=Math.abs(Math.floor(s.x*7.3+s.y*3.1));
    let k;if(prev&&next)k='cliff'+h%4+'_'+d;else{/* extrémité : le pan s'abaisse du côté où la falaise s'arrête */const dirx=next?-1:1,sg=(dirx*(s.tx*mx+s.ty*my))>=0?'p':'m';k='cliffe'+h%2+sg+'_'+d}
@@ -3609,6 +3609,7 @@ const DEVNOTES=[
   '<b>Charrette : virages</b> : elle tourne progressivement (environ 1,7 rad/s, un demi-tour en 2 s) au lieu de se retourner d’un coup.',
   '<b>Charrette : ralliement et marché d’attache</b> : le point de ralliement d’un marché peut se poser sur le marché d’un allié (les charrettes créées partent directement en navette avec lui), et un clic droit sur un autre de tes marchés change le marché d’attache d’une charrette sélectionnée.',
   '<b>Dague de l’arbalétrier</b> : elle sort aussi quand l’arbalétrier n’a pas d’ordre d’attaque précis (défense automatique, attaque-déplacement…), pas seulement quand sa cible est collée ; seul un ordre de déplacement l’en empêche.',
+  '<b>Falaises : collision</b> : une case n’est bloquée que si le dénivelé est net à cet endroit même (et plus seulement près d’un morceau de falaise), pour que les pentes raides sans roche se franchissent.',
   '<b>Sol des mines</b> : les dalles de roche grises peintes autour des mines (et entre les mines voisines) sont retirées. Il reste la terre brune et quelques petits cailloux, pour que les mines et leurs couleurs ressortent mieux.',
   'Technique : nouvelles planches de sprites (zs29 à zs34) ; repli automatique sur l\'ancien dessin si les sprites ne sont pas chargés.'
  ]],
