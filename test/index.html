@@ -476,7 +476,7 @@ function zsU(u){if(!ZSL)zsLoad();if(!ZSON||!ZSI.length)return 0;const k=u.k,t=zs
   if(!zsGet(key))key='archer_'+t+'_'+d+'_'+(mvg?zsFr(u.ph,6):0);break}
  case'u':{if(u.sw>0){if(u.sw>(u.zsw||0)+.01)u.zr=clock;u.zsw=u.sw}else u.zsw=0;const rt=clock-(u.zr===undefined?-99:u.zr),cv=(u.sd*997|0)%4,aim=u.o&&u.o.k=='atk',wr=a=>Math.atan2(Math.sin(a),Math.cos(a));/* arbalétrier monté : le cheval et le buste du cavalier sont deux images superposées ; le buste pivote vers la cible, le cheval garde son cap */
   const dq=Math.min(.1,Math.max(0,clock-(u.zrt===undefined?clock:u.zrt)));u.zrt=clock;if(u.zra===undefined)u.zra=fa;if(clock-(u.rat===undefined?-9:u.rat)>.3){const df=wr(fa-u.zra),mx=6*dq;u.zra+=Math.max(-mx,Math.min(mx,df))}
-  const f8=zsFr(u.ph,8),ra=u.zra,rd=Math.abs(wr(ra-fa))<.1?d*2:zsDirH(u,ra,16);
+  const f8=zsFr(u.ph,8),ra=u.zra,rd=Math.abs(wr(ra-fa))<.1?d*2:zsDirH(u.zrh||(u.zrh={}),ra,16);
   key='xhh'+cv+'_'+d+'_'+(mvg?f8:0);
   const ai2=clock-(u.rat===undefined?-9:u.rat)<.3;if(mvg&&!ai2)zk2='xhw_'+d+'_'+f8;else if(rt<T.u.cd){const p=rt/T.u.cd;zk2='xhr_'+rd+'_'+(p<.16?0:p<.32?1:p<.55?2:p<.78?3:p<.92?4:5)}else zk2='xhr_'+rd+'_'+(aim||ai2?5:6);
   if(!zsGet(key)){key='kn_'+d+'_'+(mvg?zsFr(u.ph,8):0);zk2=0}sc*=.95;break}
