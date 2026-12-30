@@ -3590,6 +3590,7 @@ const DEVNOTES=[
   '<b>Mines plus grosses</b> : les mines sont 30 % plus grosses, visuel et collision ; les mines d’un même groupe sont un peu plus espacées pour ne pas se chevaucher.',
   '<b>Arbalétrier : taille et carreau</b> : ses images sont refaites sous le même angle de vue que celles des autres unités, il a donc la même taille qu’un lancier ou un épéiste (il paraissait nain). Son carreau en vol est plus petit (même taille que celui de l’arme) et deux fois plus lent, pour qu’on le voie.',
   '<b>Infobulles : prérequis</b> : l’infobulle d’un bâtiment ou d’une unité à créer affiche, juste après la ligne des ressources, ce qu’il faut avoir construit (arbre technologique) : ✔ en vert pour ce que tu as déjà, ✘ en rouge pour ce qui manque.',
+  '<b>Minerai sur la carte</b> : les mines restent jaunes sur la minicarte, plus faciles à repérer.',
   '<b>Sol des mines</b> : les dalles de roche grises peintes autour des mines (et entre les mines voisines) sont retirées. Il reste la terre brune et quelques petits cailloux, pour que les mines et leurs couleurs ressortent mieux.',
   'Technique : nouvelles planches de sprites (zs29 à zs34) ; repli automatique sur l\'ancien dessin si les sprites ne sont pas chargés.'
  ]],
@@ -4812,7 +4813,7 @@ function draw(){ipUpd();curUpd();if(ISO&&(C.width!=Math.round(VW*ZRS)||++ZSF%45=
  const v=X.createRadialGradient(VW/2,VH/2,VH*.5,VW/2,VH/2,VW*.62);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(10,20,5,.3)');X.fillStyle=v;X.fillRect(0,0,VW,VH);X.restore()}
 const mmS=()=>MW/(pBox().x1-pBox().x0),mmW=e=>{const r=M.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*M.width,py=(e.clientY-r.top)/r.height*M.height;if(!ISO)return{x:px/MW*WW,y:py/MH*WH};const sm=mmS(),p=px/sm+pBox().x0,q=py/sm;return{x:Math.max(0,Math.min(WW,WXff(p,q))),y:Math.max(0,Math.min(WH,WYff(p,q)))}};
 function mini(){if(ISO){miniI();return}const s=MW/WW;Y.fillStyle='#3d6b2e';Y.fillRect(0,0,MW,MH);if(WMini)Y.drawImage(WMini,0,0);
- for(const r of R)if(ex[cell(r.x,r.y)]){Y.fillStyle=r.k=='g'?'#d4d8e0':'#1f4a1f';const z=r.k=='g'?3+3*Math.min(1,r.amt/1500):2;Y.fillRect(r.x*s-z/2,r.y*s-z/2,z,z)}
+ for(const r of R)if(ex[cell(r.x,r.y)]){Y.fillStyle=r.k=='g'?'#f1c232':'#1f4a1f';const z=r.k=='g'?3+3*Math.min(1,r.amt/1500):2;Y.fillRect(r.x*s-z/2,r.y*s-z/2,z,z)}
  Y.drawImage(FC,0,0,FW*G*s,FH*G*s);
  for(const b of fogB()){Y.fillStyle=PC[b.team];const z=b.k=='h'?6:b.k=='w'?2:4;Y.fillRect(b.x*s-z/2,b.y*s-z/2,z,z)}
  for(const u of U)if(al(u.team)||vis(u)){Y.fillStyle=PC[u.team];Y.fillRect(u.x*s-1,u.y*s-1,2,2)}
@@ -4823,7 +4824,7 @@ function miniI(){const sm=mmS(),x0=pBox().x0,mx=(x,y)=>(PX(x,y)-x0)*sm,my=(x,y)=
  Y.beginPath();[[0,0],[WW,0],[WW,WH],[0,WH]].forEach((c,i)=>{i?Y.lineTo(mx(c[0],c[1]),my(c[0],c[1])):Y.moveTo(mx(c[0],c[1]),my(c[0],c[1]))});Y.closePath();Y.fillStyle='#0b0d0b';Y.fill();Y.fillStyle='#3d6b2e';Y.fill();const poly=new Path2D();[[0,0],[WW,0],[WW,WH],[0,WH]].forEach((c,i)=>{i?poly.lineTo(mx(c[0],c[1]),my(c[0],c[1])):poly.moveTo(mx(c[0],c[1]),my(c[0],c[1]))});poly.closePath();
  Y.save();Y.clip();Y.setTransform(PCX*sm,PSY*sm,-PCX*sm,PSY*sm,-x0*sm,0);if(WMini)Y.drawImage(WMini,0,0,WW,WH);
  /* ressources : dessinées dans un calque mis en cache (rafraîchi toutes les ~0,7 s), au lieu de ~1500 rectangles par image */
- {const nw=performance.now(),Q=4;if(!MRL||MRL.width!=Math.ceil(WW/Q)||nw-MRt>700||MRn!==R.length){MRt=nw;MRn=R.length;if(!MRL)MRL=document.createElement('canvas');MRL.width=Math.ceil(WW/Q);MRL.height=Math.ceil(WH/Q);const g=MRL.getContext('2d');g.scale(1/Q,1/Q);for(const pass of[0,1]){g.fillStyle=pass?'#d4d8e0':'#1f4a1f';for(const r of R){if((r.k=='g')!=!!pass||!ex[cell(r.x,r.y)])continue;const z=(r.k=='g'?3+3*Math.min(1,r.amt/1500):2)/sm;g.fillRect(r.x-z/2,r.y-z/2,z,z)}}}Y.drawImage(MRL,0,0,WW,WH)}
+ {const nw=performance.now(),Q=4;if(!MRL||MRL.width!=Math.ceil(WW/Q)||nw-MRt>700||MRn!==R.length){MRt=nw;MRn=R.length;if(!MRL)MRL=document.createElement('canvas');MRL.width=Math.ceil(WW/Q);MRL.height=Math.ceil(WH/Q);const g=MRL.getContext('2d');g.scale(1/Q,1/Q);for(const pass of[0,1]){g.fillStyle=pass?'#f1c232':'#1f4a1f';for(const r of R){if((r.k=='g')!=!!pass||!ex[cell(r.x,r.y)])continue;const z=(r.k=='g'?3+3*Math.min(1,r.amt/1500):2)/sm;g.fillRect(r.x-z/2,r.y-z/2,z,z)}}}Y.drawImage(MRL,0,0,WW,WH)}
  Y.drawImage(FC,0,0,FW*G,FH*G);Y.restore();Y.setTransform(1,0,0,1,0,0);
  for(const b of fogB()){const z=b.k=='h'?6:b.k=='w'?2:4;if(b.k!='w'&&PC[b.team]==PAL[3][0]){Y.fillStyle='#000';Y.fillRect(mx(b.x,b.y)-z/2-1,my(b.x,b.y)-z/2-1,z+2,z+2)}Y.fillStyle=PC[b.team];Y.fillRect(mx(b.x,b.y)-z/2,my(b.x,b.y)-z/2,z,z)}
  {const n=performance.now();for(const a of ALP){const ag=n-a.t;if(ag>5000)continue;const ph=(ag%900)/900;Y.strokeStyle='rgba(255,50,40,'+(1-ph)+')';Y.lineWidth=2;Y.beginPath();Y.arc(mx(a.x,a.y),my(a.x,a.y),4+ph*14,0,6.283);Y.stroke()}flDrawM(mx,my)}
