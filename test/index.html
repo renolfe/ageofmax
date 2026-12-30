@@ -3312,7 +3312,7 @@ function ipHtml(){let e=insp;
  if(e.amt!==undefined){if(e.k=='t')return head('Arbre','Ressource','#5a8f3a')+'<div class="ips">'+row('🪵',Math.ceil(e.amt)+' bois restant')+'</div>';
   const t=e.mx>=1500?'grande':e.mx>=1000?'moyenne':'petite';return head('Mine','Ressource ('+t+')','#9a9da6')+ipHP(e.amt,e.mx)+'<div class="ips">'+row('🪨',Math.ceil(e.amt)+' minerai restant')+'</div>'}
  const L=[row('⚔',Math.round(e.dmg*aidm(e.team))),row('🎯',e.rg>50?Math.round(e.rg):'mêlée'),row('👟',Math.round(e.sp))];
- const car=e.k=='w'&&e.carry>0?row('🎒',Math.ceil(e.carry)+' '+(e.ct=='g'?'minerai':'bois')):'';
+ const tg=e.tcg|0,tw=e.tcw|0,car=e.k=='w'&&e.carry>0?row('🎒',Math.ceil(e.carry)+' '+(e.ct=='g'?'minerai':'bois')):e.k=='e'?row('🎒',tg||tw?(tg?tg+' minerai':'')+(tg&&tw?' + ':'')+(tw?tw+' bois':''):'À vide'):'';
  return head(e.rc=='g'&&e.k=='l'?'Lancier gobelin':UNM[e.k]||'Unité',ipTeam(e.team),PC[e.team])+ipHP(e.hp,e.mh)+'<div class="ips">'+L.join('')+car+'</div>'}
 document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('#ip .ipu');if(!i||state!='play')return;const k=i.dataset.k;syncSel();const us=sel.filter(u=>u.hp>0);if(e.shiftKey){const r=us.filter(u=>u.k!=k);if(r.length)sel=r}else sel=us.filter(u=>u.k==k);selB=null;sig='';ipT=0});
 function ipUpd(){const now=performance.now();if(now-ipT<140)return;ipT=now;try{flPos()}catch(e){}const el=$('ip');if(!el)return;const h=state=='play'?ipHtml():'';
@@ -3596,6 +3596,7 @@ const DEVNOTES=[
   '<b>Arbalétrier</b> : portée à 200 (contre 150 avant) ; archer : portée à 250 (contre 200 avant), avec vision au moins égale.',
   '<b>Charrette</b> : bien plus grosse, chevaux à la taille de ceux du chevalier, et un conducteur assis sur le siège (chapeau de paille). Il tient des rênes de cuir reliées aux chevaux.',
   '<b>Portée des tours</b> : tours d’archer et fort passent à 270 (215 et 258 avant) ; le château reste à 290.',
+  '<b>Charrette : chargement</b> : la fenêtre d’informations de la charrette sélectionnée indique ce qu’elle transporte (minerai, bois, ou « À vide »).',
   '<b>Sol des mines</b> : les dalles de roche grises peintes autour des mines (et entre les mines voisines) sont retirées. Il reste la terre brune et quelques petits cailloux, pour que les mines et leurs couleurs ressortent mieux.',
   'Technique : nouvelles planches de sprites (zs29 à zs34) ; repli automatique sur l\'ancien dessin si les sprites ne sont pas chargés.'
  ]],
