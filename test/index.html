@@ -438,7 +438,7 @@ const zsR2=()=>Math.min(4,Math.max(1,Math.ceil(ZM*ZRS-.05)));
 function zsTr(k,sc,r2,ci){ci=ci||0;const key=k+'|'+sc.toFixed(3)+'|'+r2+'|'+ci;let e=ZSC[key];if(e)return e;const f=ZSD.m[k];if(!f||!ZSI[f[0]])return null;const q=sc/f[7],cw=Math.max(1,Math.min(f[3],Math.round(f[3]*q*r2))),ch=Math.max(1,Math.min(f[4],Math.round(f[4]*q*r2))),c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(ZSI[f[0]],f[1],f[2],f[3],f[4],0,0,cw,ch);zsRecol(c,ci);return ZSC[key]={c,nw:cw,nh:ch,w:f[3]*q,h:f[4]*q,ax:f[5]*q,ay:f[6]*q}}
 function zsR(r){if(!ZSL)zsLoad();if(!ZSON||!ZSI.length)return 0;const x=r.x+(r.k=='t'&&r.sh>0?Math.sin(clock*32)*r.sh*r.sh*14:0),y=r.y;let k,sc;/* secousse douce : petite et qui s'éteint vite */
  if(r.k=='t'){const hs=Math.abs(Math.floor(r.x*7.3+r.y*3.1));const nm=({2:'pine',3:'parasol',4:'birch',5:'autumn',6:'bush',7:'poplar',8:'cypress',9:'oldoak',10:'dead',11:'blossom',12:'oakolive',13:'oakteal'}[r.v]||'oak');k=nm+(r.v==10?hs%12:r.v==11?hs%4:r.v>=7?(Math.floor(hs/12)+hs)%8:r.v==4||r.v==5?hs%5:hs%10);const f=ZSD.m[k];if(!f)return 0;sc=56*(r.s||1)*(r.v==6?.55:1)*(({7:1.45,8:1.35,9:1.1,10:.85})[r.v]||1)/((f[3]/f[7])*.85)}
- else{const q=mineQ(r.amt);r.r=q;k='mine'+(r.amt>=1250?0:r.amt>=650?1:2)+'_'+Math.abs(Math.floor(r.x*7.3+r.y*3.1))%3+'t'+mineTint(r.x,r.y)+'o'+mineTheme(r.x,r.y);/* gros, moyen, petit : trois variantes de chaque */const f=ZSD.m[k];if(!f)return 0;sc=60*(.35+.65*Math.pow(Math.min(1.2,r.amt/1500),1.2))/(f[3]/f[7])/* taille visuelle plus contrastée : 500 → .52, 1000 → .75, 1500 → 1 */}
+ else{const q=mineQ(r.amt);r.r=q;k='mine'+(r.amt>=1250?0:r.amt>=650?1:2)+'_'+Math.abs(Math.floor(r.x*7.3+r.y*3.1))%3+'t'+mineTint(r.x,r.y)+'o'+mineTheme(r.x,r.y);/* gros, moyen, petit : trois variantes de chaque */const f=ZSD.m[k];if(!f)return 0;sc=60*MNK*(.35+.65*Math.pow(Math.min(1.2,r.amt/1500),1.2))/(f[3]/f[7])/* taille visuelle plus contrastée : 500 → .52, 1000 → .75, 1500 → 1 */}
  sc=Math.pow(1.08,Math.round(Math.log(sc)/Math.log(1.08)));const e=zsTr(k,sc,zsR2());if(!e)return 0;
  const px=PX(r.x,r.y),py=PY(r.x,r.y),ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;(ZT||X).drawImage(e.c,0,0,e.nw,e.nh,Math.round(ox-e.ax),Math.round(oy-e.ay),e.w,e.h);
  return 1}
@@ -595,7 +595,7 @@ function nearRes(p,k,ex){let b=null,bd=1e9,b2=null,bd2=1e9;for(const r of R)if(r
 const CONI=[[2,.46],[8,.2],[3,.2],[10,.03],[0,.04],[6,.07]],DECI=[[0,.30],[1,.2],[12,.08],[13,.06],[9,.08],[7,.06],[3,.04],[6,.12],[2,.04],[10,.02]],MIXT=[[0,.2],[1,.18],[2,.21],[3,.08],[6,.08],[7,.05],[8,.06],[9,.05],[12,.04],[13,.03],[10,.02]];
 function mkTree(x,y,mix){let v=0,q=Math.random(),a=0;for(const [k,w] of mix){a+=w;if(q<a){v=k;break}}
  const s=v==6?1.7+Math.random()*.8:.75+Math.random()*.65+(Math.random()<.06?.3:0);return{k:'t',x,y,amt:Math.round(30+55*s),r:9,v,s,c:Math.floor(Math.random()*3),ph:Math.random()*6.28}}
-const mineQ=a=>9+18*Math.pow(Math.max(a,0)/2000,.8),GT=[500,1000,1500],gtier=w=>{const v=Math.random();return v<w[0]?GT[0]:v<w[0]+w[1]?GT[1]:GT[2]};
+const MNK=1.3/* mines plus grosses : visuel et collision */,mineQ=a=>(9+18*Math.pow(Math.max(a,0)/2000,.8))*MNK,GT=[500,1000,1500],gtier=w=>{const v=Math.random();return v<w[0]?GT[0]:v<w[0]+w[1]?GT[1]:GT[2]};
 function init(){
  cfgDerive();const rb=(a,b)=>a+Math.random()*(b-a),sq=GISO||NP>=3||['x','xx','gg'].includes(CFG.size)||Math.random()<.5;/* en isométrique : toujours des cartes carrées (losange) */
  const sz=(SIZES.find(x=>x[0]==CFG.size)||SIZES[0])[2],rd=v=>Math.round(v*sz/50)*50;if(sq){WW=WH=rd(2000*(1+SZK[CFG.size]*(Math.max(2,NP)-2)))}else{WW=rd(2600);WH=rd(1600)}
@@ -612,21 +612,21 @@ function init(){
  ex=new Uint8Array(FW*FH).fill(CFG.known?1:0);sn=new Uint8Array(FW*FH);vs=new Uint8Array(FW*FH);FGi=1;
  const gm=(x,y,a)=>{const r={k:'g',x,y,amt:a,mx:a,r:Math.round(mineQ(a))};R.push(r);return r};
  const forest=(cx,cy,n,sp)=>{const bio=Math.random(),mix=bio<.32?CONI:bio<.75?DECI:MIXT;for(let i=0;i<n;i++){const x=Math.max(30,Math.min(WW-30,cx+(Math.random()-.5)*sp)),y=Math.max(30,Math.min(WH-30,cy+(Math.random()-.5)*sp*.7));if(wblk(x,y,26))continue;R.push(mkTree(x,y,mix))}};
- const fr=BS.h.r-34;POS.forEach(([hx,hy],i)=>{B.push(mkB(i,'h',hx,hy,1));const sx=hx<WW/2?1:-1,yd=hy>=WH/2?-1:1,ms=[0,1,2,3].map(j=>gm(hx+sx*(110+fr+(j%2)*52),hy+yd*(140+fr+(j>>1)*48),[1500,1500,1000,500][j])),m=ms[0];forest(hx,hy<WH/2?hy+300:hy-300,18,260);
+ const fr=BS.h.r-34;POS.forEach(([hx,hy],i)=>{B.push(mkB(i,'h',hx,hy,1));const sx=hx<WW/2?1:-1,yd=hy>=WH/2?-1:1,ms=[0,1,2,3].map(j=>gm(hx+sx*(110+fr+(j%2)*52*MNK),hy+yd*(140+fr+(j>>1)*48*MNK),[1500,1500,1000,500][j])),m=ms[0];forest(hx,hy<WH/2?hy+300:hy-300,18,260);
   {const cx=Math.min(hx+82+fr,WW-36),cy=hy+10;for(let j=0;j<5;j++){const an=-1.57+j*Math.PI*2/5,w=mkU(i,'w',cx+Math.cos(an)*21,cy+Math.sin(an)*17);w.fc=Math.cos(an)>=0?1:-1;w.fa=GISO?Math.PI/4:Math.PI/2;/* en iso, face à la caméra */if(i)w.o={k:'gat',t:ms[j%4]};U.push(w)}}
   {const lx=Math.min(hx+82,WW-36);for(let j=0;j<3;j++){const l=mkU(i,'l',hx+(j-1)*28,hy+84+fr);l.fa=GISO?Math.PI/4:Math.PI/2;U.push(l)}}});
  {const nearB=(x,y,d)=>POS.some(([bx,by])=>Math.hypot(bx-x,by-y)<d),free=(x,y,d)=>!R.some(q=>Math.hypot(q.x-x,q.y-y)<d);
   const pick=(dB,dR,mg)=>{for(let t=0;t<300;t++){const x=rb(mg,WW-mg),y=rb(mg,WH-mg);if(!nearB(x,y,dB)&&free(x,y,dR)&&!wblk(x,y,64))return[x,y]}return null};
   const ar=WW*WH/1980000,pairs=Math.round(ar*(1.2+rb(0,.9))),singles=Math.round(ar*(.6+rb(0,.8))),forests=Math.round(ar*(7+rb(0,3)));
-  {const cx=WW/2+rb(-90,90),cy=WH/2+rb(-90,90);if(free(cx,cy,120)&&!wblk(cx,cy,90)){gm(cx-26,cy,1500);gm(cx+28,cy+8,500)}/* gisement central : plus de minerai au milieu de la carte */{const ne=Math.round(2+ar*1.2),a0=rb(0,6.28);for(let j=0;j<ne;j++){for(let t=0;t<30;t++){const an=a0+j*6.283/ne+rb(-.3,.3),rr=rb(95,175),x=cx+Math.cos(an)*rr,y=cy+Math.sin(an)*rr*.8;if(x>60&&x<WW-60&&y>60&&y<WH-60&&free(x,y,64)&&!nearB(x,y,300)&&!wblk(x,y,70)){gm(x,y,gtier([.25,.45,.3]));break}}}}}
+  {const cx=WW/2+rb(-90,90),cy=WH/2+rb(-90,90);if(free(cx,cy,120)&&!wblk(cx,cy,90)){gm(cx-26*MNK,cy,1500);gm(cx+28*MNK,cy+8,500)}/* gisement central : plus de minerai au milieu de la carte */{const ne=Math.round(2+ar*1.2),a0=rb(0,6.28);for(let j=0;j<ne;j++){for(let t=0;t<30;t++){const an=a0+j*6.283/ne+rb(-.3,.3),rr=rb(95,175)*MNK,x=cx+Math.cos(an)*rr,y=cy+Math.sin(an)*rr*.8;if(x>60&&x<WW-60&&y>60&&y<WH-60&&free(x,y,64*MNK)&&!nearB(x,y,300)&&!wblk(x,y,70)){gm(x,y,gtier([.25,.45,.3]));break}}}}}
   /* gisements intermédiaires : entre les joueurs (2 mines), à l'écart de l'axe central et loin des bases */
   {const ccx=WW/2,ccy=WH/2;let nd=0;const maxd=Math.max(2,Math.round(ar*1.5)+POS.length);
    for(let i=0;i<POS.length&&nd<maxd;i++)for(let j=i+1;j<POS.length&&nd<maxd;j++)for(const t of[.3,.5,.7]){if(nd>=maxd)break;const [ax,ay]=POS[i],[bx,by]=POS[j],L=Math.hypot(bx-ax,by-ay)||1,nx=-(by-ay)/L,ny=(bx-ax)/L;
     for(let k=0;k<40;k++){const o=rb(-.22,.22)*L,x=ax+(bx-ax)*(t+rb(-.06,.06))+nx*o,y=ay+(by-ay)*(t+rb(-.06,.06))+ny*o;
-     if(Math.abs(o)<(t==.5?.12:0)*L)continue;if(x>90&&x<WW-90&&y>90&&y<WH-90&&!nearB(x,y,320)&&Math.hypot(x-ccx,y-ccy)>230&&free(x,y,130)&&!wblk(x,y,80)){gm(x-22,y,1000);gm(x+24,y+7,gtier([.4,.4,.2]));nd++;break}}}}
+     if(Math.abs(o)<(t==.5?.12:0)*L)continue;if(x>90&&x<WW-90&&y>90&&y<WH-90&&!nearB(x,y,320)&&Math.hypot(x-ccx,y-ccy)>230&&free(x,y,130)&&!wblk(x,y,80)){gm(x-22*MNK,y,1000);gm(x+24*MNK,y+7,gtier([.4,.4,.2]));nd++;break}}}}
   /* gisements secondaires : moins nombreux mais plus concentrés (3-4 mines groupées) ; plus la carte est grande, plus il y en a, éparpillés, avec un peu moins de minerai que le centre */
   for(let i=0;i<pairs;i++){const q=pick(400,170,100);if(!q)continue;const n=Math.random()<.4?4:3,got=[];gm(q[0],q[1],gtier([.3,.45,.25]));got.push(q);
-   for(let j=1;j<n;j++){for(let t=0;t<40;t++){const a=rb(0,6.28),rr=rb(66,100),x=q[0]+Math.cos(a)*rr,y=q[1]+Math.sin(a)*rr*.8;if(x>60&&x<WW-60&&y>60&&y<WH-60&&free(x,y,62)&&!nearB(x,y,330)&&!wblk(x,y,64)){gm(x,y,gtier([.5,.35,.15]));break}}}}
+   for(let j=1;j<n;j++){for(let t=0;t<40;t++){const a=rb(0,6.28),rr=rb(66,100)*MNK,x=q[0]+Math.cos(a)*rr,y=q[1]+Math.sin(a)*rr*.8;if(x>60&&x<WW-60&&y>60&&y<WH-60&&free(x,y,62*MNK)&&!nearB(x,y,330)&&!wblk(x,y,64)){gm(x,y,gtier([.5,.35,.15]));break}}}}
   for(let i=0;i<singles;i++){const q=pick(330,90,70);if(q)gm(q[0],q[1],gtier([.5,.35,.15]))}
   for(let i=0;i<forests;i++){const q=pick(260,160,110);if(q)forest(q[0],q[1],6+(Math.random()*5|0),150)}
   {const nd=Math.max(1,Math.round(ar*(1.3+rb(0,1.4))));
@@ -852,7 +852,7 @@ function mv(u,x,y,dt){x=Math.max(8,Math.min(WW-8,x));y=Math.max(8,Math.min(WH-8,
 /* ===== Navigation autour des murs : seuls les murs TERMINÉS bloquent ; les unités contournent (champ de flux par destination) ===== */
 var WB=[],IGN=null,WGw=null,WG=null,WGc=0,WGs=-1,WGW=0,WGH=0,WGv=0,FF=new Map(),NT=0,ffBudget=3;
 var RB=[],RBk=-1,OB=null,OBW=0,OBH=0;
-const rcol=r=>r.k=='t'?(r.v==6?3+3.6*(r.s||1):5.5+2.5*(r.s||1)):Math.min(34,mineQ(r.mx||r.amt||700)*1.15);
+const rcol=r=>r.k=='t'?(r.v==6?3+3.6*(r.s||1):5.5+2.5*(r.s||1)):Math.min(34*MNK,mineQ(r.mx||r.amt||700)*1.15);
 /* empreinte au sol d'un bâtiment (rectangle relatif au centre) */
 function fp(b){const r=b.r;if(GISO&&b.k!='w'&&b.k!='q'){const q=FPI[b.k];return q?[q[0],-q[1],q[1]]:[r,-r,r]}/* iso : les sprites sont centrés sur leur emprise carrée */switch(b.k){case'h':return[r+9,-r*.5,r+2];case'm':return[r+4,-r*.3,r*.9+2];case't':return[r-1,-r*.5,r+2];case'n':return[r+3,-r*.6,r*.9+2];case's':return[r+5,-r*.3,r*.9+2];case'w':return[r,-r,r];case'q':return b.gv>=2?[46,-46,46]:b.gv?[10,-40,40]:[40,-10,10];default:return[r+4,-r*.5,r+2]}}
 function edgeD(p,b){const f=fp(b),dx=Math.max(Math.abs(p.x-b.x)-f[0],0),y0=b.y+f[1],y1=b.y+f[2],dy=p.y<y0?y0-p.y:p.y>y1?p.y-y1:0;return Math.hypot(dx,dy)}
@@ -3585,6 +3585,7 @@ const DEVNOTES=[
   '<b>Archer : portée minimale</b> : si un ennemi est collé à lui (moins de 30 px), l’archer ne tire plus et recule ; il ne peut pas attaquer au corps à corps.',
   '<b>Arbalétrier : dague</b> : attaqué au corps à corps, ou avec une cible collée à lui, il se défend à la dague (7 dégâts, un coup toutes les 0,9 s) au lieu de tirer.',
   '<b>Minerai</b> : l’or devient le <b>minerai</b> (pierre, fer et or regroupés en une seule ressource) dans tous les textes. Les gisements s’appellent maintenant « mines » et ont de nouveaux modèles : gros rochers gris avec des morceaux de minerai de plusieurs couleurs (fer, cuivre, argent, malachite, un peu d’or). Six teintes de gris (sombre, bleuté, neutre, chaud, beige, clair) : la teinte varie doucement sur la carte, donc des mines voisines ont des gris proches. La couleur du minerai varie aussi par groupe de mines : mélange, bleu, vert, rouille, argent ou doré en majorité, ou un seul métal (or seul, fer seul, cuivre seul, argent seul). L’icône de la barre du haut est une pierre veinée. Le fonctionnement du jeu ne change pas.',
+  '<b>Mines plus grosses</b> : les mines sont 30 % plus grosses, visuel et collision ; les mines d’un même groupe sont un peu plus espacées pour ne pas se chevaucher.',
   '<b>Sol des mines</b> : les dalles de roche grises peintes autour des mines (et entre les mines voisines) sont retirées. Il reste la terre brune et quelques petits cailloux, pour que les mines et leurs couleurs ressortent mieux.',
   'Technique : nouvelles planches de sprites (zs29 à zs34) ; repli automatique sur l\'ancien dessin si les sprites ne sont pas chargés.'
  ]],
