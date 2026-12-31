@@ -322,7 +322,7 @@ const G=30;let ZM=1,WV=960,HV=540,VW=960,VH=540,WW=1800,WH=1100,FW=60,FH=37,MW=1
    BS = bâtiments (r rayon, mh points de vie, bm temps de construction en s)
    BAL = valeurs diverses (tours, château, dégâts de zone, population, vision…) */
 const BAL={scpVsBld:.35,knSplashR:34,knSplashMul:.4,bldRange:270,towerDmg:11,towerCd:1,castleDmg:8,castleCd:1.2,popBase:12,popHouse:8,foodBase:12,foodFarm:12,famT:120,famProd:.5,starve:.4,foodHeal:.003,foodKill:6,cropT:60,foodKillT:120,garCastle:12,garChateau:20,chateauFl:3,forumRg:1,chateauRg:290,garTower:6,splashR:44,catMin:130,catVsBld:4,meleeVsBld:.5,healRate:9,healRg:95,rsHeal:.4,arrowVsBld:.25,arrowHit:27,fireMul:2,arrowSpd:300,buildTimeX:1.6,mkLot:100,mkEff:.8,mkStep:5,mkMin:10,spearVsCav:2,manVsInf:1.4,arrowVsMan:.65,tcRate:.0221,tcOwn:.5,arMin:0,dagR:26,dagDmg:7,dagCd:.9,tcLoad:2.2,tcUnload:1.2,xbVsMan:1.05,xbVsHvy:1.35,arrowVsSpear:1.4,rsAtk:.15,rsArm:.1,rsRng:.12,rsVis:.15,rsArrow:.15,rsCat:.15,rsSpd:.15,
- vis:{w:150,c:375,a:250,j:240,u:240,z:262,def:212,d:340,bW:75,bH:400,bT:375,bDef:212}};
+ vis:{w:212,c:375,a:250,j:240,u:240,z:262,def:212,d:340,bW:75,bH:400,bT:375,bDef:212}};
 const T={w:{hp:30,sp:56,dmg:2,rg:10,cd:.8,pop:1},l:{hp:50,sp:62,dmg:6,rg:40,cd:.9,pop:1},f:{hp:95,sp:58,dmg:8,rg:16,cd:.8,pop:1},a:{hp:35,sp:60,dmg:5,rg:250,cd:1,pop:1},j:{hp:60,sp:55,dmg:13,rg:200,cd:2.2,pop:1},u:{hp:100,sp:93.5,dmg:13,rg:200,cd:2.2,pop:2},e:{hp:110,sp:62,dmg:0,rg:0,cd:1,pop:2},c:{hp:80,sp:34,dmg:20,rg:300,cd:3.6,pop:2},z:{hp:1000,sp:105,dmg:45,rg:24,cd:.6,pop:0},k:{hp:130,sp:93.5,dmg:11,rg:40,cd:.85,pop:2},b:{hp:150,sp:50,dmg:16,rg:16,cd:1.1,pop:0},d:{hp:400,sp:78,dmg:20,rg:150,cd:.8,pop:3},y:{hp:30,sp:44,dmg:0,rg:0,cd:1,pop:1},x:{hp:70,sp:34,dmg:50,rg:290,cd:3.4,pop:2}};
 /* nourriture : coût par unité (1 par défaut, 2 pour la cavalerie, 6 pour le dragon qui ne prend plus de place de population) */
 for(const k in T)T[k].food=(k=='z'||k=='b')?0:(k=='k'||k=='u')?2:k=='d'?6:1;T.d.pop=0;
@@ -3720,6 +3720,7 @@ const DEVNOTES=[
   '<b>Manque de nourriture</b> : un message « Manque de nourriture niveau 1 » (ou 2) s’affiche en haut à gauche de la carte tant que la famine dure.',
   '<b>Nourriture de départ</b> : 12 au lieu de 10.',
   '<b>Bord de carte</b> : les collines s’aplatissent près du bord de la carte, ce qui supprime la bande de texture déformée qui y apparaissait.',
+  '<b>Vision</b> : les ouvriers voient maintenant aussi loin que les lanciers (212 au lieu de 150).',
   '<b>Relief</b> : les traits de rassemblement, d’ordres en file et de patrouille suivent la hauteur du terrain et rejoignent bien les drapeaux.',
   '<b>Mines</b> : la plus petite mine (500) est dessinée environ 30 % plus grosse.',
   '<b>Arbres</b> : le dessin des arbres et des mines mémorise son image et sa position : beaucoup moins de calculs par image quand il y a des milliers d’arbres à l’écran (dézoom).',
