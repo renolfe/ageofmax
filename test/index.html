@@ -325,10 +325,10 @@ const BAL={scpVsBld:.35,knSplashR:34,knSplashMul:.4,bldRange:270,towerDmg:11,tow
 const T={w:{hp:30,sp:56,dmg:2,rg:10,cd:.8,pop:1},l:{hp:50,sp:62,dmg:6,rg:40,cd:.9,pop:1},f:{hp:95,sp:58,dmg:8,rg:16,cd:.8,pop:1},a:{hp:35,sp:60,dmg:5,rg:250,cd:1,pop:1},j:{hp:60,sp:55,dmg:13,rg:200,cd:2.2,pop:1},u:{hp:100,sp:93.5,dmg:13,rg:200,cd:2.2,pop:2},e:{hp:110,sp:62,dmg:0,rg:0,cd:1,pop:2},c:{hp:80,sp:34,dmg:20,rg:300,cd:3.6,pop:2},z:{hp:1000,sp:105,dmg:45,rg:24,cd:.6,pop:0},k:{hp:130,sp:93.5,dmg:11,rg:40,cd:.85,pop:2},b:{hp:150,sp:50,dmg:16,rg:16,cd:1.1,pop:0},d:{hp:400,sp:78,dmg:20,rg:150,cd:.8,pop:3},y:{hp:30,sp:44,dmg:0,rg:0,cd:1,pop:1},x:{hp:70,sp:34,dmg:50,rg:290,cd:3.4,pop:2}};
 /* nourriture : coût par unité (1 par défaut, 2 pour la cavalerie, 6 pour le dragon qui ne prend plus de place de population) */
 for(const k in T)T[k].food=(k=='z'||k=='b')?0:(k=='k'||k=='u')?2:k=='d'?6:1;T.d.pop=0;
-const BS={f:{r:40,mh:300,bm:10},h:{r:34,mh:2500,bm:30},b:{r:34,mh:600,bm:16},r:{r:34,mh:570,bm:16},a:{r:36,mh:600,bm:20},e:{r:36,mh:630,bm:20},o:{r:32,mh:650,bm:22},p:{r:34,mh:560,bm:20},m:{r:17,mh:300,bm:10},t:{r:22,mh:700,bm:20},s:{r:20,mh:450,bm:12},n:{r:20,mh:450,bm:12},w:{r:10,mh:375,bm:4},i:{r:34,mh:560,bm:20},q:{r:40,mh:800,bm:12},g:{r:38,mh:700,bm:24}};
+const BS={f:{r:80,mh:300,bm:10},h:{r:34,mh:2500,bm:30},b:{r:34,mh:600,bm:16},r:{r:34,mh:570,bm:16},a:{r:36,mh:600,bm:20},e:{r:36,mh:630,bm:20},o:{r:32,mh:650,bm:22},p:{r:34,mh:560,bm:20},m:{r:17,mh:300,bm:10},t:{r:22,mh:700,bm:20},s:{r:20,mh:450,bm:12},n:{r:20,mh:450,bm:12},w:{r:10,mh:375,bm:4},i:{r:34,mh:560,bm:20},q:{r:40,mh:800,bm:12},g:{r:38,mh:700,bm:24}};
 for(const k in BS)BS[k].bm=Math.round(BS[k].bm*BAL.buildTimeX);
 /* emprise au sol (rayon = demi-côté, en multiples de 10 px = cases de 20 px) : tirée de la taille réelle des sprites de la galerie ; l'ancienne valeur reste utilisée par le rendu classique */
-const BSC={},BSI={f:40,h:80,m:30,b:60,r:60,a:50,e:50,o:40,p:50,t:30,s:40,n:40,i:60,g:60};for(const k in BS)BSC[k]=BS[k].r;
+const BSC={},BSI={f:80,h:80,m:30,b:60,r:60,a:50,e:50,o:40,p:50,t:30,s:40,n:40,i:60,g:60};for(const k in BS)BSC[k]=BS[k].r;
 /* emprises rectangulaires (iso) : demi-largeur sur x, demi-hauteur sur y : église 3×6 cases, atelier 5×6 cases (BS.r garde le plus grand côté pour les calculs circulaires) */
 const FPI={a:[50,60],i:[30,60]},FORTK=k=>k=='w'||k=='q'||k=='t',CORR=20;const fhw=k=>GISO&&FPI[k]?FPI[k][0]:BS[k].r,fhh=k=>GISO&&FPI[k]?FPI[k][1]:BS[k].r;
 var AIK=1;function setBR(iso){AIK=iso?1.3:1;for(const k in BS)BS[k].r=iso&&BSI[k]?BSI[k]:BSC[k]}/* constructions 60 % plus longues */
@@ -2890,17 +2890,22 @@ const hhq=b=>b.gv?40:10;
 var PGB=null,PVH=Math.floor(Math.random()*32);/* modèle de maison du aperçu : fixe tant qu'on ne pose pas, puis tiré à nouveau */
 var OVB=[];function dBldGhost(b){X.save();X.globalAlpha=.55;if(!b._ok)X.filter='sepia(1) saturate(5) hue-rotate(-45deg) brightness(.9)';dBld(b);X.restore()}
 /* ferme : un champ plat, dessiné au sol (sans collision) ; la barre de vie / de chantier est dessinée par-dessus */
-function dFarm(b){const r=b.r,x=b.x,y=b.y,pr=b.bt>0?1-b.bt/b.bm:1,act=b.bt<=0&&farmAct(b),g=Math.min(1,b.gr===undefined?.3:b.gr),sel=b==selB||selBs.includes(b),n=8,rh=2*r/n,hpf=b.mh?Math.max(0,Math.min(1,b.hp/b.mh)):1;
+function dFarm(b){const r=b.r,x=b.x,y=b.y,pr=b.bt>0?1-b.bt/b.bm:1,act=b.bt<=0&&farmAct(b),g=Math.min(1,b.gr===undefined?.3:b.gr),sel=b==selB||selBs.includes(b),n=16,rh=2*r/n,hpf=b.mh?Math.max(0,Math.min(1,b.hp/b.mh)):1;
  X.save();X.fillStyle='#5c4025';X.fillRect(x-r,y-r,2*r,2*r);
  for(let i=0;i<n;i++){if(b.bt>0&&(i+1)/n>pr+.001)continue;const ry=y-r+i*rh;
   X.fillStyle=i%2?'#6e4e2c':'#4e3620';X.fillRect(x-r,ry,2*r,rh);
-  if(b.bt<=0){const rr=act?90+130*g:110+90*g,gg=act?150+30*g:120+50*g,bb=act?50:70;X.strokeStyle='rgb('+(rr|0)+','+(gg|0)+','+bb+')';X.lineWidth=rh*.62;X.setLineDash([3,2]);X.lineDashOffset=act?Math.sin(clock*2+i)*1.2:0;X.beginPath();X.moveTo(x-r+3,ry+rh/2);X.lineTo(x+r-3,ry+rh/2);X.stroke();X.setLineDash([])}}
+}
  if(b.bt<=0&&!act){X.fillStyle='rgba(150,120,70,.22)';X.fillRect(x-r,y-r,2*r,2*r)}
  if(hpf<1){X.fillStyle='rgba(20,10,0,'+(.45*(1-hpf)).toFixed(2)+')';X.fillRect(x-r,y-r,2*r,2*r)}
  X.strokeStyle='#3b2812';X.lineWidth=2;X.strokeRect(x-r,y-r,2*r,2*r);
  X.fillStyle=PC[b.team]||'#fff';for(const [cx,cy] of [[-1,-1],[1,-1],[-1,1],[1,1]])X.fillRect(x+cx*r-3,y+cy*r-3,6,6);
  if(sel){X.strokeStyle='#7CFC8A';X.lineWidth=2;X.strokeRect(x-r-2,y-r-2,2*r+4,2*r+4)}
  X.restore()}
+/* blé : tiges debout, dessinées rangée par rangée dans la liste triée (les unités passent devant ou derrière selon leur position) */
+function dFarmRow(w){const b=w.b;if(b.bt>0)return;const r=b.r,act=farmAct(b),g=Math.min(1,b.gr===undefined?.3:b.gr),h=act?5+6*g:4+2*g,x0=b.x-r+4,n=Math.floor((2*r-8)/4.5),rr=act?90+130*g:120+70*g,gg=act?150+30*g:125+45*g,bb=act?50:70,pts=[];
+ X.save();X.lineWidth=1.7;X.lineCap='round';X.strokeStyle='rgb('+(rr|0)+','+(gg|0)+','+bb+')';X.beginPath();
+ for(let sub=0;sub<2;sub++){const yy=w.y+(sub?2.4:-2.4);for(let j=0;j<n;j++){const sx=x0+j*4.5+(sub?2.2:0),sw=act?Math.sin(clock*2.2+sx*.35+w.i)*1.3:0,hh=h*(.85+.3*((j*7+w.i*3+sub*5)%5)/5);X.moveTo(sx,yy);X.lineTo(sx+sw,yy-hh);pts.push(sx+sw,yy-hh)}}
+ X.stroke();X.strokeStyle=act?'#ebc43e':'#b9a255';X.lineWidth=2.6;X.beginPath();for(let k=0;k<pts.length;k+=2){X.moveTo(pts[k],pts[k+1]);X.lineTo(pts[k]+.3,pts[k+1]-3)}X.stroke();X.restore()}
 function dFarmUp(b){const x=b.x,y=b.y,r=b.r,pr=b.bt>0?1-b.bt/b.bm:1;OVB.push([x,y,()=>{if(b.bt>0){X.fillStyle='rgba(0,0,0,.6)';X.fillRect(x-r*.6,y-2,r*1.2,5);X.fillStyle='#fc6';X.fillRect(x-r*.6,y-2,r*1.2*pr,5)}else if(b.hp<b.mh)bar(x,y-4,r*1.2,b.hp/b.mh)}])}
 function dFarms(){for(const b of B)if(b.k=='f'&&onScr(b.x,b.y,80,100)&&(al(b.team)||FOGOFF||vis(b)))dFarm(b);
  for(const g of GH.values())if(g.k=='f'&&onScr(g.x,g.y,80,100)&&!(FOGOFF||vis(g)))dFarm(g);
@@ -4847,7 +4852,7 @@ function draw(){ipUpd();curUpd();if(ISO&&(C.width!=Math.round(VW*ZRS)||++ZSF%45=
  if(ISO&&ZSON)for(const o of CLS)if(on(o))L.push([dk(o)+1,dCliff,o]);
  for(const o of R)if(on(o)){const gh=!(FOGOFF||vis(o))&&o._ma!==undefined&&o._ma!==o.amt;L.push([dk(o)+(o.k=='t'?8:0),gh?dResG:dRes,o])}
  for(const o of RGH)if(o.amt<=0&&o._ma>0&&on(o)&&!(FOGOFF||vis(o)))L.push([dk(o)+(o.k=='t'?8:0),dResG,o]);
- for(const o of B)if(o.k=='f'){if((o.bt>0||o.hp<o.mh)&&on(o)&&(al(o.team)||FOGOFF||vis(o)))L.push([dk(o),dFarmUp,o])}else if(on(o)&&(al(o.team)||FOGOFF||vis(o))){L.push([dk(o)+o.r*.8,dBld,o]);if(o.dp>0&&o.hp>0)L.push([dk(o)+o.r*.8+1,dDec,o])}
+ for(const o of B)if(o.k=='f'){if(on(o)&&(al(o.team)||FOGOFF||vis(o))){if(o.bt>0||o.hp<o.mh)L.push([dk(o),dFarmUp,o]);if(o.bt<=0){const rw=o.rw&&o.rw[0].r==0&&o.rw.R==o.r?o.rw:(o.rw=Array.from({length:16},(_,i)=>({x:o.x,y:o.y-o.r+(i+.5)*(2*o.r/16),b:o,i,r:0})),o.rw.R=o.r,o.rw);for(const w of rw)L.push([dk(w)+.5,dFarmRow,w])}}}else if(on(o)&&(al(o.team)||FOGOFF||vis(o))){L.push([dk(o)+o.r*.8,dBld,o]);if(o.dp>0&&o.hp>0)L.push([dk(o)+o.r*.8+1,dDec,o])}
  for(const o of GH.values())if(o.k!='f'&&on(o)&&!(FOGOFF||vis(o))){L.push([dk(o)+o.r*.8,dBld,o]);if(o.dp>0&&o.hp>0)L.push([dk(o)+o.r*.8+1,dDec,o])}
  const BQ=ISO?B.filter(b=>b.k!='w'&&b.k!='q'&&b.k!='f'&&b.hp>0&&on(b)):[];
  for(const o of U)if(on(o)&&(al(o.team)||vis(o))){let kk=dk(o)+4+(o.k=='d'?900:0);
