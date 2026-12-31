@@ -3460,7 +3460,7 @@ function ipHtml(){let e=insp;
  const tg=e.tcg|0,tw=e.tcw|0,car=e.k=='w'&&e.carry>0?row('🎒',Math.ceil(e.carry)+' '+(e.ct=='g'?'minerai':'bois')):e.k=='e'?row('🎒',tg||tw?(tg?tg+' minerai':'')+(tg&&tw?' + ':'')+(tw?tw+' bois':''):'À vide'):'';
  return head(e.rc=='g'&&e.k=='l'?'Lancier gobelin':UNM[e.k]||'Unité',ipTeam(e.team),PC[e.team])+ipHP(e.hp,e.mh)+'<div class="ips">'+L.join('')+car+'</div>'}
 document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('#ip .ipu');if(!i||state!='play')return;const k=i.dataset.k;syncSel();const us=sel.filter(u=>u.hp>0);if(e.shiftKey){const r=us.filter(u=>u.k!=k);if(r.length)sel=r}else sel=us.filter(u=>u.k==k);selB=null;sig='';ipT=0});
-function ipUpd(){const now=performance.now();if(now-ipT<140)return;ipT=now;try{flPos()}catch(e){}const el=$('ip');if(!el)return;const h=state=='play'?ipHtml():'';
+var ipSS='';function ipUpd(){const now=performance.now();const ss=sel.length+'|'+(sel[0]?B.length+U.indexOf(sel[0]):'')+'|'+(sel.length>1?U.indexOf(sel[sel.length-1]):'')+'|'+(selB?B.indexOf(selB):'')+'|'+selBs.length+'|'+state;if(ss!==ipSS){ipSS=ss;ipT=0}if(now-ipT<140)return;ipT=now;try{flPos()}catch(e){}const el=$('ip');if(!el)return;const h=state=='play'?ipHtml():'';
  if(h!==ipS){ipS=h;el.innerHTML=h;el.hidden=!h}
  const de=document.documentElement;if(de.classList.contains('cp')){const mw=$('mm').offsetWidth||110;el.style.bottom=(($('dock').offsetHeight||0)+8)+'px';el.style.left=(mw+14)+'px';el.style.width=Math.max(120,Math.min(de.classList.contains('pt')?236:136,innerWidth-mw-24))+'px'}else{el.style.left='';el.style.width='';el.style.bottom=de.classList.contains('cp')?(($('mm').offsetHeight||60)+14)+'px':''}}
 /* ===== éditeur de stats en jeu : écris « Stats » dans le chat ===== */
@@ -3763,6 +3763,7 @@ const DEVNOTES=[
   '<b>Manque de nourriture</b> : un message « Manque de nourriture niveau 1 » (ou 2) s’affiche en haut à gauche de la carte tant que la famine dure.',
   '<b>Nourriture de départ</b> : 12 au lieu de 10.',
   '<b>Bord de carte</b> : les collines s’aplatissent près du bord de la carte, ce qui supprime la bande de texture déformée qui y apparaissait.',
+  '<b>Panneaux du bas</b> : le panneau d\'infos et le panneau d\'actions apparaissent et disparaissent maintenant en même temps quand la sélection change (l\'infos avait jusqu\'à 0,14 s de retard).',
   '<b>Chariots de commerce</b> : ils ne sont plus sélectionnés avec « Armée » (touche ,), et le cadre de sélection les traite comme des ouvriers (exclus quand il contient des militaires, si l\'option est active).',
   '<b>Ralliement des chariots</b> : les marchés ont leur propre bouton « Ralliement chariots » (R ; U avec une sélection mélangée), indépendant du point de ralliement militaire, qui ne concerne plus les marchés. Le bouton militaire s\'appelle maintenant « Point de ralliement militaire ».',
   '<b>Souches et trous</b> : un arbre coupé laisse une souche, une mine vidée laisse un trou dans le sol (traces permanentes).',
