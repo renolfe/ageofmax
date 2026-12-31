@@ -2907,16 +2907,18 @@ const hhq=b=>b.gv?40:10;
 var PGB=null,PVH=Math.floor(Math.random()*32);/* modèle de maison du aperçu : fixe tant qu'on ne pose pas, puis tiré à nouveau */
 var OVB=[];function dBldGhost(b){X.save();X.globalAlpha=.55;if(!b._ok)X.filter='sepia(1) saturate(5) hue-rotate(-45deg) brightness(.9)';dBld(b);X.restore()}
 /* ferme : un champ plat, dessiné au sol (sans collision) ; la barre de vie / de chantier est dessinée par-dessus */
-function dFarm(b){const r=b.r,x=b.x,y=b.y,pr=b.bt>0?1-b.bt/b.bm:1,act=b.bt<=0&&farmAct(b),g=Math.min(1,b.gr===undefined?.3:b.gr),sel=b==selB||selBs.includes(b),n=16,rh=2*r/n,hpf=b.mh?Math.max(0,Math.min(1,b.hp/b.mh)):1;
- X.save();X.fillStyle='#5c4025';X.fillRect(x-r,y-r,2*r,2*r);
- for(let i=0;i<n;i++){if(b.bt>0&&(i+1)/n>pr+.001)continue;const ry=y-r+i*rh;
-  X.fillStyle=i%2?'#6e4e2c':'#4e3620';X.fillRect(x-r,ry,2*r,rh);
-}
- if(b.bt<=0&&!act){X.fillStyle='rgba(150,120,70,.22)';X.fillRect(x-r,y-r,2*r,2*r)}
- if(hpf<1){X.fillStyle='rgba(20,10,0,'+(.45*(1-hpf)).toFixed(2)+')';X.fillRect(x-r,y-r,2*r,2*r)}
- X.strokeStyle='#3b2812';X.lineWidth=2;X.strokeRect(x-r,y-r,2*r,2*r);
- X.fillStyle=PC[b.team]||'#fff';for(const [cx,cy] of [[-1,-1],[1,-1],[-1,1],[1,1]])X.fillRect(x+cx*r-3,y+cy*r-3,6,6);
- if(sel){X.strokeStyle='#7CFC8A';X.lineWidth=2;X.strokeRect(x-r-2,y-r-2,2*r+4,2*r+4)}
+function dFarm(b){const r=b.r,x=b.x,y=b.y,pr=b.bt>0?1-b.bt/b.bm:1,act=b.bt<=0&&farmAct(b),sel=b==selB||selBs.includes(b),n=16,rh=2*r/n,hpf=b.mh?Math.max(0,Math.min(1,b.hp/b.mh)):1,NC=8;
+ /* le champ épouse le relief : chaque sommet est soulevé à l'altitude du terrain (comme le sol déformé) */
+ const pp=(a,c)=>{const l=lfs(a,c);X.lineTo(a-l,c-l)},mv=(a,c)=>{const l=lfs(a,c);X.moveTo(a-l,c-l)};
+ const band=(y0,y1,x0=x-r,x1=x+r,m=NC)=>{X.beginPath();mv(x0,y0);for(let k=1;k<=m;k++)pp(x0+(x1-x0)*k/m,y0);for(let k=m;k>=0;k--)pp(x0+(x1-x0)*k/m,y1);X.closePath()};
+ X.save();X.fillStyle='#5c4025';X.strokeStyle='#5c4025';X.lineWidth=.8;
+ for(let i=0;i<n;i++){if(b.bt>0&&(i+1)/n>pr+.001)continue;const ry=y-r+i*rh;X.fillStyle=X.strokeStyle=i%2?'#6e4e2c':'#4e3620';band(ry,ry+rh);X.fill();X.stroke()}
+ if(b.bt<=0&&!act){X.fillStyle='rgba(150,120,70,.22)';band(y-r,y+r,x-r,x+r,NC*2);X.fill()}
+ if(hpf<1){X.fillStyle='rgba(20,10,0,'+(.45*(1-hpf)).toFixed(2)+')';band(y-r,y+r,x-r,x+r,NC*2);X.fill()}
+ const edge=(d)=>{X.beginPath();mv(x-r-d,y-r-d);const m=NC*2;for(let k=1;k<=m;k++)pp(x-r-d+(2*r+2*d)*k/m,y-r-d);for(let k=1;k<=m;k++)pp(x+r+d,y-r-d+(2*r+2*d)*k/m);for(let k=1;k<=m;k++)pp(x+r+d-(2*r+2*d)*k/m,y+r+d);for(let k=1;k<=m;k++)pp(x-r-d,y+r+d-(2*r+2*d)*k/m);X.closePath()};
+ X.strokeStyle='#3b2812';X.lineWidth=2;edge(0);X.stroke();
+ X.fillStyle=PC[b.team]||'#fff';for(const [cx,cy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const l=lfs(x+cx*r,y+cy*r);X.fillRect(x+cx*r-3-l,y+cy*r-3-l,6,6)}
+ if(sel){X.strokeStyle='#7CFC8A';X.lineWidth=2;edge(2);X.stroke()}
  X.restore()}
 /* blé : tiges debout, dessinées rangée par rangée dans la liste triée (les unités passent devant ou derrière selon leur position) */
 function dFarmRow(w){const b=w.b,idx=w.i*4+w.c,act=b.bt<=0&&farmAct(b);let g;
@@ -3708,6 +3710,7 @@ const DEVNOTES=[
   '<b>Équilibrage</b> : le bois contenu dans chaque arbre est réduit de moitié, et il y a deux fois moins de mines autour du gisement central de la carte.',
   '<b>Cycle du blé</b> (visuel, sans effet sur le jeu) : pendant la construction d’une ferme, les graines sont plantées au fil du chantier. Une fois terminée, l’ouvrier travaille le champ section par section : le blé pousse (en ce moment 60 s pour mûrir, seulement quand la ferme est cultivée), puis il est coupé quand l’ouvrier passe sur une section mûre, et le cycle recommence. Le blé est aussi un peu plus bas.',
   '<b>Manque de nourriture</b> : un message « Manque de nourriture niveau 1 » (ou 2) s’affiche en haut à gauche de la carte tant que la famine dure.',
+  '<b>Fermes et relief</b> : le sol des fermes épouse maintenant les collines au lieu de rester à plat.',
   '<b>Gués</b> : les gués de rivière ne sont plus placés près du bord de la carte, où ils étaient inutilisables.',
   '<b>Relief</b> : des collines douces soulèvent maintenant vraiment le terrain, les unités, les bâtiments et les arbres, sur toutes les cartes. Elles restent plates autour des bases de départ, sans falaise ; une unité en hauteur voit un peu plus loin.',
   '<b>Apparition des unités</b> : une unité sort toujours de son bâtiment, jamais de l’autre côté de l’eau ou d’une falaise ; si le côté voulu est bloqué, elle sort par un autre côté.',
