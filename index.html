@@ -309,7 +309,7 @@ const $=i=>document.getElementById(i),C=$('c'),X=C.getContext('2d'),XG=X,M=$('mm
   if(t.closest('#mm')&&(e.button===0||e.button===undefined)&&ty!='contextmenu'&&!(e.pointerType=='touch'&&0))return;
   if(e.button===1)return;if(typeof fmode!=='undefined'&&fmode=='w'&&(ty=='pointerdown'||ty=='pointerup')&&(e.button===0||e.button===undefined))return;stop(e)},true);
  addEventListener('keydown',e=>{if(!pzOn())return;const t=e.target;if(t&&(t.tagName=='INPUT'||t.tagName=='TEXTAREA'||t.tagName=='SELECT'))return;const k=e.key;if(k==' '||k=='p'||k=='P'||k=='Escape'||k=='Enter'||k=='Tab'||k.startsWith('Arrow')||e.ctrlKey||e.metaKey||e.altKey||k=='F11'||k=='F5')return;stop(e)},true)})();
-const VER='1.16';/* numéro de version : +1 à chaque publication en prod (le fichier Test affiche « -test ») */
+const VER='1.2';/* numéro de version : +1 à chaque publication en prod (le fichier Test affiche « -test ») */
 {const w=document.getElementById('wip');if(w)w.textContent='En développement · v'+VER}
 /* page en ligne : si le navigateur a gardé une ancienne copie (cache), le fichier v.json donne la version à jour et la page se recharge une fois avec un paramètre qui force la nouvelle copie */
 function verCheck(hosted){if(!hosted)return;try{fetch('v.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER)return;const u=new URL(location.href);if(u.searchParams.get('r')===j.v)return;u.searchParams.set('r',j.v);location.replace(u.toString())}).catch(()=>{})}catch(e){}}
@@ -3717,7 +3717,7 @@ function mkLabels(){const lot=BAL.mkLot;for(const d of['gw','wg']){const b=MKB[d
 /*DEV_BEGIN*/
 /* ===== Développement : les dernières additions importantes ===== */
 const DEVNOTES=[
- ['Version 1.16 (31 décembre)',[
+ ['Version 1.2 (31 décembre)',[
   '<b>Sélection de bâtiments</b> : un double-clic sur un de tes bâtiments sélectionne tous les bâtiments du même type visibles à l\'écran (terminés ou en chantier, comme celui sur lequel tu cliques).',
   '<b>Arbres</b> : la zone cliquable des arbres est corrigée ; chaque arbre contient deux fois moins de bois ; moins de mines au centre de la carte.',
   'Les taches de sang, les cratères d\'explosion, les ruines de bâtiments et les épaves de catapulte utilisent maintenant des sprites isométriques prérendus en 3D, comme le reste du jeu, au lieu de dessins vectoriels à plat.',
