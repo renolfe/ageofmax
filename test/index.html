@@ -2902,7 +2902,7 @@ function dFarm(b){const r=b.r,x=b.x,y=b.y,pr=b.bt>0?1-b.bt/b.bm:1,act=b.bt<=0&&f
  if(sel){X.strokeStyle='#7CFC8A';X.lineWidth=2;X.strokeRect(x-r-2,y-r-2,2*r+4,2*r+4)}
  X.restore()}
 /* blé : tiges debout, dessinées rangée par rangée dans la liste triée (les unités passent devant ou derrière selon leur position) */
-function dFarmRow(w){const b=w.b;if(b.bt>0)return;const r=b.r,act=farmAct(b),g=Math.min(1,b.gr===undefined?.3:b.gr),h=act?5+6*g:4+2*g,x0=b.x-r+4,n=Math.floor((2*r-8)/4.5),rr=act?90+130*g:120+70*g,gg=act?150+30*g:125+45*g,bb=act?50:70,pts=[];
+function dFarmRow(w){const b=w.b;if(b.bt>0)return;const r=b.r,act=farmAct(b),g=Math.min(1,b.gr===undefined?.3:b.gr),h=act?3+3.5*g:2.5+1.5*g,x0=w.x-w.cw/2+1.5,n=Math.floor((w.cw-3)/4.5),rr=act?90+130*g:120+70*g,gg=act?150+30*g:125+45*g,bb=act?50:70,pts=[];
  X.save();X.lineWidth=1.7;X.lineCap='round';X.strokeStyle='rgb('+(rr|0)+','+(gg|0)+','+bb+')';X.beginPath();
  for(let sub=0;sub<2;sub++){const yy=w.y+(sub?2.4:-2.4);for(let j=0;j<n;j++){const sx=x0+j*4.5+(sub?2.2:0),sw=act?Math.sin(clock*2.2+sx*.35+w.i)*1.3:0,hh=h*(.85+.3*((j*7+w.i*3+sub*5)%5)/5);const bx=w.x+PX(sx,yy)-PX(w.x,w.y),by=w.y+PYf(sx,yy)-PYf(w.x,w.y);X.moveTo(bx,by);X.lineTo(bx+sw,by-hh);pts.push(bx+sw,by-hh)}}
  X.stroke();X.strokeStyle=act?'#ebc43e':'#b9a255';X.lineWidth=2.6;X.beginPath();for(let k=0;k<pts.length;k+=2){X.moveTo(pts[k],pts[k+1]);X.lineTo(pts[k]+.3,pts[k+1]-3)}X.stroke();X.restore()}
@@ -4852,7 +4852,7 @@ function draw(){ipUpd();curUpd();if(ISO&&(C.width!=Math.round(VW*ZRS)||++ZSF%45=
  if(ISO&&ZSON)for(const o of CLS)if(on(o))L.push([dk(o)+1,dCliff,o]);
  for(const o of R)if(on(o)){const gh=!(FOGOFF||vis(o))&&o._ma!==undefined&&o._ma!==o.amt;L.push([dk(o)+(o.k=='t'?8:0),gh?dResG:dRes,o])}
  for(const o of RGH)if(o.amt<=0&&o._ma>0&&on(o)&&!(FOGOFF||vis(o)))L.push([dk(o)+(o.k=='t'?8:0),dResG,o]);
- for(const o of B)if(o.k=='f'){if(on(o)&&(al(o.team)||FOGOFF||vis(o))){if(o.bt>0||o.hp<o.mh)L.push([dk(o),dFarmUp,o]);if(o.bt<=0){const rw=o.rw&&o.rw[0].r==0&&o.rw.R==o.r?o.rw:(o.rw=Array.from({length:16},(_,i)=>({x:o.x,y:o.y-o.r+(i+.5)*(2*o.r/16),b:o,i,r:0})),o.rw.R=o.r,o.rw);for(const w of rw)L.push([dk(w)+.5,dFarmRow,w])}}}else if(on(o)&&(al(o.team)||FOGOFF||vis(o))){L.push([dk(o)+o.r*.8,dBld,o]);if(o.dp>0&&o.hp>0)L.push([dk(o)+o.r*.8+1,dDec,o])}
+ for(const o of B)if(o.k=='f'){if(on(o)&&(al(o.team)||FOGOFF||vis(o))){if(o.bt>0||o.hp<o.mh)L.push([dk(o),dFarmUp,o]);if(o.bt<=0){const rw=o.rw&&o.rw[0].r==0&&o.rw.R==o.r?o.rw:(o.rw=Array.from({length:80},(_,q)=>{const i=q%16,c=(q/16)|0,cw=2*o.r/5;return{x:o.x-o.r+(c+.5)*cw,y:o.y-o.r+(i+.5)*(2*o.r/16),b:o,i,c,cw,r:0}}),o.rw.R=o.r,o.rw);for(const w of rw)L.push([dk(w)+.5,dFarmRow,w])}}}else if(on(o)&&(al(o.team)||FOGOFF||vis(o))){L.push([dk(o)+o.r*.8,dBld,o]);if(o.dp>0&&o.hp>0)L.push([dk(o)+o.r*.8+1,dDec,o])}
  for(const o of GH.values())if(o.k!='f'&&on(o)&&!(FOGOFF||vis(o))){L.push([dk(o)+o.r*.8,dBld,o]);if(o.dp>0&&o.hp>0)L.push([dk(o)+o.r*.8+1,dDec,o])}
  const BQ=ISO?B.filter(b=>b.k!='w'&&b.k!='q'&&b.k!='f'&&b.hp>0&&on(b)):[];
  for(const o of U)if(on(o)&&(al(o.team)||vis(o))){let kk=dk(o)+4+(o.k=='d'?900:0);
