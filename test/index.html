@@ -835,16 +835,16 @@ function tWeapon(b,dt){const cat=b.lv==1,rs=rsOf(b.team);let st=TWST.get(b);if(!
  snd(cat?'cat':'arrow',b.x,b.y);if(t.q){mpHit(b,t)}if(t.team==0)alertMe(t.x,t.y,b.team);
  if(cat){b.wat=clock;tlob(b,pu,t)}else shoot(pu,t)}
 function tlob(b,u,t){const fa=b.wa,zs=ISO&&ZSON,sx=zs?b.x+Math.cos(fa)*6.1:b.x+Math.cos(fa)*8,sy=zs?b.y+Math.sin(fa)*6.1:b.y+Math.sin(fa)*5,h0=zs?TWH+25:TWH+6,w=zs?.42:.2,x=t.x,y=t.y,d=Math.hypot(x-sx,y-sy),ft=Math.max(.9,d/125),h=Math.min(125,25+d*.38);
- if(t.team===9&&t.k=='b'&&t.hp>0)t.hb={a:u,t:clock};
+ if(t.team===9&&t.k=='b'&&t.hp>0)t.hb={a:u,t:clock,cat:1};
  INC.push({x,y,rt:w+ft,age:0,f:new Set()});FX.push({a:sx,b:sy,c:x,d:y,t:ft,m:ft,w,ball:true,h,h0,tg:t.q?t:null});
- DL.push({t:w+ft,fn:()=>{if(t.hp>0&&(t.q||Math.hypot(t.x-x,t.y-y)<24)){const X0=t.x,Y0=t.y;t.hp-=u.dmg*aidm(u.team)*(t.q?BAL.catVsBld:1);if(!t.q&&t.k!='w')t.hb={a:u,t:clock};hitFx(t,0,1);blast(u,X0,Y0,0,t,0)}else blast(u,x,y,0,null,0)}})}
-function lob(u,t,x,y,gr){if(t&&t.team===9&&t.k=='b'&&t.hp>0)t.hb={a:u,t:clock};/* l'ours sait qui lui tire dessus, même si le boulet le manque *//* le boulet part de la cuillère au moment où le bras est lancé (atk=.22), pas du centre de la catapulte */
+ DL.push({t:w+ft,fn:()=>{if(t.hp>0&&(t.q||Math.hypot(t.x-x,t.y-y)<24)){const X0=t.x,Y0=t.y;t.hp-=u.dmg*aidm(u.team)*(t.q?BAL.catVsBld:1);if(!t.q&&t.k!='w')t.hb={a:u,t:clock,cat:1};hitFx(t,0,1);blast(u,X0,Y0,0,t,0)}else blast(u,x,y,0,null,0)}})}
+function lob(u,t,x,y,gr){if(t&&t.team===9&&t.k=='b'&&t.hp>0)t.hb={a:u,t:clock,cat:1};/* l'ours sait qui lui tire dessus, même si le boulet le manque *//* le boulet part de la cuillère au moment où le bras est lancé (atk=.22), pas du centre de la catapulte */
  const fa=u.fa!==undefined?u.fa:(u.fc>0?0:Math.PI),sc=uSC(u),aa=lerp(-2.5,-.3,ease(.22/.25)),ex=-1.5+14*Math.cos(aa),eh=16-14*Math.sin(aa)+2,
   zs=ISO&&ZSON,fz=u.zfa!==undefined?u.zfa:fa,sx=zs?u.x+Math.cos(fz)*8.8:u.x+u.fc*(-2*(1-.22/.4))+sc*Math.cos(fa)*ex,sy=zs?u.y+Math.sin(fz)*8.8:u.y+sc*Math.sin(fa)*ex*.64,h0=zs?30:sc*eh,w=u.sm*(zs?.6:.22)/* en 3D le boulet part quand le bras passe la verticale (image 4 sur 5 de l’animation) */,
   d=Math.hypot(x-sx,y-sy),ft=Math.max(.9,d/125),h=Math.min(125,25+d*.38);
  INC.push({x,y,rt:w+ft,age:0,f:new Set()});
  FX.push({a:sx,b:sy,c:x,d:y,t:ft,m:ft,w,ball:true,h,h0,tg:(t&&t.q)?t:null});
- DL.push({t:w+ft,fn:()=>{if(t){if(t.hp>0&&(t.q||Math.hypot(t.x-x,t.y-y)<24)){x=t.x;y=t.y;t.hp-=u.dmg*aidm(u.team)*(t.q?BAL.catVsBld:1);if(!t.q&&t.k!='w')t.hb={a:u,t:clock};hitFx(t,0,1);blast(u,x,y,0,t,0)}else blast(u,x,y,0,null,0)}else blast(u,x,y,0,null,1)}})}
+ DL.push({t:w+ft,fn:()=>{if(t){if(t.hp>0&&(t.q||Math.hypot(t.x-x,t.y-y)<24)){x=t.x;y=t.y;t.hp-=u.dmg*aidm(u.team)*(t.q?BAL.catVsBld:1);if(!t.q&&t.k!='w')t.hb={a:u,t:clock,cat:1};hitFx(t,0,1);blast(u,x,y,0,t,0)}else blast(u,x,y,0,null,0)}else blast(u,x,y,0,null,1)}})}
 /* esquive : les unités de l'IA, les ours et les animaux qui voient un boulet tomber près d'eux s'écartent de l'impact */
 function dodgeTick(dt){if(MPG||!INC.length)return;
  for(let i=INC.length-1;i>=0;i--){const s=INC[i];s.age+=dt;s.rt-=dt;if(s.rt<=.05){INC.splice(i,1);continue}
@@ -855,7 +855,7 @@ function dodgeTick(dt){if(MPG||!INC.length)return;
   for(const a of ANL){if(a.hp<=0||s.f.has(a)||Math.hypot(a.x-s.x,a.y-6-s.y)>R2+8)continue;if(s.age<.1+((a.sd||0)*7%1)*.25)continue;s.f.add(a);a.sc=Math.max(a.sc||0,2.2);a.thr={x:s.x,y:s.y,hp:1};a.fz=0;a.wt=0;anSnd(a)}}}
 function splash(u,t,w){blast(u,t.x,t.y,w,t,0)}
 /* explosion de catapulte en (x,y) : unités à portée ; gr=1 (attaque au sol) touche aussi bâtiments et arbres */
-function blast(u,x,y,w,skip,gr){const dm=u.dmg*aidm(u.team);for(const e of ANL){if(e===skip||e.hp<=0)continue;const d=Math.hypot(e.x-x,e.y-6-y);if(d>SPR)continue;e.hp-=dm*(1-.5*d/SPR);e.fl=.14;e.hb={a:u,t:clock}}for(const e of U){if(e===u||e===skip||e.hp<=0||e.k=='d')continue;const d=Math.hypot(e.x-x,e.y-y);if(d>SPR)continue;const ally=!hos(u.team,e.team);e.hp-=dm*(1-.5*d/SPR)*(ally?.5:1);e.fl=.14;if(!ally)e.hb={a:u,t:clock}}
+function blast(u,x,y,w,skip,gr){const dm=u.dmg*aidm(u.team);for(const e of ANL){if(e===skip||e.hp<=0)continue;const d=Math.hypot(e.x-x,e.y-6-y);if(d>SPR)continue;e.hp-=dm*(1-.5*d/SPR);e.fl=.14;e.hb={a:u,t:clock,cat:1}}for(const e of U){if(e===u||e===skip||e.hp<=0||e.k=='d')continue;const d=Math.hypot(e.x-x,e.y-y);if(d>SPR)continue;const ally=!hos(u.team,e.team);e.hp-=dm*(1-.5*d/SPR)*(ally?.5:1);e.fl=.14;if(!ally)e.hb={a:u,t:clock,cat:1}}
  if(gr){for(const b of B){if(b.hp<=0||!stt(b))continue;const d=edgeD({x,y},b);if(d>=SPR)continue;const ally=!hos(u.team,b.team);b.hp-=dm*4*(1-.5*d/SPR)*(ally?.5:1);hitFx(b,w,1)}
   for(const r of R){if(r.k!='t'||r.amt<=0)continue;const d=Math.hypot(r.x-x,r.y-y);if(d>=SPR)continue;r.amt-=45*(1-.5*d/SPR);r.sh=.3;sparks(r.x,r.y-6,['#8a5a2b','#5fae45','#3b7d30'],r.amt<=0?9:4,50,.55,120,1.8,w,true)}}
  pt({x,y,k:'r',c:'#ffb347',s:SPR*.9,t:.45,w});pt({x,y,k:'r',c:'#fff1b0',s:SPR*.5,t:.3,w});
@@ -1030,7 +1030,7 @@ var RLF=0,CLF=[],HGS=null,HGA=null,HGW=0,HGWF=null;
 /* altitude (unités arbitraires : 0 à ~3 pour les paliers du terrain, +2,6 sur un plateau) : sert à l'ombrage du sol et à la vision */
 function hgs(x,y){if(!HGS)return 0;x=Math.max(0,Math.min(WW,x))/20;y=Math.max(0,Math.min(WH,y))/20;const i=x|0,j=y|0,fx=x-i,fy=y-j,w=HGW,o=j*w+i,a=HGS;return(a[o]*(1-fx)+a[o+1]*fx)*(1-fy)+(a[o+w]*(1-fx)+a[o+w+1]*fx)*fy}
 function hgt(x,y){if(!HGA)return 0;x=Math.max(0,Math.min(WW,x))/20;y=Math.max(0,Math.min(WH,y))/20;const i=x|0,j=y|0,fx=x-i,fy=y-j,w=HGW,o=j*w+i,a=HGA;return(a[o]*(1-fx)+a[o+1]*fx)*(1-fy)+(a[o+w]*(1-fx)+a[o+w+1]*fx)*fy}
-function genHeights(){const HW=Math.ceil(WW/20)+2,HHt=Math.ceil(WH/20)+2,A=new Float32Array(HW*HHt),PL=2.6;
+function genHeights(POS){const HW=Math.ceil(WW/20)+2,HHt=Math.ceil(WH/20)+2,A=new Float32Array(HW*HHt),PL=2.6;
  const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
  const mkN=sc=>{const w=Math.ceil(WW/sc)+3,h=Math.ceil(WH/sc)+3,a=new Float32Array(w*h);for(let i=0;i<a.length;i++)a[i]=Math.random();return(x,y)=>{const fx=x/sc,fy=y/sc,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),o=iy*w+ix;return(a[o]*(1-sx)+a[o+1]*sx)*(1-sy)+(a[o+w]*(1-sx)+a[o+w+1]*sx)*sy}},n1=mkN(520),n2=mkN(190);
  const HSA=new Float32Array(HW*HHt);for(let j=0;j<HHt;j++)for(let i=0;i<HW;i++){const x=Math.min(WW-1,i*20),y=Math.min(WH-1,j*20);HSA[j*HW+i]=ss(.22,.78,.7*n1(x,y)+.3*n2(x,y))*3.6}
@@ -1043,7 +1043,9 @@ function genHeights(){const HW=Math.ceil(WW/20)+2,HHt=Math.ceil(WH/20)+2,A=new F
     const sd=bs<0?bd:-bd;add=PL*ss(-12,12,sd)*(sd>0?ss(170,40,sd):1)}
    if(add)A[j*HW+i]+=add*Math.min(1,dRamp(f,x,y)/190)}}
  if(HGWF&&HGWF.length==A.length)for(let i=0;i<A.length;i++){A[i]*=HGWF[i];HSA[i]*=HGWF[i]}/* l'eau reste à plat : le terrain redescend près des rivières et des lacs */
- HGS=HSA;/* l'ombrage ne tient compte que des collines, pas des plateaux */HGA=CLF.length?A:null;HGW=HW;HGAid++}
+ /* collines douces : elles soulèvent vraiment le terrain (sol, unités, bâtiments), mais restent plates autour des bases de départ */
+ const HK=1.1;for(let j=0;j<HHt;j++)for(let i=0;i<HW;i++){const x=i*20,y=j*20;let d=1e9;for(const[px,py]of POS)d=Math.min(d,Math.hypot(px-x,py-y));A[j*HW+i]+=HSA[j*HW+i]*HK*ss(170,380,d)}
+ HGS=HSA;/* l'ombrage ne tient compte que des collines, pas des plateaux */HGA=A;HGW=HW;HGAid++}
 var CLS=[],RLERR='';
 function genRelief(POS){CLF=[];CLS=[];HGA=null;HGWF=null;if(!RLF)return;
  if(WT){const HW=Math.ceil(WW/20)+2,HHt=Math.ceil(WH/20)+2;HGWF=new Float32Array(HW*HHt);for(let j=0;j<HHt;j++)for(let i=0;i<HW;i++){const x=Math.min(WW-1,i*20),y=Math.min(WH-1,j*20);HGWF[j*HW+i]=waterNear(x,y,30)?0:waterNear(x,y,90)?.3:waterNear(x,y,170)?.7:1}}
@@ -1081,7 +1083,7 @@ function genRelief(POS){CLF=[];CLS=[];HGA=null;HGWF=null;if(!RLF)return;
   const f=ring(x,y,R,34,.14,gaps,150);if(add(f)){placed.push({x,y,r:R});k++}}
  const nl=CFG.relief?Math.round(ar*(.12+rb(0,.25))):0;for(let k=0,t2=0;k<nl&&t2<200;t2++){const L=rb(450,900),x=rb(100,WW-100),y=rb(100,WH-100),an=rb(0,6.28),f=line(x,y,an,L,32,L>650?2:1,140);
   if(f.pts.some(([px,py])=>px<60||py<60||px>WW-60||py>WH-60||water(px,py)||POS.some(([bx,by],i)=>Math.hypot(bx-px,by-py)<(homeR[i]||330)+90)))continue;if(add(f))k++}
- stg('relief:hauteurs');genHeights();stg('relief:sprites de falaises');genCliffSprites();cliffOpen();stg('relief:fait');
+ stg('relief:hauteurs');genHeights(POS);stg('relief:sprites de falaises');genCliffSprites();cliffOpen();stg('relief:fait');
  /* minicarte */
  if(CLF.length){if(!WMini){WMini=document.createElement('canvas');WMini.width=MW;WMini.height=MH}const g=WMini.getContext('2d'),sc=MW/WW;g.save();g.scale(sc,sc);g.strokeStyle='#6b5a44';g.lineCap='butt';g.lineJoin='round';
   for(const f of CLF){const P=f.pts,n=P.length,m=f.closed?n:n-1;g.lineWidth=f.w*1.9;for(let i=0;i<m;i++){if(f.skip[i])continue;const a=P[i],b=P[(i+1)%n];g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}}g.restore()}}
@@ -1347,11 +1349,14 @@ function rallyOrder(u,r,k){u.oq=[];if(k=='e'&&r.mk&&r.mk.hp>0&&r.mk.k=='p'){u.o=
 function dropOff(u){if(ST[u.team]){const q=u.carry*(u.team==0?1:(DFP[u.team]||DF).eco);if(u.ct=='g')ST[u.team].g+=q;else ST[u.team].w+=q}if(al(u.team))ptx(u.x,u.y-16,'+'+u.carry,u.ct=='g'?'#ffd84a':'#e0b070');if(u.team==0){if(u.ct=='g')gold+=u.carry;else wood+=u.carry}else{if(u.ct=='g')AG[u.team]+=u.carry*(DFP[u.team]||DF).eco;else AW[u.team]+=u.carry*(DFP[u.team]||DF).eco}u.carry=0}
 const accepts=(b,u)=>b.bt<=0&&b.hp>0&&(b.k=='h'||(b.k=='s'&&u.ct=='t')||(b.k=='n'&&u.ct=='g'));
 /* point d'apparition d'une unité : par défaut en bas du bâtiment (à l'écran, donc le coin sud en isométrique) ; avec un point de ralliement, du côté le plus proche de celui-ci. Un côté bloqué par un autre bâtiment est sauté. */
+function wOK(x,y){return !!WT&&waterNear(x,y,10,true)}
 function spawnPt(b){const f=fp(b),hw=f[0]+4,hu=-f[1],hd=f[2],S=.7071;
  let dirs=GISO?[[S,S],[-S,S],[S,-S],[-S,-S]]:[[0,1],[-1,0],[1,0],[0,-1]];/* bas, gauche, droite, haut (à l'écran) */
  if(b.rally&&isH(b.team)&&typeof b.rally.x=='number'){const rx=b.rally.x-b.x,ry=b.rally.y-b.y,L=Math.hypot(rx,ry);if(L>20)dirs=dirs.map(d=>[(d[0]*rx+d[1]*ry)/L,d]).sort((p,q)=>q[0]-p[0]).map(p=>p[1])}
  for(const d of dirs){const t=Math.min(hw/(Math.abs(d[0])||1e-6),(d[1]>0?hd:hu)/(Math.abs(d[1])||1e-6))+12+Math.random()*14,j=(Math.random()-.5)*26,x=Math.max(12,Math.min(WW-12,b.x+d[0]*t-d[1]*j)),y=Math.max(12,Math.min(WH-12,b.y+d[1]*t+d[0]*j));
-  if(!B.some(z=>{if(z===b||z.hp<=0||z.k=='w'||z.k=='q')return false;const g=fp(z);return Math.abs(x-z.x)<g[0]+5&&y>z.y+g[1]-5&&y<z.y+g[2]+5}))return[x,y]}
+  if(!wOK(x,y)&&!B.some(z=>{if(z===b||z.hp<=0||z.k=='w'||z.k=='q')return false;const g=fp(z);return Math.abs(x-z.x)<g[0]+5&&y>z.y+g[1]-5&&y<z.y+g[2]+5}))return[x,y]}
+ /* aucun côté libre : tour de la caserne, jamais de l'autre côté de l'eau ni dans une falaise */
+ for(let k=0;k<24;k++){const a=k/24*6.2832,t=Math.max(hw,hd,hu)+14+(k>11?16:0),x=Math.max(12,Math.min(WW-12,b.x+Math.cos(a)*t)),y=Math.max(12,Math.min(WH-12,b.y+Math.sin(a)*t));if(!wOK(x,y)&&!B.some(z=>{if(z===b||z.hp<=0||z.k=='w'||z.k=='q')return false;const g=fp(z);return Math.abs(x-z.x)<g[0]+5&&y>z.y+g[1]-5&&y<z.y+g[2]+5}))return[x,y]}
  return[b.x+(b.x<WW/2?1:-1)*(b.r+10),b.y+b.r*.6+Math.random()*30]}
 /* ===== charrette de commerce : marché d'attache -> marché allié (charge) -> marché d'attache (livraison) ===== */
 var TCG,TCW,TCM;function tcMission(m){let n=0;for(const u of sel)if(u.k=='e'&&u.hp>0){u.tm=m;if(u.o&&u.o.k=='trd')give(u,{k:'trd',t:u.o.t,m});n++}if(n)say('Charrette'+(n>1?'s':'')+' : mission '+(m=='g'?'minerai':m=='w'?'bois':'minerai et bois')+(sel.some(u=>u.k=='e'&&!(u.o&&u.o.k=='trd'))?'. Clic droit sur le marché d’un allié pour lancer la navette.':'.'))}
@@ -1693,7 +1698,7 @@ function tick(dt){
   if(idle.length>=need){const h=B.find(b=>b.team==0&&b.k=='h')||B.find(b=>b.team==0);
    if(h){for(const u of es)u.o={k:'am',x:h.x,y:h.y};wave++;etimer=45}}else etimer=5}
  */
- for(const u of U)if(u.hp<=0){if(u.team==9&&u.k=='b'){const ka=u.hb&&u.hb.a&&clock-u.hb.t<20?u.hb.a:null;if(ka&&ka.team!==undefined&&ka.team!==9){foodAdd(ka.team,BAL.foodKill,BAL.foodKillT,'d’un ours');if(ka.team==0)ptx(u.x,u.y-24,'+'+BAL.foodKill+' nourriture ('+BAL.foodKillT/60+' min)','#f0d060')}}if(u.k=='e'&&(u.tcg||u.tcw)&&u.hb&&u.hb.a&&u.hb.a.team!==undefined&&u.hb.a.team!==9&&hos(u.hb.a.team,u.team)){const kt=u.hb.a.team,g=u.tcg|0,w=u.tcw|0;tcCredit(kt,g,w);if(al(kt)||al(u.team))ptx(u.x,u.y-24,'Butin : '+(g?g+' minerai':'')+(g&&w?', ':'')+(w?w+' bois':''),'#ffd84a')}stDie(u);addDecal(u);snd('death',u.x,u.y);sparks(u.x,u.y-3,[PC[u.team],'#f0c9a0','#dddddd'],9,55,.55,150,2,0)}
+ for(const u of U)if(u.hp<=0){if(u.team==9&&u.k=='b'){const ka=u.hb&&u.hb.a&&!u.hb.cat&&clock-u.hb.t<20?u.hb.a:null;if(ka&&ka.team!==undefined&&ka.team!==9){foodAdd(ka.team,BAL.foodKill,BAL.foodKillT,'d’un ours');if(ka.team==0)ptx(u.x,u.y-24,'+'+BAL.foodKill+' nourriture ('+BAL.foodKillT/60+' min)','#f0d060')}}if(u.k=='e'&&(u.tcg||u.tcw)&&u.hb&&u.hb.a&&u.hb.a.team!==undefined&&u.hb.a.team!==9&&hos(u.hb.a.team,u.team)){const kt=u.hb.a.team,g=u.tcg|0,w=u.tcw|0;tcCredit(kt,g,w);if(al(kt)||al(u.team))ptx(u.x,u.y-24,'Butin : '+(g?g+' minerai':'')+(g&&w?', ':'')+(w?w+' bois':''),'#ffd84a')}stDie(u);addDecal(u);snd('death',u.x,u.y);sparks(u.x,u.y-3,[PC[u.team],'#f0c9a0','#dddddd'],9,55,.55,150,2,0)}
  for(const b of B)if(b.hp<=0){stDieB(b);snd('bdie',b.x,b.y);if(b.team==0&&!b.dec)alertMe(b.x,b.y);else if(MPH&&RTS.includes(b.team)&&!b.dec)mpAlert('a',b.x,b.y,b.team);if(b.gar&&b.gar.length)ungarrison(b);if(!b.dec){DC.push({x:b.x,y:b.y,k:'ru',bk:b.k,r:b.r*(b.bt>0?.7:1),sd:Math.random(),a:0,cl:120,bl:1,bs:[]});if(DC.length>240)DC.splice(0,DC.length-240)}/* ruines laissées au sol */sparks(b.x,b.y-b.r*.4,['#8a6238','#cdc2a8','#7d7a72'],b.k=='h'?30:b.k=='w'?6:16,95,.9,200,3,0,true);for(let j=0;j<(b.k=='w'?1:Math.ceil(b.r/8));j++)pt({x:b.x+(rnd2()-.5)*b.r,y:b.y-b.r*.3,vy:-18,vx:(rnd2()-.5)*10,t:1.5,s:5,c:'#cfcfcf',gr:1,w:j*.08})}
  for(const d of DC)d.a+=dt;DC=DC.filter(d=>d.a<Math.max(d.cl,d.bl));
  U=U.filter(u=>u.hp>0);B=B.filter(b=>b.hp>0);R=R.filter(r=>r.amt>0);sel=sel.filter(u=>u.hp>0);syncSel();if(state=='play'&&clock>=tlT){tlSample();tlT=clock+5}
@@ -3292,17 +3297,17 @@ function spawnBears(){const nb={s:0,n:1,g:2,x:3,xx:6,gg:9}[CFG.size]||0;if(!nb)r
 function anAt(p){let b=null,bd=1e9;for(const a of ANL){if(!vis(a))continue;const r=ANK[a.k].r*(1+a.inf*.5)*1.15,d=Math.hypot(a.x-p.x,a.y-6-p.y);if(d<r+4&&d<bd){bd=d;b=a}}return b}
 function anSnd(a){snd(a.k=='v'?'moo':a.k=='s'?'baa':'deer',a.x,a.y)}
 function anClick(a){insp=a;anSnd(a);a.cf=1;a.cp={x:mouse.x,y:mouse.y};const now=performance.now()/1000;a.cl=(now-a.lc<ANW?a.cl:0)+1;a.lc=now;if(a.cl>3){a.bm=.15;sparks(a.x,a.y-8,['#ffffff','#ffd0c8'],3,30,.3,60,1.4,0)}if(a.cl>=ANC)a.fz=.14}
-function anBoom(a){const i=ANL.indexOf(a);if(i<0)return;ANL.splice(i,1);anDecal(a,1);const x=a.x,y=a.y-6,dm=70;
- for(const e of U){if(e.hp<=0)continue;const d=Math.hypot(e.x-x,e.y-y);if(d>ANR)continue;e.hp-=dm*(1-.5*d/ANR);e.fl=.14}
+function anBoom(a){const i=ANL.indexOf(a);if(i<0)return;a.nb=1;ANL.splice(i,1);anDecal(a,1);const x=a.x,y=a.y-6,dm=70;
+ for(const e of U){if(e.hp<=0)continue;const d=Math.hypot(e.x-x,e.y-y);if(d>ANR)continue;e.hp-=dm*(1-.5*d/ANR);e.fl=.14;if(e.team==9)e.hb={t:-99,cat:1}}
  for(const b of B){if(b.hp<=0||!stt(b))continue;const d=edgeD({x,y},b);if(d>=ANR)continue;b.hp-=dm*2*(1-.5*d/ANR);hitFx(b,0,1)}
  for(const r of R){if(r.k!='t'||r.amt<=0)continue;const d=Math.hypot(r.x-x,r.y-y);if(d>=ANR)continue;r.amt=0;r.sh=.3;sparks(r.x,r.y-8,['#8a5a2b','#5fae45','#3b7d30','#6b4a2b'],10,70,.6,140,2.2,0,true)}
- for(const o of ANL.slice())if(Math.hypot(o.x-x,o.y-y)<ANR*.8&&!o.fz){o.cl=ANC;o.fz=.1+Math.random()*.25}
+ for(const o of ANL.slice())if(Math.hypot(o.x-x,o.y-y)<ANR*.8&&!o.fz){o.cl=ANC;o.fz=.1+Math.random()*.25;o.nb=1}
  const cm=a.k=='s'?['#f4f1e8','#d9d5c8','#e83a2a']:a.k=='d'?['#a8703c','#7a4c26','#e83a2a']:['#f4f1e8','#2a2a2a','#e83a2a'];
  pt({x,y,k:'r',c:'#ffb347',s:ANR*.9,t:.45,w:0});pt({x,y,k:'r',c:'#fff1b0',s:ANR*.5,t:.3,w:0});
  sparks(x,y,['#fff1b0','#ffb347','#ff6a2a','#d83a1a'],18,110,.5,60,3.2,0);sparks(x,y,cm,16,130,.9,140,3.2,0,true);sparks(x,y,['#5a5046','#3a332c'],7,40,.8,-25,3.6,0);snd('boom',a.x,a.y)}
 function anTick(dt){if(!ANLi){ANLi=1;spawnAn();spawnBears()}const now=performance.now()/1000;
  for(const a of ANL.slice()){if(a.hp===undefined){a.hp=a.mh=ANK[a.k].hp;a.lh=a.hp;a.sc=0;a.fl=0}a.fl-=dt;a.sc-=dt;a.cf=(a.cf||0)-dt;
-  if(a.hp<=0){const i=ANL.indexOf(a);if(i>=0)ANL.splice(i,1);{const ka=a.hb&&a.hb.a&&clock-a.hb.t<20?a.hb.a:null;if(ka&&ka.team!==undefined&&ka.team!==9){foodAdd(ka.team,BAL.foodKill,BAL.foodKillT,({s:'d’un mouton',d:'d’un chevreuil',v:'d’une vache'})[a.k]||'d’un animal');if(ka.team==0)ptx(a.x,a.y-24,'+'+BAL.foodKill+' nourriture ('+BAL.foodKillT/60+' min)','#f0d060')}}anDecal(a,0);sparks(a.x,a.y-8,['#c0392b','#8e2a20',a.k=='d'?'#a8703c':'#f4f1e8'],12,70,.6,140,2.4,0,true);snd('death',a.x,a.y);continue}
+  if(a.hp<=0){const i=ANL.indexOf(a);if(i>=0)ANL.splice(i,1);{const ka=a.hb&&a.hb.a&&!a.hb.cat&&!a.nb&&clock-a.hb.t<20?a.hb.a:null;if(ka&&ka.team!==undefined&&ka.team!==9){foodAdd(ka.team,BAL.foodKill,BAL.foodKillT,({s:'d’un mouton',d:'d’un chevreuil',v:'d’une vache'})[a.k]||'d’un animal');if(ka.team==0)ptx(a.x,a.y-24,'+'+BAL.foodKill+' nourriture ('+BAL.foodKillT/60+' min)','#f0d060')}}anDecal(a,0);sparks(a.x,a.y-8,['#c0392b','#8e2a20',a.k=='d'?'#a8703c':'#f4f1e8'],12,70,.6,140,2.4,0,true);snd('death',a.x,a.y);continue}
   if(a.hp<a.lh){anSnd(a);a.sc=7;a.cl=0;a.fz=0;a.wt=0;a.thr=a.hb&&a.hb.a&&a.hb.a.hp>0?a.hb.a:null;for(const o of ANL)if(o!==a&&o.sc<=0&&Math.hypot(o.x-a.x,o.y-a.y)<160){o.sc=5;o.thr=a.thr||null;o.cl=0}}a.lh=a.hp;
   a.ph+=dt;a.bm-=dt;if(a.cl&&now-a.lc>ANW&&!a.fz)a.cl=0;a.inf+=((a.fz?1:Math.max(0,a.cl-3)/(ANC-3)*.85)-a.inf)*Math.min(1,dt*12);
   if(a.fz>0){a.fz-=dt;a.mv=0;if(a.fz<=0)anBoom(a);continue}
@@ -3701,6 +3706,9 @@ const DEVNOTES=[
   '<b>Ferme</b> (60 bois, touche N) : champ sans collision, les unités marchent dessus. Elle ne produit que si un ouvrier la cultive : clic droit sur la ferme avec un ouvrier, un seul ouvrier par ferme (les autres sont envoyés vers une autre ferme libre) ; l’ouvrier qui la construit se met à la cultiver une fois terminée.',
   '<b>Équilibrage</b> : le bois contenu dans chaque arbre est réduit de moitié, et il y a deux fois moins de mines autour du gisement central de la carte.',
   '<b>Cycle du blé</b> (visuel, sans effet sur le jeu) : pendant la construction d’une ferme, les graines sont plantées au fil du chantier. Une fois terminée, l’ouvrier travaille le champ section par section : le blé pousse (en ce moment 60 s pour mûrir, seulement quand la ferme est cultivée), puis il est coupé quand l’ouvrier passe sur une section mûre, et le cycle recommence. Le blé est aussi un peu plus bas.',
+  '<b>Relief</b> : des collines douces soulèvent maintenant vraiment le terrain, les unités, les bâtiments et les arbres, sur toutes les cartes. Elles restent plates autour des bases de départ, sans falaise ; une unité en hauteur voit un peu plus loin.',
+  '<b>Apparition des unités</b> : une unité sort toujours de son bâtiment, jamais de l’autre côté de l’eau ou d’une falaise ; si le côté voulu est bloqué, elle sort par un autre côté.',
+  '<b>Chasse</b> : pas de bonus de nourriture si l’animal explose à force de clics ou est tué par une catapulte.',
   '<b>Chasse</b> : tuer un animal sauvage ou hostile (ours compris) donne +6 de capacité de nourriture pendant 2 minutes, cumulable. Le compteur l’affiche après la capacité, par exemple « 12 / 12 + 6 ».',
   '<b>Manque de nourriture</b> : avec plus de nourriture produite que consommée, les unités organiques se guérissent lentement (0,3 % de leurs PV par seconde, sauf si elles viennent d’être touchées). Si la consommation dépasse la production : niveau 1, production d’unités à moitié vitesse et plus de guérison. Si le manque dure 2 minutes : niveau 2 (famine), plus aucune production et les unités organiques perdent 0,4 PV par seconde. Un avertissement s’affiche à chaque changement de niveau.',
   '<b>IA</b> : construit des fermes quand sa nourriture devient juste et y affecte des ouvriers ; elle n’entraîne plus d’unités en famine de niveau 2. Réglages dans BAL (foodBase, foodFarm, famT, famProd, starve, foodHeal).',
