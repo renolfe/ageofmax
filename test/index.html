@@ -321,7 +321,7 @@ const G=30;let ZM=1,WV=960,HV=540,VW=960,VH=540,WW=1800,WH=1100,FW=60,FH=37,MW=1
    TR = entraînement [clé, nom, bâtiment, or, bois, temps en s]      BL = coût des bâtiments (plus bas)
    BS = bâtiments (r rayon, mh points de vie, bm temps de construction en s)
    BAL = valeurs diverses (tours, château, dégâts de zone, population, vision…) */
-const BAL={scpVsBld:.35,knSplashR:34,knSplashMul:.4,bldRange:270,towerDmg:11,towerCd:1,castleDmg:8,castleCd:1.2,popBase:12,popHouse:8,foodBase:10,foodFarm:12,famT:120,famProd:.5,starve:.4,foodHeal:.003,foodKill:6,foodKillT:120,garCastle:12,garChateau:20,chateauFl:3,forumRg:1,chateauRg:290,garTower:6,splashR:44,catMin:130,catVsBld:4,meleeVsBld:.5,healRate:9,healRg:95,rsHeal:.4,arrowVsBld:.25,arrowHit:27,fireMul:2,arrowSpd:300,buildTimeX:1.6,mkLot:100,mkEff:.8,mkStep:5,mkMin:10,spearVsCav:2,manVsInf:1.4,arrowVsMan:.65,tcRate:.0221,tcOwn:.5,arMin:0,dagR:26,dagDmg:7,dagCd:.9,tcLoad:2.2,tcUnload:1.2,xbVsMan:1.05,xbVsHvy:1.35,arrowVsSpear:1.4,rsAtk:.15,rsArm:.1,rsRng:.12,rsVis:.15,rsArrow:.15,rsCat:.15,rsSpd:.15,
+const BAL={scpVsBld:.35,knSplashR:34,knSplashMul:.4,bldRange:270,towerDmg:11,towerCd:1,castleDmg:8,castleCd:1.2,popBase:12,popHouse:8,foodBase:10,foodFarm:12,famT:120,famProd:.5,starve:.4,foodHeal:.003,foodKill:6,cropT:100,foodKillT:120,garCastle:12,garChateau:20,chateauFl:3,forumRg:1,chateauRg:290,garTower:6,splashR:44,catMin:130,catVsBld:4,meleeVsBld:.5,healRate:9,healRg:95,rsHeal:.4,arrowVsBld:.25,arrowHit:27,fireMul:2,arrowSpd:300,buildTimeX:1.6,mkLot:100,mkEff:.8,mkStep:5,mkMin:10,spearVsCav:2,manVsInf:1.4,arrowVsMan:.65,tcRate:.0221,tcOwn:.5,arMin:0,dagR:26,dagDmg:7,dagCd:.9,tcLoad:2.2,tcUnload:1.2,xbVsMan:1.05,xbVsHvy:1.35,arrowVsSpear:1.4,rsAtk:.15,rsArm:.1,rsRng:.12,rsVis:.15,rsArrow:.15,rsCat:.15,rsSpd:.15,
  vis:{w:150,c:375,a:250,j:240,u:240,z:262,def:212,d:340,bW:75,bH:400,bT:375,bDef:212}};
 const T={w:{hp:30,sp:56,dmg:2,rg:10,cd:.8,pop:1},l:{hp:50,sp:62,dmg:6,rg:40,cd:.9,pop:1},f:{hp:95,sp:58,dmg:8,rg:16,cd:.8,pop:1},a:{hp:35,sp:60,dmg:5,rg:250,cd:1,pop:1},j:{hp:60,sp:55,dmg:13,rg:200,cd:2.2,pop:1},u:{hp:100,sp:93.5,dmg:13,rg:200,cd:2.2,pop:2},e:{hp:110,sp:62,dmg:0,rg:0,cd:1,pop:2},c:{hp:80,sp:34,dmg:20,rg:300,cd:3.6,pop:2},z:{hp:1000,sp:105,dmg:45,rg:24,cd:.6,pop:0},k:{hp:130,sp:93.5,dmg:11,rg:40,cd:.85,pop:2},b:{hp:150,sp:50,dmg:16,rg:16,cd:1.1,pop:0},d:{hp:400,sp:78,dmg:20,rg:150,cd:.8,pop:3},y:{hp:30,sp:44,dmg:0,rg:0,cd:1,pop:1},x:{hp:70,sp:34,dmg:50,rg:290,cd:3.4,pop:2}};
 /* nourriture : coût par unité (1 par défaut, 2 pour la cavalerie, 6 pour le dragon qui ne prend plus de place de population) */
@@ -398,6 +398,7 @@ function famUpd(dt){const ts=new Set();for(const b of B)ts.add(b.team);for(const
   if(c>p)F.d+=dt;else F.d=Math.max(0,F.d-2*dt);
   F.lv=c>p?(F.d>=BAL.famT?2:1):0;
   if(t==0&&F.lv>o)warn(F.lv==1?'Manque de nourriture : production ralentie de moitié, plus de guérison. Construis des fermes et mets-y des ouvriers.':'Famine : la production est arrêtée et tes unités perdent de la vie !')}
+ for(const b of B)if(b.k=='f'&&b.bt<=0&&b.hp>0){if(!b.gc)b.gc=new Float32Array(80).fill(.12);if(farmAct(b)){const d=dt/BAL.cropT;for(let i=0;i<80;i++)if(b.gc[i]<1)b.gc[i]=Math.min(1,b.gc[i]+d)}}
  for(const u of U){if(u.hp<=0||!orgF(u))continue;const F=FAM[u.team];if(!F)continue;
   if(F.lv>=2)u.hp-=BAL.starve*dt;
   else if(F.p>F.c&&u.hp<u.mh&&!(u.hb&&clock-u.hb.t<6))u.hp=Math.min(u.mh,u.hp+u.mh*BAL.foodHeal*dt)}}
@@ -1312,14 +1313,16 @@ function upd(u,dt){if(u.k=='y'){clericUpd(u,dt);return}if(u.k=='b'){bearUpd(u,dt
   if(edgeD(u,b)<16){face(u,b.x,b.y);u.ba=.15;u.bp+=dt;const g=Math.floor(u.bp/.4);if(g!=u.bg){u.bg=g;bStrike(u,b)}b.dp=(b.dp||0)+dt/(BS[b.k].bm*.5);b.dtm=clock;if(b.dp>=1)deconDone(b)}else step(u,b.x,b.y,dt)}
  else if(o.k=='bld'){const b=o.t;if(b.hp<=0){if(!nextB(u))u.o=null;return}
   if(b.bt<=0){if(nextB(u))return;/* la chaîne de construction passe avant les ordres ajoutés avec Shift */if(u.oq&&u.oq.length){u.o=u.oq.shift();return}if(helpB(u,b))return;const n=b.k=='s'?nearRes(b,'t'):b.k=='n'?nearRes(b,'g'):null;u.o=b.k=='f'?{k:'frm',t:b}:n?{k:'gat',t:n}:null;return}
-  if(edgeD(u,b)<16){face(u,b.x,b.y);u.ba=.15;u.bp+=dt;const g=Math.floor(u.bp/.4);if(g!=u.bg){u.bg=g;bStrike(u,b)}b.wc=(b.wc||0)+1}else step(u,b.x,b.y,dt)}
+  if(edgeD(u,b)<16){face(u,b.x,b.y);u.ba=.15;u.bp+=dt;const g=Math.floor(u.bp/.4);if(g!=u.bg){u.bg=g;if(b.k=='f')sparks(u.x,u.y+2,['#6b4a2b','#a8c050','#e0d090'],5,20,.5,30,1.4);else bStrike(u,b)}b.wc=(b.wc||0)+1}else step(u,b.x,b.y,dt)}
  else if(o.k=='frm'){const b=o.t;if(!b||b.hp<=0||b.bt>0||b.team!==u.team||b.k!='f'){u.o=null;return}
   if(farmTaken(b,u)){const n=freeFarm(u,b);u.o=n?{k:'frm',t:n}:null;return}
   b.wk=u;if(Math.abs(u.x-b.x)<b.r&&Math.abs(u.y-b.y)<b.r){b.wkT=clock;b.gr=(b.gr===undefined?.3:b.gr)+dt/40;if(b.gr>1)b.gr=.15}
-  let f=u.fp;if(!f||f.b!==b){const r=b.r-10;f=u.fp={b,x:b.x+(Math.random()*2-1)*r,y:b.y+(Math.random()*2-1)*r,a:0,w:0}}
-  if(f.a){f.w-=dt;u.ba=.15;u.bp+=dt;if(f.w<=0)u.fp=null}
-  else if(step(u,f.x,f.y,dt)||Math.hypot(u.x-f.x,u.y-f.y)<5){f.a=1;f.w=2.5+Math.random()*2}
-  else if(stuckChk(u,f.x,f.y))u.fp=null}
+  /* l'ouvrier travaille le champ section par section (2 rangées × 1 colonne), en serpentant ; il coupe le blé mûr à la faux, sinon il entretient */
+  let f=u.fp;if(!f||f.b!==b){const sec=(u.fs||0)%40,k=(sec/5)|0,cc=sec%5,c=k%2?4-cc:cc,cw=2*b.r/5,rh2=4*b.r/16;f=u.fp={b,sec,k,c,x:b.x-b.r+(c+.5)*cw,y:b.y-b.r+(k+.5)*rh2,a:0,w:0,hv:0}}
+  if(f.a){f.w-=dt;u.ba=.15;u.bp+=dt;const g=Math.floor(u.bp/.4);if(g!=u.bg){u.bg=g;sparks(u.x,u.y-4,f.hv?['#ebc43e','#c9a030','#e8d8a0']:['#7a5a30','#9bbf4a'],4,22,.5,40,1.6)}
+   if(f.w<=0){if(b.gc)for(const r2 of [2*f.k,2*f.k+1]){const q=r2*5+f.c;if(f.hv)b.gc[q]=.04;else b.gc[q]=Math.min(1,b.gc[q]+.08)}u.fs=(f.sec+1)%40;u.fp=null}}
+  else if(step(u,f.x,f.y,dt)||Math.hypot(u.x-f.x,u.y-f.y)<5){f.a=1;f.hv=b.gc&&b.gc[2*f.k*5+f.c]>=.9?1:0;f.w=f.hv?3:1.8}
+  else if(stuckChk(u,f.x,f.y)){u.fs=((u.fs||0)+1)%40;u.fp=null}}
  else if(o.k=='dep'){const b=o.t;if(!b||!u.carry||!accepts(b,u)){u.o=null;return}if(edgeD(u,b)<16){face(u,b.x,b.y);dropOff(u);u.o=null}else step(u,b.x,b.y,dt)}
  else if(o.k=='gat'){const r=o.t;
   if(r.amt<=0&&!u.carry){const n=nearRes(u,r.k,u.bl);u.o=n?{k:'gat',t:n}:null;return}
@@ -2907,10 +2910,13 @@ function dFarm(b){const r=b.r,x=b.x,y=b.y,pr=b.bt>0?1-b.bt/b.bm:1,act=b.bt<=0&&f
  if(sel){X.strokeStyle='#7CFC8A';X.lineWidth=2;X.strokeRect(x-r-2,y-r-2,2*r+4,2*r+4)}
  X.restore()}
 /* blé : tiges debout, dessinées rangée par rangée dans la liste triée (les unités passent devant ou derrière selon leur position) */
-function dFarmRow(w){const b=w.b;if(b.bt>0)return;const r=b.r,act=farmAct(b),g=Math.min(1,b.gr===undefined?.3:b.gr),h=act?3+3.5*g:2.5+1.5*g,x0=w.x-w.cw/2+1.5,n=Math.floor((w.cw-3)/4.5),rr=act?90+130*g:120+70*g,gg=act?150+30*g:125+45*g,bb=act?50:70,pts=[];
- X.save();X.lineWidth=1.7;X.lineCap='round';X.strokeStyle='rgb('+(rr|0)+','+(gg|0)+','+bb+')';X.beginPath();
- for(let sub=0;sub<2;sub++){const yy=w.y+(sub?2.4:-2.4);for(let j=0;j<n;j++){const sx=x0+j*4.5+(sub?2.2:0),sw=act?Math.sin(clock*2.2+sx*.35+w.i)*1.3:0,hh=h*(.85+.3*((j*7+w.i*3+sub*5)%5)/5);const bx=w.x+PX(sx,yy)-PX(w.x,w.y),by=w.y+PYf(sx,yy)-PYf(w.x,w.y);X.moveTo(bx,by);X.lineTo(bx+sw,by-hh);pts.push(bx+sw,by-hh)}}
- X.stroke();X.strokeStyle=act?'#ebc43e':'#b9a255';X.lineWidth=2.6;X.beginPath();for(let k=0;k<pts.length;k+=2){X.moveTo(pts[k],pts[k+1]);X.lineTo(pts[k]+.3,pts[k+1]-3)}X.stroke();X.restore()}
+function dFarmRow(w){const b=w.b,idx=w.i*5+w.c,act=b.bt<=0&&farmAct(b);let g;
+ if(b.bt>0){if(idx>=(1-b.bt/b.bm)*80)return;g=.1}else g=b.gc?b.gc[idx]:.12;/* chantier : les graines sont plantées au fil de la construction */
+ const stub=g<.08,h=stub?1.1:1.3+2.9*g,t=Math.min(1,g),pts=[],x0=w.x-w.cw/2+1.5,n=Math.floor((w.cw-3)/4.5);
+ let rr=90+145*t,gg=160+36*t,bb=50+12*t;if(stub){rr=150;gg=130;bb=80}else if(!act&&b.bt<=0){rr=(rr+130)/2;gg=(gg+120)/2;bb=65}
+ X.save();X.lineWidth=1.6;X.lineCap='round';X.strokeStyle='rgb('+(rr|0)+','+(gg|0)+','+(bb|0)+')';X.beginPath();
+ for(let sub=0;sub<2;sub++){const yy=w.y+(sub?2.4:-2.4);for(let j=0;j<n;j++){const sx=x0+j*4.5+(sub?2.2:0),sw=act&&!stub?Math.sin(clock*2.2+sx*.35+w.i)*1.1:0,hh=h*(.85+.3*((j*7+w.i*3+sub*5)%5)/5);const bx=w.x+PX(sx,yy)-PX(w.x,w.y),by=w.y+PYf(sx,yy)-PYf(w.x,w.y);X.moveTo(bx,by);X.lineTo(bx+sw,by-hh);pts.push(bx+sw,by-hh)}}
+ X.stroke();if(g>.6){X.strokeStyle=act?'#ebc43e':'#b9a255';X.lineWidth=2.4;X.beginPath();for(let k=0;k<pts.length;k+=2){X.moveTo(pts[k],pts[k+1]);X.lineTo(pts[k]+.3,pts[k+1]-2.6)}X.stroke()}X.restore()}
 function dFarmUp(b){const x=b.x,y=b.y,r=b.r,pr=b.bt>0?1-b.bt/b.bm:1;OVB.push([x,y,()=>{if(b.bt>0){X.fillStyle='rgba(0,0,0,.6)';X.fillRect(x-r*.6,y-2,r*1.2,5);X.fillStyle='#fc6';X.fillRect(x-r*.6,y-2,r*1.2*pr,5)}else if(b.hp<b.mh)bar(x,y-4,r*1.2,b.hp/b.mh)}])}
 function dFarms(){for(const b of B)if(b.k=='f'&&onScr(b.x,b.y,80,100)&&(al(b.team)||FOGOFF||vis(b)))dFarm(b);
  for(const g of GH.values())if(g.k=='f'&&onScr(g.x,g.y,80,100)&&!(FOGOFF||vis(g)))dFarm(g);
@@ -3691,6 +3697,7 @@ const DEVNOTES=[
   '<b>Nourriture</b> : nouvelle ressource (compteur « consommée / produite » entre le bois et la population). Chaque unité consomme de la nourriture : 1 pour la plupart, 2 pour la cavalerie (chevalier, arbalétrier monté), 6 pour le dragon, qui ne prend en revanche plus de place de population. On produit 10 de nourriture au départ, plus 12 par ferme cultivée.',
   '<b>Ferme</b> (60 bois, touche N) : champ sans collision, les unités marchent dessus. Elle ne produit que si un ouvrier la cultive : clic droit sur la ferme avec un ouvrier, un seul ouvrier par ferme (les autres sont envoyés vers une autre ferme libre) ; l’ouvrier qui la construit se met à la cultiver une fois terminée.',
   '<b>Équilibrage</b> : le bois contenu dans chaque arbre est réduit de moitié, et il y a deux fois moins de mines autour du gisement central de la carte.',
+  '<b>Cycle du blé</b> (visuel, sans effet sur le jeu) : pendant la construction d’une ferme, les graines sont plantées au fil du chantier. Une fois terminée, l’ouvrier travaille le champ section par section : le blé pousse (en ce moment 100 s pour mûrir, seulement quand la ferme est cultivée), puis il est coupé quand l’ouvrier passe sur une section mûre, et le cycle recommence. Le blé est aussi un peu plus bas.',
   '<b>Chasse</b> : tuer un animal sauvage ou hostile (ours compris) donne +6 de capacité de nourriture pendant 2 minutes, cumulable. Le compteur l’affiche après la capacité, par exemple « 12 / 12 + 6 ».',
   '<b>Manque de nourriture</b> : avec plus de nourriture produite que consommée, les unités organiques se guérissent lentement (0,3 % de leurs PV par seconde, sauf si elles viennent d’être touchées). Si la consommation dépasse la production : niveau 1, production d’unités à moitié vitesse et plus de guérison. Si le manque dure 2 minutes : niveau 2 (famine), plus aucune production et les unités organiques perdent 0,4 PV par seconde. Un avertissement s’affiche à chaque changement de niveau.',
   '<b>IA</b> : construit des fermes quand sa nourriture devient juste et y affecte des ouvriers ; elle n’entraîne plus d’unités en famine de niveau 2. Réglages dans BAL (foodBase, foodFarm, famT, famProd, starve, foodHeal).',
@@ -4859,7 +4866,7 @@ function draw(){ipUpd();curUpd();if(ISO&&(C.width!=Math.round(VW*ZRS)||++ZSF%45=
  if(ISO&&ZSON)for(const o of CLS)if(on(o))L.push([dk(o)+1,dCliff,o]);
  for(const o of R)if(on(o)){const gh=!(FOGOFF||vis(o))&&o._ma!==undefined&&o._ma!==o.amt;L.push([dk(o)+(o.k=='t'?8:0),gh?dResG:dRes,o])}
  for(const o of RGH)if(o.amt<=0&&o._ma>0&&on(o)&&!(FOGOFF||vis(o)))L.push([dk(o)+(o.k=='t'?8:0),dResG,o]);
- for(const o of B)if(o.k=='f'){if(on(o)&&(al(o.team)||FOGOFF||vis(o))){if(o.bt>0||o.hp<o.mh)L.push([dk(o),dFarmUp,o]);if(o.bt<=0){const rw=o.rw&&o.rw[0].r==0&&o.rw.R==o.r?o.rw:(o.rw=Array.from({length:80},(_,q)=>{const i=q%16,c=(q/16)|0,cw=2*o.r/5;return{x:o.x-o.r+(c+.5)*cw,y:o.y-o.r+(i+.5)*(2*o.r/16),b:o,i,c,cw,r:0}}),o.rw.R=o.r,o.rw);for(const w of rw)L.push([dk(w)+.5,dFarmRow,w])}}}else if(on(o)&&(al(o.team)||FOGOFF||vis(o))){L.push([dk(o)+o.r*.8,dBld,o]);if(o.dp>0&&o.hp>0)L.push([dk(o)+o.r*.8+1,dDec,o])}
+ for(const o of B)if(o.k=='f'){if(on(o)&&(al(o.team)||FOGOFF||vis(o))){if(o.bt>0||o.hp<o.mh)L.push([dk(o),dFarmUp,o]);{const rw=o.rw&&o.rw[0].r==0&&o.rw.R==o.r?o.rw:(o.rw=Array.from({length:80},(_,q)=>{const i=q%16,c=(q/16)|0,cw=2*o.r/5;return{x:o.x-o.r+(c+.5)*cw,y:o.y-o.r+(i+.5)*(2*o.r/16),b:o,i,c,cw,r:0}}),o.rw.R=o.r,o.rw);for(const w of rw)L.push([dk(w)+.5,dFarmRow,w])}}}else if(on(o)&&(al(o.team)||FOGOFF||vis(o))){L.push([dk(o)+o.r*.8,dBld,o]);if(o.dp>0&&o.hp>0)L.push([dk(o)+o.r*.8+1,dDec,o])}
  for(const o of GH.values())if(o.k!='f'&&on(o)&&!(FOGOFF||vis(o))){L.push([dk(o)+o.r*.8,dBld,o]);if(o.dp>0&&o.hp>0)L.push([dk(o)+o.r*.8+1,dDec,o])}
  const BQ=ISO?B.filter(b=>b.k!='w'&&b.k!='q'&&b.k!='f'&&b.hp>0&&on(b)):[];
  for(const o of U)if(on(o)&&(al(o.team)||vis(o))){let kk=dk(o)+4+(o.k=='d'?900:0);
