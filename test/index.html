@@ -979,10 +979,11 @@ function scarCv(k,v){const key=k+v;if(SCC[key])return SCC[key];const rn=(()=>{le
   g.strokeStyle='rgba(150,112,66,.8)';g.lineWidth=1;for(let i=1;i<=3;i++){g.beginPath();g.ellipse(cx+.8,ty+.4,rx*i/3.6,ry*i/3.6,0,0,7);g.stroke()}
   g.fillStyle='rgba(255,240,200,.35)';g.beginPath();g.ellipse(cx-6,ty-3,rx*.5,ry*.3,-.2,0,7);g.fill()}
  return SCC[key]=c}
-function dScars(){if(!SCR.length)return;X.save();try{let _p=0;
- for(const d of SCR){if(d.k!='g')continue;if(_p){X.translate(_p,_p);_p=0}if(!onScr(d.x,d.y,d.rr+30)||!(ex[cell(d.x,d.y)]||FOGOFF))continue;if(HGA&&ISO){_p=lfs(d.x,d.y);X.translate(-_p,-_p)}const w=d.rr*3;X.drawImage(scarCv('g',Math.floor(d.sd*3)),d.x-w/2,d.y-w/2,w,w)}
+function scarMip(k,v,L){const key=k+v+'m'+L;if(SCC[key])return SCC[key];const src=L?scarMip(k,v,L-1):scarCv(k,v),c=document.createElement('canvas');c.width=Math.max(4,src.width>>1);c.height=Math.max(4,src.height>>1);const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(src,0,0,c.width,c.height);return SCC[key]=c}
+function dScars(){if(!SCR.length)return;X.save();try{let _p=0;const bs=(typeof TBA!=='undefined'&&TBA&&TBA.a)||1;
+ for(const d of SCR){if(d.k!='g')continue;if(_p){X.translate(_p,_p);_p=0}if(!onScr(d.x,d.y,d.rr+30)||!(ex[cell(d.x,d.y)]||FOGOFF))continue;if(HGA&&ISO){_p=lfs(d.x,d.y);X.translate(-_p,-_p)}const w=d.rr*3;const Lg=Math.max(0,Math.min(3,Math.floor(Math.log2(192/(w*bs*.8)))));X.drawImage(Lg?scarMip('g',Math.floor(d.sd*3),Lg-1):scarCv('g',Math.floor(d.sd*3)),d.x-w/2,d.y-w/2,w,w)}
  if(_p){X.translate(_p,_p);_p=0}
- for(const d of SCR){if(d.k!='t')continue;if(!onScr(d.x,d.y,30)||!(ex[cell(d.x,d.y)]||FOGOFF))continue;const w=STW*Math.max(.8,d.s),h=w*64/72;X.save();upr(d.x,d.y);X.translate(d.x,d.y);X.drawImage(scarCv('t',d.v%3),-w/2,-h*.72,w,h);X.restore()}
+ for(const d of SCR){if(d.k!='t')continue;if(!onScr(d.x,d.y,30)||!(ex[cell(d.x,d.y)]||FOGOFF))continue;const w=STW*Math.max(.8,d.s),h=w*64/72;X.save();upr(d.x,d.y);X.translate(d.x,d.y);const Lt=Math.max(0,Math.min(3,Math.floor(Math.log2(72/(w*bs*.9)))));X.drawImage(Lt?scarMip('t',d.v%3,Lt-1):scarCv('t',d.v%3),-w/2,-h*.72,w,h);X.restore()}
 }finally{X.restore()}}
 var STW=12;
 /* traces de mort : flaque de sang (qui sèche puis s'estompe) et cadavre (qui disparaît) ; épave pour les catapultes */
