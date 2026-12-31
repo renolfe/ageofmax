@@ -459,7 +459,7 @@ function zsGet(k,ci){ci=ci||0;const kk=k+'#'+ci;let e=ZSC[kk];if(e)return e;cons
 function snapB(p,k){if(!ISO||k=='w'||k=='q')return p;const nx=Math.max(1,Math.round(2*fhw(k)/20)),ny=Math.max(1,Math.round(2*fhh(k)/20)),f=(v,n)=>n%2?Math.floor(v/20)*20+10:Math.round(v/20)*20;return{x:f(p.x,nx),y:f(p.y,ny)}}
 const snapA=(x,y,k)=>{if(!ISO)return[x,y];const q=snapB({x,y},k);return okAt(q,k)?[q.x,q.y]:[x,y]};
 /* arbres et mines : réduits à la taille voulue à l'avance (qualité + vitesse) */
-var ZTB=0,ZTBUD=4,ZTL=0,ZTN=0,ZTMX=30,ZMV=0,ZMp=1,ZMT=0,ZR2F=1;const zsR2=()=>Math.min(4,Math.max(1,Math.ceil(ZM*ZRS-.05)));
+var ZTB=0,ZTBUD=4,ZTL=0,ZTN=0,ZTMX=30,ZMV=0,ZMp=1,ZVT=0,ZR2F=1;const zsR2=()=>Math.min(4,Math.max(1,Math.ceil(ZM*ZRS-.05)));
 function zsTr(k,sc,r2,ci){ci=ci||0;const key=k+'|'+sc.toFixed(3)+'|'+r2+'|'+ci;let e=ZSC[key];if(e)return e;const f=ZSD.m[k];if(!f||!ZSI[f[0]])return null;const q=sc/f[7],cw=Math.max(1,Math.min(f[3],Math.round(f[3]*q*r2))),ch=Math.max(1,Math.min(f[4],Math.round(f[4]*q*r2))),c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(ZSI[f[0]],f[1],f[2],f[3],f[4],0,0,cw,ch);zsRecol(c,ci);return ZSC[key]={c,nw:cw,nh:ch,w:f[3]*q,h:f[4]*q,ax:f[5]*q,ay:f[6]*q}}
 function zsR(r){if(!ZSL)zsLoad();if(!ZSON||!ZSI.length)return 0;const x=r.x+(r.k=='t'&&r.sh>0?Math.sin(clock*32)*r.sh*r.sh*14:0),y=r.y;let k,sc;
  /* voie rapide : arbre ou mine dont l'image réduite est déjà connue (évite de refaire la clé, les calculs d'échelle et la hauteur du terrain à chaque image) */
@@ -4889,7 +4889,7 @@ function warpFog(){if(!FPU){FPU=document.createElement('canvas');FPT=document.cr
 function warpGround(){const k=cam.x+'|'+cam.y+'|'+ZM+'|'+C.width+'|'+C.height+'|'+HGAid;if(!GCV)GCV=document.createElement('canvas');
  if(k!==GCK||GCV.width!=C.width||GCV.height!=C.height){if(GCV.width!=C.width||GCV.height!=C.height){GCV.width=C.width;GCV.height=C.height}const g=GCV.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,GCV.width,GCV.height);g.setTransform(TIA);g.fillStyle='#4f6b36';g.fillRect(-40,-40,WW,WH);warpImg(BG,0,0,WW,WH,BG.width/WW,BG.height/WH,ZM>.9?48:ZM>.55?64:96,8,g);GCK=k}
  X.save();X.setTransform(1,0,0,1,0,0);X.drawImage(GCV,0,0);X.restore()}
-function draw(){ZTB=0;ZTN=0;ZR2F=zsR2();{const nw=performance.now();if(Math.abs(ZM/ZMp-1)>1e-4){ZMp=ZM;ZMT=nw}ZMV=nw-ZMT<350}ipUpd();curUpd();if(ISO&&(C.width!=Math.round(VW*ZRS)||++ZSF%45==1))zsRes();
+function draw(){ZTB=0;ZTN=0;ZR2F=zsR2();{const nw=performance.now();if(Math.abs(ZM/ZMp-1)>1e-4){ZMp=ZM;ZVT=nw}ZMV=nw-ZVT<350}ipUpd();curUpd();if(ISO&&(C.width!=Math.round(VW*ZRS)||++ZSF%45==1))zsRes();
  X.save();X.setTransform(1,0,0,1,0,0);X.fillStyle='#0d110c';X.fillRect(0,0,C.width,C.height);X.restore();X.save();X.scale(ZRS,ZRS);
  X.save();X.scale(ZM,ZM);X.translate(-Math.round(cam.x*ZM)/ZM,-Math.round(cam.y*ZM)/ZM);TBA=X.getTransform();if(ISO)X.transform(PCX,PSY,-PCX,PSY,0,0);TIA=X.getTransform();X.drawImage(BG,0,0,WW,WH);waveFx();drawGlints();dDecals();dFarms();PFm('sol');
  if(ISO&&ZSON&&ZSI.length){X.strokeStyle='#7CFC8A';X.lineWidth=2;for(const u of sel)if(u.hp>0&&u.k!='d'&&u.x!==undefined&&onScr(u.x,u.y,80,100)){const big=u.k=='c'||u.k=='k'||u.k=='z'||u.k=='b'||u.k=='x';X.save();upr(u.x,u.y);X.beginPath();if(u.k=='e')X.ellipse(u.x+cO(u)[0],u.y+1+cO(u)[1],40,17,0,0,7);else X.ellipse(u.x,u.y+3,(big?16:11),(big?8:6),0,0,7);X.stroke();X.restore()}}/* cercles de sélection au sol : tout est dessiné par-dessus */
