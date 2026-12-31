@@ -984,7 +984,7 @@ function dScars(){if(!SCR.length)return;X.save();try{let _p=0;
  if(_p){X.translate(_p,_p);_p=0}
  for(const d of SCR){if(d.k!='t')continue;if(!onScr(d.x,d.y,30)||!(ex[cell(d.x,d.y)]||FOGOFF))continue;const w=STW*Math.max(.8,d.s),h=w*64/72;X.save();upr(d.x,d.y);X.translate(d.x,d.y);X.drawImage(scarCv('t',d.v%3),-w/2,-h*.72,w,h);X.restore()}
 }finally{X.restore()}}
-var STW=22;
+var STW=12;
 /* traces de mort : flaque de sang (qui sèche puis s'estompe) et cadavre (qui disparaît) ; épave pour les catapultes */
 var DC=[];
 function addDecal(u){const big=u.k=='k'||u.k=='u'||u.k=='z'||u.k=='b',w=u.k=='c'||u.k=='x';DC.push({x:u.x,y:u.y+3,k:u.k=='x'?'c':u.k,rc:u.rc,t:u.team,cv:u.cv,rot:(u.fa!==undefined?u.fa:0)+(Math.random()-.5)*1.4,a:0,sd:u.sd||Math.random(),fm:u.fm,cl:w?30:big?20:16,bl:w?0:36,
