@@ -346,9 +346,9 @@ const FPD=8,FP=document.createElement('canvas'),fpx=FP.getContext('2d');
 var FPV=0;function fpUpd(){FPV++;const w=FW+2*FPD,h=FH+2*FPD;if(FP.width!=w||FP.height!=h){FP.width=w;FP.height=h}fpx.imageSmoothingEnabled=false;fpx.clearRect(0,0,w,h);fpx.drawImage(FC,FPD,FPD);
  fpx.drawImage(FC,0,0,FW,1,FPD,0,FW,FPD);fpx.drawImage(FC,0,FH-1,FW,1,FPD,FPD+FH,FW,FPD);fpx.drawImage(FC,0,0,1,FH,0,FPD,FPD,FH);fpx.drawImage(FC,FW-1,0,1,FH,FPD+FW,FPD,FPD,FH);
  fpx.drawImage(FC,0,0,1,1,0,0,FPD,FPD);fpx.drawImage(FC,FW-1,0,1,1,FPD+FW,0,FPD,FPD);fpx.drawImage(FC,0,FH-1,1,1,0,FPD+FH,FPD,FPD);fpx.drawImage(FC,FW-1,FH-1,1,1,FPD+FW,FPD+FH,FPD,FPD)}
-const FC=document.createElement('canvas');FC.width=FW;FC.height=FH;const fx=FC.getContext('2d');let fi=fx.createImageData(FW,FH),FGt=null,FGb=null,FGa=null,FGi=1,FGn=0;
+const FC=document.createElement('canvas');FC.width=FW;FC.height=FH;const fx=FC.getContext('2d');let fi=fx.createImageData(FW,FH),FGt=null,FGb=null,FGa=null,FGq=null,FGrc=new Uint8Array(0),FGra=null,FGi=1,FGn=0;
 let bchain=0,achain=0;const SH=e=>e.shiftKey||addM;let lastClk=null,U,B,R,sel,gold,wood,egold,ewood,wave,etimer,state,place,drag,last=0,clock,aiCd,aiN,aiPlan,ex,vs,eMine,inside=0,mmD=0,BG,selB=null,sig='',TB={},BB={},TM=[0,1],PC=[],PD=[],NP=2,AG=[],AW=[],AC=[],AN=[],AP=[],AWV=[],AET=[],BP=[],DF,ABT=[],ACL=[];state='menu';
-const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const D=(a,b)=>{const x=a.x-b.x,y=a.y-b.y;return Math.sqrt(x*x+y*y)};
 const al=t=>TM[t]==TM[0],hos=(a,b)=>a!=b&&(a==9||b==9||TM[a]!=TM[b]);
 const PAL=[['#2d63c4','#1d3f85','Bleu'],['#b8382c','#7e2219','Rouge'],['#2e9e4f','#1b6a33','Vert'],['#d9b020','#8f7410','Jaune'],['#8e44ad','#5e2c73','Violet'],['#e67e22','#a1520f','Orange'],['#e879ad','#a24570','Rose'],['#1fb5ad','#0f6f6a','Turquoise'],['#ecebe6','#9b9a94','Blanc'],['#8a8f98','#555a62','Gris'],['#8a5a34','#573518','Brun'],['#8cc63f','#59801f','Lime']];
 const MODES=[['1v1','1 contre 1',2,[0,1]],['2v2','2 contre 2',4,[0,0,1,1]],['ffa3','Chacun pour soi · 3 joueurs',3,[0,1,2]],['ffa4','Chacun pour soi · 4 joueurs',4,[0,1,2,3]],['ffa5','Chacun pour soi · 5 joueurs',5,[0,1,2,3,4]],['ffa6','Chacun pour soi · 6 joueurs',6,[0,1,2,3,4,5]],['ffa7','Chacun pour soi · 7 joueurs',7,[0,1,2,3,4,5,6]],['ffa8','Chacun pour soi · 8 joueurs',8,[0,1,2,3,4,5,6,7]]];
@@ -1246,7 +1246,7 @@ function navRebuild(WL,WBl,rk,GT){GT=GT||[];let sig=GT.length*55021+WL.length*10
 function obAt(px,py){if(!OB)return null;const i=Math.floor(px/40),j=Math.floor(py/40);return i<0||j<0||i>=OBW||j>=OBH?null:OB[j*OBW+i]}
 function wHit(px,py){if(WT&&wd(px,py)==1)return 1;const R=BS.w.r+6,cx=Math.floor(px/20),cy=Math.floor(py/20);for(let j=cy;j<=cy+1;j++)for(let i=cx;i<=cx+1;i++)if(i>=0&&j>=0&&i<WGW&&j<WGH&&WGw[j*WGW+i]&&Math.abs(px-i*20)<R&&Math.abs(py-j*20)<R)return 1;const bk=obAt(px,py);if(bk)for(const o of bk){if(IGN&&Math.abs((o.t?o.ox:o.x)-IGN[0])<2&&Math.abs((o.t?o.oy:o.y)-IGN[1])<2)continue;if(o.t?(px>o.x0&&px<o.x1&&py>o.y0&&py<o.y1):Math.hypot(px-o.x,py-o.y)<o.R)return 1}return 0}
 function clearLine(ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d/8);for(let i=1;i<=n;i++){const t=i/n;if(wHit(ax+(bx-ax)*t,ay+(by-ay)*t))return false}return true}
-function ffGet(gx,gy){const key=gx*10000+gy;let f=FF.get(key);if(f)return f;if(ffBudget<=0)return null;ffBudget--;const N=WGW*WGH,dist=new Uint16Array(N).fill(65535),q=new Int32Array(N);let h=0,t=0;
+var FFq=null;function ffGet(gx,gy){const key=gx*10000+gy;let f=FF.get(key);if(f)return f;if(ffBudget<=0)return null;ffBudget--;const N=WGW*WGH,dist=new Uint16Array(N).fill(65535);if(!FFq||FFq.length<N)FFq=new Int32Array(N);const q=FFq;let h=0,t=0;
  const seed=(i,j)=>{if(i<0||j<0||i>=WGW||j>=WGH)return;const k=j*WGW+i;if(WG[k]||dist[k]!=65535)return;dist[k]=0;q[t++]=k};
  seed(gx,gy);for(let r=1;r<=12&&!t;r++)for(let j=gy-r;j<=gy+r;j++)for(let i=gx-r;i<=gx+r;i++)if(Math.max(Math.abs(i-gx),Math.abs(j-gy))==r)seed(i,j);
  while(h<t){const k=q[h++],i=k%WGW,j=(k/WGW)|0,d=dist[k]+1;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=WGW||nj>=WGH)continue;const nk=nj*WGW+ni;if(WG[nk]||dist[nk]!=65535)continue;if(di&&dj&&(WG[j*WGW+ni]||WG[nj*WGW+i]))continue;dist[nk]=d;q[t++]=nk}}
@@ -1284,15 +1284,22 @@ function shoreNear(x,y){const k=Math.round(x/6)*100000+Math.round(y/6);let v=SHN
  for(let r=8;r<=600;r+=8){let f=0;for(let a=0;a<20;a++){const px=x+Math.cos(a*.31416)*r,py=y+Math.sin(a*.31416)*r;if(px>30&&py>30&&px<WW-30&&py<WH-30&&!waterNear(px,py,14,true)&&!wHit(px,py)){v=[px,py];f=1;break}}if(f)break}
  if(SHN.size>600)SHN.clear();SHN.set(k,v);return v}
 /* but inaccessible : point atteignable le plus proche (flood fill depuis l'unité, mis en cache) */
-var RNC=new Map();
-function reachNear(u,gx,gy){if(!WG)return null;const ci=Math.max(0,Math.min(WGW-1,Math.round(u.x/20))),cj=Math.max(0,Math.min(WGH-1,Math.round(u.y/20))),gi=Math.round(gx/20),gj=Math.round(gy/20),key=WGv+':'+ci+','+cj+','+gi+','+gj;
- if(RNC.has(key))return RNC.get(key);if(ffBudget<=0)return null;ffBudget--;
+var RNC=new Map(),RNID=null,RNL=[],RNIDv=-1;
+function reachNear(u,gx,gy){if(!WG)return null;const N=WGW*WGH,ci=Math.max(0,Math.min(WGW-1,Math.round(u.x/20))),cj=Math.max(0,Math.min(WGH-1,Math.round(u.y/20))),gi=Math.round(gx/20),gj=Math.round(gy/20);
+ /* le point atteignable le plus proche du but ne dépend que de la zone connectée où se trouve l'unité : chaque zone est repérée une fois (identifiant et liste de cases), puis chaque nouveau but n'est qu'un balayage de cette liste */
+ if(!RNID||RNID.length!==N||RNIDv!==WGv){RNID=new Int32Array(N);RNL=[0];RNIDv=WGv;RNC.clear()}
  let si=-1,sj=-1,bd=1e9;for(let rr=0;rr<=3&&si<0;rr++)for(let j=cj-rr;j<=cj+rr;j++)for(let i=ci-rr;i<=ci+rr;i++){if(i<0||j<0||i>=WGW||j>=WGH||WG[j*WGW+i])continue;const d=Math.hypot(i-ci,j-cj);if(d<bd){bd=d;si=i;sj=j}}
- let res=null;if(si>=0){const seen=new Uint8Array(WGW*WGH),q=[sj*WGW+si];seen[q[0]]=1;let best=q[0],bdist=Math.hypot(si*20-gx,sj*20-gy);
-  for(let h=0;h<q.length;h++){const k=q[h],i=k%WGW,j=(k-i)/WGW,d=Math.hypot(i*20-gx,j*20-gy);if(d<bdist){bdist=d;best=k}
-   for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=WGW||b>=WGH||seen[b*WGW+a]||WG[b*WGW+a])continue;seen[b*WGW+a]=1;q.push(b*WGW+a)}}
-  const bi=best%WGW,bj=(best-bi)/WGW;if(Math.hypot(u.x-gx,u.y-gy)-bdist>30)res=[bi*20,bj*20]}
- if(RNC.size>120)RNC.clear();RNC.set(key,res);return res}
+ if(si<0)return null;
+ const fin=b=>b&&Math.hypot(u.x-gx,u.y-gy)-b[1]>30?[b[0]%WGW*20,((b[0]/WGW)|0)*20]:null;
+ let cid=RNID[sj*WGW+si];
+ if(cid){const kk=cid+':'+gi+','+gj,c=RNC.get(kk);if(c!==undefined)return fin(c)}
+ if(ffBudget<=0)return null;ffBudget--;
+ if(!cid){cid=RNL.length;const q=[sj*WGW+si];RNID[q[0]]=cid;for(let h=0;h<q.length;h++){const k=q[h],i=k%WGW,j=(k-i)/WGW;
+   if(i+1<WGW){const n=k+1;if(!RNID[n]&&!WG[n]){RNID[n]=cid;q.push(n)}}if(i>0){const n=k-1;if(!RNID[n]&&!WG[n]){RNID[n]=cid;q.push(n)}}
+   if(j+1<WGH){const n=k+WGW;if(!RNID[n]&&!WG[n]){RNID[n]=cid;q.push(n)}}if(j>0){const n=k-WGW;if(!RNID[n]&&!WG[n]){RNID[n]=cid;q.push(n)}}}
+  RNL.push(Int32Array.from(q))}
+ const L=RNL[cid];let best=L[0],bb=1e18;for(let n=0;n<L.length;n++){const k=L[n],i=k%WGW,dx=i*20-gx,dy=((k-i)/WGW)*20-gy,d=dx*dx+dy*dy;if(d<bb){bb=d;best=k}}
+ const c=[best,Math.sqrt(bb)];if(RNC.size>400)RNC.clear();RNC.set(cid+':'+gi+','+gj,c);return fin(c)}
 function step(u,x,y,dt){x=Math.max(8,Math.min(WW-8,x));y=Math.max(8,Math.min(WH-8,y));if(WT&&wd(x,y)==1){const q=shoreNear(x,y);x=q[0];y=q[1]}
  if(WGc){let w;const gk=Math.round(x/20)*10000+Math.round(y/20);
   if(u.altK===gk&&NT<u.altT){x=u.ax;y=u.ay;w=navTo(u,x,y);u.wf=1}
@@ -1749,14 +1756,20 @@ function tick(dt){
 const VISK=1.5625;/* tous les champs de vision : +25 % (v1.6), puis encore +25 % (v1.10) : 1,25 × 1,25 */ const vrU=u=>VISK*(BAL.vis[u.k]||BAL.vis.def)*(u.k=='a'||u.k=='j'||u.k=='u'?1+BAL.rsVis*rsL(u.team,'fp'):1),vrB=b=>VISK*(b.k=='w'||b.k=='q'?BAL.vis.bW:b.k=='h'?BAL.vis.bH*(1+BAL.rsVis*rsL(b.team,'fp')):b.k=='t'?BAL.vis.bT*(1+BAL.rsVis*rsL(b.team,'fp')):BAL.vis.bDef);
 /* vision : les arbres bloquent la vue des unités au sol et des petits bâtiments (rayons lancés depuis l'unité) ; forts, châteaux, tours et dragons voient par-dessus */
 var TG=null,TGn=-1,TGt=-9;
-function tgBuild(){TG=new Array(FW*FH);for(const r of R){if(r.k!='t'||r.amt<=0)continue;const tr=r.v==6?16:11,c0=Math.max(0,(r.x-tr)/G|0),c1=Math.min(FW-1,(r.x+tr)/G|0),r0=Math.max(0,(r.y-tr)/G|0),r1=Math.min(FH-1,(r.y+tr)/G|0);r._tr=tr;for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++){const i=cy*FW+cx;(TG[i]||(TG[i]=[])).push(r)}}TGn=R.length;TGt=clock}
+var LOSC=new Map(),LOSS=null,LOSk=0,TGs=-1;
+function tgBuild(){TG=new Array(FW*FH);let nt=0,sg=0;for(const r of R){if(r.k!='t'||r.amt<=0)continue;nt++;sg+=r.x*3+r.y;const tr=r.v==6?16:11,c0=Math.max(0,(r.x-tr)/G|0),c1=Math.min(FW-1,(r.x+tr)/G|0),r0=Math.max(0,(r.y-tr)/G|0),r1=Math.min(FH-1,(r.y+tr)/G|0);r._tr=tr;for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++){const i=cy*FW+cx;(TG[i]||(TG[i]=[])).push(r)}}TGn=R.length;TGt=clock;const sg2=nt*1e7+Math.round(sg);if(sg2!==TGs){TGs=sg2;LOSC.clear()}}
 function markLOS(x,y,r){if(!TG||R.length!==TGn||clock<TGt||clock-TGt>1.5)tgBuild();
+ /* les résultats sont mis en cache (position arrondie à une demi-case, rayon à 4 px) : une unité qui ne bouge pas ne relance pas ses rayons */
+ const hg=G*.5,qx=Math.round(x/hg),qy=Math.round(y/hg),rb=Math.round(r/4),key=(qy*4096+qx)*128+rb;let L=LOSC.get(key);
+ if(!L){if(LOSC.size>8000)LOSC.clear();L=losCalc(Math.max(0,Math.min(WW-1,qx*hg)),Math.max(0,Math.min(WH-1,qy*hg)),rb*4);LOSC.set(key,L)}
+ for(let n=0;n<L.length;n++){const i=L[n];vs[i]=1;sn[i]=1;ex[i]=1}}
+function losCalc(x,y,r){if(!LOSS||LOSS.length!==FW*FH){LOSS=new Int32Array(FW*FH)}const stp=++LOSk,out=[];
  const nr=Math.max(28,Math.ceil(6.2832*r/(G*.8))),st=G*.4,hv=HGA?hgt(x,y):0;let hp0=hv;
- for(let k=0;k<nr;k++){const a=k/nr*6.2832,dx=Math.cos(a),dy=Math.sin(a);
-  /* relief : monter coûte de la portée (et une falaise coupe la vue au bord), descendre en rend */
-  for(let d=0,acc=0;acc<=r;d+=st){const px=x+dx*d,py=y+dy*d,cx=px/G|0,cy=py/G|0;if(px<0||py<0||cx>=FW||cy>=FH)break;const i=cy*FW+cx;vs[i]=1;sn[i]=1;ex[i]=1;
+ for(let k=0;k<nr;k++){const a=k/nr*6.2832,dx=Math.cos(a),dy=Math.sin(a);hp0=hv;
+  for(let d=0,acc=0;acc<=r;d+=st){const px=x+dx*d,py=y+dy*d,cx=px/G|0,cy=py/G|0;if(px<0||py<0||cx>=FW||cy>=FH)break;const i=cy*FW+cx;if(LOSS[i]!==stp){LOSS[i]=stp;out.push(i)}
    if(HGA){const hc=hgt(px,py),dh=hc-hv;if(d>20&&hc-hp0>=1.1)break;hp0=hc;acc+=dh>0?st*(1+.55*dh):st*(1-.1*Math.min(3,-dh))}else acc+=st;
-   if(d>26&&!(HGA&&hv-hgt(px,py)>=1)){/* en hauteur (au moins une marche au-dessus du terrain), on voit par-dessus la forêt */const t=TG[i];if(t){let hit=0;for(const q of t){const ex2=px-q.x,ey2=py-q.y;if(ex2*ex2+ey2*ey2<q._tr*q._tr){hit=1;break}}if(hit)break}}}}}
+   if(d>26&&!(HGA&&hv-hgt(px,py)>=1)){const t=TG[i];if(t){let hit=0;for(const q of t){const ex2=px-q.x,ey2=py-q.y;if(ex2*ex2+ey2*ey2<q._tr*q._tr){hit=1;break}}if(hit)break}}}}
+ return Int32Array.from(out)}
 var FGv=-9,FGk=0;/* la vision (rayons, la partie coûteuse) est recalculée dix fois par seconde au plus ; le fondu du brouillard, lui, reste fluide */
 function fog(){const FGs=FGk&&clock>=FGv&&clock-FGv<.1&&vsR&&vsR.length==vs.length;FGk=1;if(FGs)vs.set(vsR);else{FGv=clock;vs.fill(0);
  const mark=(x,y,r)=>{const c0=x/G|0,r0=y/G|0,n=Math.ceil(r/G);for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const cx=c0+i,cy=r0+j;if(cx<0||cy<0||cx>=FW||cy>=FH||i*i+j*j>n*n)continue;vs[cy*FW+cx]=1;sn[cy*FW+cx]=1;ex[cy*FW+cx]=1}};
@@ -1767,14 +1780,19 @@ function fog(){const FGs=FGk&&clock>=FGv&&clock-FGv<.1&&vsR&&vsR.length==vs.leng
  if(!vsR||vsR.length!=vs.length)vsR=new Uint8Array(vs.length);vsR.set(vs);}/* vision réelle, utilisée par les tirs à distance */
  if(FOGOFF){if(!exSave||exSave.length!=sn.length){exSave=sn.slice();exS2=ex.slice()}for(let i=0;i<vs.length;i++){exSave[i]|=vsR[i];exS2[i]|=vsR[i]}vs.fill(1);sn.fill(1);ex.fill(1)}
  const d=fi.data,NC=FW*FH;if(!FGt||FGt.length!=NC){FGt=new Float32Array(NC);FGb=new Float32Array(NC);FGa=new Float32Array(NC);FGi=1}
+ if(!FGq||FGq.length!=NC||FGrc.length!=FH){FGq=new Float32Array(NC);FGrc=new Uint8Array(FH);FGra=new Uint8Array(FH);FGi=1}
+ const full=FGi;FGq.set(FGt);
  for(let i=0;i<NC;i++)FGt[i]=vs[i]?0:CFG.known?(sn[i]?105:205):(ex[i]?105:255);
+ /* seules les lignes dont la cible a changé (ou dont le fondu n'est pas fini) sont recalculées, et seule cette bande est renvoyée au canevas */
+ for(let y=0;y<FH;y++){let c=full?1:0;if(!c){const o=y*FW;for(let x=0;x<FW;x++)if(FGt[o+x]!==FGq[o+x]){c=1;break}}FGrc[y]=c}
  /* fondu : la cible est adoucie (flou 3×3) pour que les bords du brouillard soient ronds, puis chaque case glisse vers sa cible en ~0,3 s au lieu d'apparaître ou disparaître d'un coup */
- {const nw=performance.now(),k=FGi?1:Math.min(1,Math.max(0,(nw-FGn)/1000)*7);FGn=nw;FGi=0;
-  for(let y=0;y<FH;y++){const y0=y?y-1:0,y1=y<FH-1?y+1:y;for(let x=0;x<FW;x++){const x0=x?x-1:0,x1=x<FW-1?x+1:x;
+ let ya=FH,yb=-1;{const nw=performance.now(),k=FGi?1:Math.min(1,Math.max(0,(nw-FGn)/1000)*7);FGn=nw;FGi=0;
+  for(let y=0;y<FH;y++){if(!(FGra[y]||FGrc[y]||(y&&FGrc[y-1])||(y<FH-1&&FGrc[y+1])))continue;let act=0;const y0=y?y-1:0,y1=y<FH-1?y+1:y;for(let x=0;x<FW;x++){const x0=x?x-1:0,x1=x<FW-1?x+1:x;
    const v=(FGt[y0*FW+x0]+2*FGt[y0*FW+x]+FGt[y0*FW+x1]+2*FGt[y*FW+x0]+4*FGt[y*FW+x]+2*FGt[y*FW+x1]+FGt[y1*FW+x0]+2*FGt[y1*FW+x]+FGt[y1*FW+x1])/16,i=y*FW+x;
    /* une case visible reste vraiment dégagée (pas de voile dû au flou) */
-   const tv=vs[i]?Math.min(v,FGt[i]+14):v;FGa[i]+=(tv-FGa[i])*k;if(Math.abs(tv-FGa[i])<.6)FGa[i]=tv;d[i*4+3]=FGa[i]}}}
- /*fin fondu*//* carte inconnue : noir complet hors des zones vues ; carte déjà explorée : les endroits où l'on est allé sont plus clairs que le reste */fx.putImageData(fi,0,0);fpUpd();ghUpd()}
+   const tv=vs[i]?Math.min(v,FGt[i]+14):v;FGa[i]+=(tv-FGa[i])*k;if(Math.abs(tv-FGa[i])<.6)FGa[i]=tv;else act=1;d[i*4+3]=FGa[i]}
+   FGra[y]=act;if(y<ya)ya=y;yb=y}}
+ /*fin fondu*//* carte inconnue : noir complet hors des zones vues ; carte déjà explorée : les endroits où l'on est allé sont plus clairs que le reste */if(yb>=ya)fx.putImageData(fi,0,0,0,ya,FW,yb-ya+1);fpUpd();ghUpd()}
 /* ===== mémoire du brouillard : hors de vue, un bâtiment ennemi (ou une ressource) est dessiné tel qu'il était la dernière fois qu'on l'a vu ===== */
 const GH=new Map(),RGH=new Set();let ghSn=null,ghT=0;
 const visR=e=>vsR[cell(e.x,e.y)],ghv=e=>FOGOFF||vis(e)||GH.has(e);
@@ -3771,6 +3789,7 @@ const DEVNOTES=[
   '<b>Famine (production)</b> : au niveau 2, la production d\'unités n\'est plus arrêtée mais ralentie de 95 % (réglage famProd2 dans BAL). L\'IA suit la même règle.',
   '<b>Famine</b> : la perte de points de vie en famine (niveau 2) est deux fois plus lente (0,2 PV par seconde au lieu de 0,4).',
   '<b>Raccourci de la ferme</b> : la ferme se construit maintenant avec la touche F (avant : N). Quand la sélection contient des unités militaires, F reste l\'attaque-déplacement ; avec seulement des ouvriers, F construit une ferme et le bouton d\'attaque-déplacement n\'affiche plus (F).',
+  '<b>Fluidité (grandes cartes)</b> : le calcul de la vision (rayons de chaque unité) est mis en cache pour les unités immobiles, le brouillard ne recalcule que les lignes qui changent, les distances sont calculées plus vite et les champs de déplacement réutilisent leur mémoire. Le rapport `perf` montrait surtout du temps de simulation sur une carte de 7550 px.',
   '<b>Panneaux du bas</b> : le panneau d\'infos et le panneau d\'actions apparaissent et disparaissent maintenant en même temps quand la sélection change (l\'infos avait jusqu\'à 0,14 s de retard).',
   '<b>Chariots de commerce</b> : ils ne sont plus sélectionnés avec « Armée » (touche ,), et le cadre de sélection les traite comme des ouvriers (exclus quand il contient des militaires, si l\'option est active).',
   '<b>Ralliement des chariots</b> : les marchés ont leur propre bouton « Ralliement chariots » (R ; U avec une sélection mélangée), indépendant du point de ralliement militaire, qui ne concerne plus les marchés. Le bouton militaire s\'appelle maintenant « Point de ralliement militaire ».',
