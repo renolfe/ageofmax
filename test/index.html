@@ -2573,6 +2573,7 @@ function mkBG(sd0){BG=document.createElement('canvas');/* grandes cartes : le te
  for(let i=0,N=Math.round(70*ar);i<N;i++){const x=rnd()*WW,y=rnd()*WH,[D,S,L,Dr]=zone(x,y);if(D>.2)continue;g.fillStyle=['#f4e04d','#fff','#e86a8a'][i%3];g.beginPath();g.arc(x,y,1.4,0,7);g.fill()}
  drawWater(g,1,false);if(RLF){stg('fond:falaises');drawCliffs(g,rnd);stg('fond:déformation du sol');if(HGA)bakeWarp();stg('fond:fait')}}
 function sh(x,y,rx,ry){X.fillStyle='rgba(0,0,0,.25)';X.beginPath();X.ellipse(x,y,rx,ry,0,0,7);X.fill()}
+const LP=(x,y)=>{const l=ISO?lfs(x,y):0;return[x-l,y-l]};/* point soulevé par le relief : pour les traits tracés à plat qui doivent rejoindre un drapeau ou une unité */
 function flag(x,y,c){if(ISO){X.save();upr(x,y);flagB(x,y,c);X.restore()}else flagB(x,y,c)}function flagB(x,y,c){X.strokeStyle='#4a3520';X.lineWidth=1.5;X.beginPath();X.moveTo(x,y);X.lineTo(x,y-16);X.stroke();X.fillStyle=c;X.beginPath();X.moveTo(x,y-16);X.lineTo(x+11+Math.sin(clock*4)*2,y-12);X.lineTo(x,y-8);X.fill()}
 function drawDmg(b,dm){if(dm<.08)return;const x=b.x,y=b.y,r=b.r,t=performance.now()/1000;let sd=((b.x*73856093)^(b.y*19349663))>>>0;const rn=()=>(sd=(sd*1664525+1013904223)>>>0)/4294967296;
  /* suie : taches de brûlure douces au pied du bâtiment */
@@ -3719,6 +3720,7 @@ const DEVNOTES=[
   '<b>Manque de nourriture</b> : un message « Manque de nourriture niveau 1 » (ou 2) s’affiche en haut à gauche de la carte tant que la famine dure.',
   '<b>Nourriture de départ</b> : 12 au lieu de 10.',
   '<b>Bord de carte</b> : les collines s’aplatissent près du bord de la carte, ce qui supprime la bande de texture déformée qui y apparaissait.',
+  '<b>Relief</b> : les traits de rassemblement, d’ordres en file et de patrouille suivent la hauteur du terrain et rejoignent bien les drapeaux.',
   '<b>Mines</b> : la plus petite mine (500) est dessinée environ 30 % plus grosse.',
   '<b>Arbres</b> : le dessin des arbres et des mines mémorise son image et sa position : beaucoup moins de calculs par image quand il y a des milliers d’arbres à l’écran (dézoom).',
   '<b>Zoom</b> : pendant un zoom, les arbres et mines sont dessinés directement depuis la feuille de sprites (pas de nouvelles images en mémoire graphique) ; les images réduites sont recréées dès que le zoom s’arrête, 30 au maximum par image.',
@@ -4944,10 +4946,10 @@ function draw(){ZTB=0;ZTN=0;ZR2F=zsR2();{const nw=performance.now();if(Math.abs(
    if(isB){const f=fp(e),r=bRgD(e);X.roundRect(e.x-f[0]-r,e.y+f[1]-r,2*f[0]+2*r,f[2]-f[1]+2*r,r)}else X.arc(e.x,e.y,e.rg,0,6.2832);
    X.stroke();X.restore()}
   if(any){X.setLineDash([]);X.restore()}}
- for(const u of sel){const po=u.o&&(u.o.k=='pat'?u.o:u.o.pat);if(po){X.save();X.strokeStyle='#5ac8ff';X.fillStyle='#5ac8ff';X.lineWidth=1.3;X.setLineDash([3,5]);X.beginPath();X.moveTo(po.ax,po.ay);X.lineTo(po.bx,po.by);X.stroke();X.setLineDash([]);X.beginPath();X.arc(po.ax,po.ay,3,0,7);X.arc(po.bx,po.by,3,0,7);X.fill();X.restore()}}
- for(const u of sel)if(u.oq&&u.oq.length){let px=u.x,py=u.y;X.lineWidth=1.3;X.setLineDash([5,4]);for(const o of [u.o,...u.oq]){if(!o)continue;const tx=o.t?o.t.x:o.x,ty=o.t?o.t.y:o.y;if(tx==null)continue;const hot=o.k=='atk'||o.k=='am'||o.k=='ag';X.strokeStyle=hot?'#ff6a5a':'#7CFC8A';X.beginPath();X.moveTo(px,py);X.lineTo(tx,ty);X.stroke();X.setLineDash([]);X.fillStyle=hot?'#ff6a5a':'#7CFC8A';X.beginPath();X.arc(tx,ty,3,0,7);X.fill();X.setLineDash([5,4]);px=tx;py=ty}X.setLineDash([])}
+ for(const u of sel){const po=u.o&&(u.o.k=='pat'?u.o:u.o.pat);if(po){X.save();X.strokeStyle='#5ac8ff';X.fillStyle='#5ac8ff';X.lineWidth=1.3;X.setLineDash([3,5]);X.beginPath();{const pa=LP(po.ax,po.ay),pb=LP(po.bx,po.by);X.moveTo(pa[0],pa[1]);X.lineTo(pb[0],pb[1]);X.stroke();X.setLineDash([]);X.beginPath();X.arc(pa[0],pa[1],3,0,7);X.arc(pb[0],pb[1],3,0,7);X.fill()}X.restore()}}
+ for(const u of sel)if(u.oq&&u.oq.length){let[px,py]=LP(u.x,u.y);X.lineWidth=1.3;X.setLineDash([5,4]);for(const o of [u.o,...u.oq]){if(!o)continue;let tx=o.t?o.t.x:o.x,ty=o.t?o.t.y:o.y;if(tx==null)continue;[tx,ty]=LP(tx,ty);const hot=o.k=='atk'||o.k=='am'||o.k=='ag';X.strokeStyle=hot?'#ff6a5a':'#7CFC8A';X.beginPath();X.moveTo(px,py);X.lineTo(tx,ty);X.stroke();X.setLineDash([]);X.fillStyle=hot?'#ff6a5a':'#7CFC8A';X.beginPath();X.arc(tx,ty,3,0,7);X.fill();X.setLineDash([5,4]);px=tx;py=ty}X.setLineDash([])}
  if(MOB&&rmode)flag(mouse.x,mouse.y,'#7CFC8A');
- for(const sb of (selBs.length?selBs:[selB]))if(sb&&sb.rally){const r0=sb.rally,ro=ISO&&r0.res&&r0.res.k=='t'&&R.includes(r0.res)?(r0.res.v==6?9:19)*(r0.res.s||1)*1.233:0,r={x:r0.x-ro,y:r0.y-ro};/* sur un arbre : le repère est au milieu de l'arbre (la cime), pas au pied */X.setLineDash([6,5]);X.strokeStyle='#7CFC8A';X.lineWidth=1.5;X.beginPath();X.moveTo(sb.x,sb.y);X.lineTo(r.x,r.y);X.stroke();X.setLineDash([]);flag(r.x,r.y,'#7CFC8A')}
+ for(const sb of (selBs.length?selBs:[selB]))if(sb&&sb.rally){const r0=sb.rally,ro=ISO&&r0.res&&r0.res.k=='t'&&R.includes(r0.res)?(r0.res.v==6?9:19)*(r0.res.s||1)*1.233:0,r={x:r0.x-ro,y:r0.y-ro};/* sur un arbre : le repère est au milieu de l'arbre (la cime), pas au pied */X.setLineDash([6,5]);X.strokeStyle='#7CFC8A';X.lineWidth=1.5;{const a0=LP(sb.x,sb.y),a1=LP(r.x,r.y);X.beginPath();X.moveTo(a0[0],a0[1]);X.lineTo(a1[0],a1[1]);X.stroke()}X.setLineDash([]);flag(r.x,r.y,'#7CFC8A')}
 
  if(MOB&&repmode){X.strokeStyle='#ffb347';X.lineWidth=2;X.beginPath();X.arc(mouse.x,mouse.y,12,0,7);X.moveTo(mouse.x-7,mouse.y+7);X.lineTo(mouse.x+7,mouse.y-7);X.moveTo(mouse.x+2,mouse.y-8);X.lineTo(mouse.x+8,mouse.y-2);X.stroke()}
  for(const u of sel)if(u.o&&u.o.k=='ag'){X.strokeStyle='rgba(255,140,40,.75)';X.lineWidth=1.3;X.setLineDash([3,4]);X.save();upr(u.o.x,u.o.y);X.beginPath();X.ellipse(u.o.x,u.o.y,SPR,SPR*.6,0,0,7);X.stroke();X.restore();X.setLineDash([])}
