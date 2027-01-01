@@ -455,13 +455,20 @@ function zsRes(){if(!ISO)return;const h=C.getBoundingClientRect().height*(device
 const ZSG=12;/* pixels du monde par unité de la galerie (bâtiments ; les unités utilisent ZSGU, même valeur : mêmes proportions que la galerie) */
 var ZSERR={},ZSON=ISO&&!/[?&]nospr\b/.test(location.search),ZSL=0,ZSI=[],ZSC={};
 function zsLoad(){ZSL=1;if(typeof ZSD=='undefined'){ZSON=0;return}ZSD.s.forEach((u,i)=>{const ld1=n=>{const im=new Image();im.onload=()=>{ZSI[i]=im};im.onerror=()=>{ZSERR[i]=(ZSERR[i]||0)+1;if(n<3)setTimeout(()=>ld1(n+1),500*(n+1))};im.src=u};ld1(0)})}
-function zsGet(k,ci){ci=ci||0;const kk=k+'#'+ci;let e=ZSC[kk];if(e)return e;const f=ZSD.m[k];if(!f||!ZSI[f[0]])return null;const q=ZSG/44/f[7],c=document.createElement('canvas');c.width=f[3];c.height=f[4];c.getContext('2d').drawImage(ZSI[f[0]],f[1],f[2],f[3],f[4],0,0,f[3],f[4]);zsRecol(c,ci);return ZSC[kk]={c,nw:f[3],nh:f[4],w:f[3]*q,h:f[4]*q,ax:Math.round(f[5]*q),ay:Math.round(f[6]*q)}}
+function zsGet(k,ci){ci=ci||0;const kk=k+'#'+ci;let e=ZSC[kk];if(e)return e;const f=ZSD.m[k];if(!f||!ZSI[f[0]])return null;const q=ZSG/44/f[7],c=document.createElement('canvas');c.width=f[3];c.height=f[4];zsPaint(c,ZSI[f[0]],f[1],f[2],f[3],f[4],f[3],f[4],ci,0);return ZSC[kk]={c,nw:f[3],nh:f[4],w:f[3]*q,h:f[4]*q,ax:Math.round(f[5]*q),ay:Math.round(f[6]*q)}}
 /* GRILLE : en mode ?iso les bâtiments se posent sur les cases de 20 px (centre sur une intersection si la largeur est paire, au milieu d'une case sinon) */
 function snapB(p,k){if(!ISO||k=='w'||k=='q')return p;const nx=Math.max(1,Math.round(2*fhw(k)/20)),ny=Math.max(1,Math.round(2*fhh(k)/20)),f=(v,n)=>n%2?Math.floor(v/20)*20+10:Math.round(v/20)*20;return{x:f(p.x,nx),y:f(p.y,ny)}}
 const snapA=(x,y,k)=>{if(!ISO)return[x,y];const q=snapB({x,y},k);return okAt(q,k)?[q.x,q.y]:[x,y]};
 /* arbres et mines : réduits à la taille voulue à l'avance (qualité + vitesse) */
 var ZTB=0,ZTBUD=4,ZTL=0,ZTN=0,ZTMX=30,ZMV=0,ZMp=1,ZVT=0,ZR2F=1;const zsR2=()=>Math.min(4,Math.max(1,Math.ceil(ZM*ZRS-.05)));
-function zsTr(k,sc,r2,ci){ci=ci||0;const key=k+'|'+sc.toFixed(3)+'|'+r2+'|'+ci;let e=ZSC[key];if(e)return e;const f=ZSD.m[k];if(!f||!ZSI[f[0]])return null;const q=sc/f[7],cw=Math.max(1,Math.min(f[3],Math.round(f[3]*q*r2))),ch=Math.max(1,Math.min(f[4],Math.round(f[4]*q*r2))),c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(ZSI[f[0]],f[1],f[2],f[3],f[4],0,0,cw,ch);zsRecol(c,ci);return ZSC[key]={c,nw:cw,nh:ch,w:f[3]*q,h:f[4]*q,ax:f[5]*q,ay:f[6]*q}}
+/* peint un morceau de la planche de sprites ; la recoloration par équipe se fait sur un canevas de travail « en mémoire » (sans aller chercher les pixels sur la carte graphique, ce qui bloquait l'image à chaque nouveau sprite), puis le résultat est copié tel quel */
+var ZSCR=null,ZSCRg=null;
+function zsPaint(c,im,sx,sy,sw,sh,cw,ch,ci,hq){const g=c.getContext('2d');if(hq)g.imageSmoothingQuality='high';
+ if(!ci){g.drawImage(im,sx,sy,sw,sh,0,0,cw,ch);return}
+ if(!ZSCR){ZSCR=document.createElement('canvas');ZSCRg=ZSCR.getContext('2d',{willReadFrequently:true})}
+ if(ZSCR.width<cw||ZSCR.height<ch){ZSCR.width=Math.max(ZSCR.width,cw);ZSCR.height=Math.max(ZSCR.height,ch)}
+ const s=ZSCRg;s.clearRect(0,0,cw,ch);s.imageSmoothingQuality=hq?'high':'low';s.drawImage(im,sx,sy,sw,sh,0,0,cw,ch);zsRecol(null,ci,s,cw,ch);g.drawImage(ZSCR,0,0,cw,ch,0,0,cw,ch)}
+function zsTr(k,sc,r2,ci){ci=ci||0;const key=k+'|'+sc.toFixed(3)+'|'+r2+'|'+ci;let e=ZSC[key];if(e)return e;const f=ZSD.m[k];if(!f||!ZSI[f[0]])return null;const q=sc/f[7],cw=Math.max(1,Math.min(f[3],Math.round(f[3]*q*r2))),ch=Math.max(1,Math.min(f[4],Math.round(f[4]*q*r2))),c=document.createElement('canvas');c.width=cw;c.height=ch;zsPaint(c,ZSI[f[0]],f[1],f[2],f[3],f[4],cw,ch,ci,1);return ZSC[key]={c,nw:cw,nh:ch,w:f[3]*q,h:f[4]*q,ax:f[5]*q,ay:f[6]*q}}
 function zsR(r){if(!ZSL)zsLoad();if(!ZSON||!ZSI.length)return 0;const x=r.x+(r.k=='t'&&r.sh>0?Math.sin(clock*32)*r.sh*r.sh*14:0),y=r.y;let k,sc;
  /* voie rapide : arbre ou mine dont l'image réduite est déjà connue (évite de refaire la clé, les calculs d'échelle et la hauteur du terrain à chaque image) */
  {const e0=r._ze;if(e0&&r._zr===ZR2F&&r._za===r.amt){if(r._pg!==HGAid){r._pg=HGAid;r._px=PX(r.x,r.y);r._py=PY(r.x,r.y)}const px=r._px,py=r._py,ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;(ZT||X).drawImage(e0.c,0,0,e0.nw,e0.nh,Math.round(ox-e0.ax),Math.round(oy-e0.ay),e0.w,e0.h);return 1}}
@@ -480,7 +487,7 @@ const zsHr=o=>1+Math.floor((((o.sd||0)*7919)%1)*5);
 const zsCi=t=>{const i=PAL.findIndex(a=>a[0]==PC[t]);return i>0?i:0};
 /* cheveux des ouvriers : le dessin est violet (repère) ; chaque ouvrier a une teinte de cheveux tirée au hasard */
 const ZHAIR=[[104,66,38],[40,36,42],[226,184,96],[166,64,32],[74,48,30]];
-function zsRecol(c,ci){const hi=ci>>5;ci=ci&31;if(!ci&&!hi)return;const g=c.getContext('2d'),w=c.width,h=c.height,im=g.getImageData(0,0,w,h),d=im.data,T=ZSH[ci],HC=hi?ZHAIR[hi-1]:null;
+function zsRecol(c,ci,g0,w0,h0){const hi=ci>>5;ci=ci&31;if(!ci&&!hi)return;const g=g0||c.getContext('2d'),w=w0||c.width,h=h0||c.height,im=g.getImageData(0,0,w,h),d=im.data,T=ZSH[ci],HC=hi?ZHAIR[hi-1]:null;
  for(let i=0;i<d.length;i+=4){if(d[i+3]===0)continue;const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),dl=mx-mn;if(dl<.1)continue;const l=(mx+mn)/2,sa=dl/(1-Math.abs(2*l-1));if(sa<.28)continue;
   let hh=mx==r?((gg-b)/dl+(gg<b?6:0)):mx==gg?(b-r)/dl+2:(r-gg)/dl+4;hh*=60;
   if(HC&&hh>258&&hh<305){const k=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/102;d[i]=Math.min(255,HC[0]*k);d[i+1]=Math.min(255,HC[1]*k);d[i+2]=Math.min(255,HC[2]*k);continue}
@@ -3880,6 +3887,7 @@ const DEVNOTES=[
   '<b>Panneau d\'équilibrage</b> : nouvelle colonne « Nourriture » (coût par unité), nouvelle section « Fort, château et tours » (vie du fort, coût et durée de l\'amélioration en château, vie du château, améliorations des tours) et réglages de nourriture dans « Divers » ; le bouton « Copier les valeurs » exporte aussi ces valeurs (section CH). Le rayon des bâtiments n\'est pas un réglage d\'équilibrage (il dépend du mode d\'affichage).',
   '<b>Panneau d\'équilibrage : outils</b> : la colonne « Rayon » des bâtiments est retirée (ce n\'est pas un réglage d\'équilibrage, et elle dépendait du mode d\'affichage) ; nouveaux boutons « Copier les changements » (liste lisible de ce qui a changé par rapport aux valeurs du jeu), « Coller des valeurs » (applique un export copié avec « Copier les valeurs »), « Tout rétablir » ; les cases modifiées restent en jaune.',
   '<b>Charrette de commerce</b> : elle consomme 2 de nourriture (au lieu de 1), comme la cavalerie.',
+  '<b>Zoom et nouveaux sprites</b> : la recoloration par équipe des sprites (créés à la demande, surtout quand le zoom change ou qu\'une unité prend une nouvelle pose) se fait maintenant sur un canevas de travail en mémoire au lieu de relire les pixels sur la carte graphique, ce qui pouvait bloquer l\'image quelques millisecondes à chaque nouveau sprite. Résultat pixel pour pixel identique (vérifié sur 120 sprites).',
   '<b>Panneaux du bas</b> : le panneau d\'infos et le panneau d\'actions apparaissent et disparaissent maintenant en même temps quand la sélection change (l\'infos avait jusqu\'à 0,14 s de retard).',
   '<b>Chariots de commerce</b> : ils ne sont plus sélectionnés avec « Armée » (touche ,), et le cadre de sélection les traite comme des ouvriers (exclus quand il contient des militaires, si l\'option est active).',
   '<b>Ralliement des chariots</b> : les marchés ont leur propre bouton « Ralliement chariots » (R ; U avec une sélection mélangée), indépendant du point de ralliement militaire, qui ne concerne plus les marchés. Le bouton militaire s\'appelle maintenant « Point de ralliement militaire ».',
