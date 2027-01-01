@@ -1448,6 +1448,9 @@ function upd(u,dt){if(u.k=='y'){clericUpd(u,dt);return}if(u.k=='b'){bearUpd(u,dt
  else if(o.k=='ag'){const dg=Math.hypot(o.x-u.x,o.y-u.y);if(dg<BAL.catMin)backOff(u,o.x,o.y,dt);else if(dg>u.rg-4)step(u,o.x,o.y,dt);else{face(u,o.x,o.y);if(u.cd<=0&&xTurn(u,{x:o.x,y:o.y},dt)){u.cd=T[u.k].cd;u.sm=u.sw=.7;snd('cat',u.x,u.y);lob(u,null,o.x,o.y,1)}}}
  else if(o.k=='pat'){const f=u.k!='w'&&u.k!='e'&&foe(u,ar);if(f)u.o={k:'atk',t:f,pat:o};else if(step(u,o.to?o.bx:o.ax,o.to?o.by:o.ay,dt))o.to=!o.to}
  else if(o.k=='am'){const f=(u.k!='w'||o.aw)&&u.k!='e'&&foe(u,ar);if(f)u.o={k:'atk',t:f,x:o.x,y:o.y,aw:o.aw};else{if(!o.adj){o.adj=1;if(wHit(o.x,o.y)){const q=shoreNear(o.x,o.y);o.x=q[0];o.y=q[1]}}if(step(u,o.x,o.y,dt)||stuckChk(u,o.x,o.y))u.o=null}}
+ else if(o.k=='atk'&&o.t.q&&o.t.bt>0&&o.t.hp>0&&!stt(o.t)&&hos(o.t.team,u.team)){const t=o.t,nx=()=>{u.o=o.pat||(o.x?{k:'am',x:o.x,y:o.y,aw:o.aw}:null)};/* chantier ennemi pas commencé : un coup à portée l'annule (remboursement complet à son propriétaire) */
+  if(u.k=='e'||u.k=='y'||u.k=='d'){nx();return}
+  if(edgeD(u,t)<=u.rg+2){face(u,t.x,t.y);u.ba=.15;u.sm=u.sw=.38;if(u.k=='w'||u.rg>50)snd('arrow',u.x,u.y);else snd('sword',u.x,u.y);cancelFoeSite(t,u);nx()}else if(step(u,t.x,t.y,dt)||stuckChk(u,t.x,t.y))nx()}
  else if(o.k=='atk'){const t=o.t;if(t.hp<=0||(t.q&&!stt(t))||!canHit(u,t)||(o.rx&&D(u,t)>560)){u.o=o.pat||(o.x?{k:'am',x:o.x,y:o.y,aw:o.aw}:null);return}
   if((u.k=='j'||u.k=='u')&&daggerDef(u,t))return;
   if(tooNear(u,t)){backOff(u,t.x,t.y,dt);return}
@@ -1929,6 +1932,13 @@ function cancelSites(){if(state!='play')return;syncSel();const L=selBs.filter(b=
  B=B.filter(b=>!L.includes(b));gold+=g;wood+=w;
  for(const u of U){if(u.bq)u.bq=u.bq.filter(x=>!L.includes(x));if(u.o&&L.includes(u.o.t)){u.o=null;nextB(u)}}
  selBs=[];selB=null;selBp=null;sig='';say((L.length>1?'Chantiers annulés':'Chantier annulé')+' : +'+g+' minerai, +'+w+' bois remboursés.')}
+/* annulation d'un chantier ENNEMI pas commencé : comme s'il l'avait annulé lui-même (remboursement complet, ouvriers libérés) */
+function cancelFoeSite(b,by){if(b.hp<=0||b.bt<=0||stt(b))return;const c=BL.find(x=>x[0]==b.k);if(!c)return;b.hp=0;B=B.filter(x=>x!==b);
+  if(b.team==0){gold+=c[2];wood+=c[3]}else if(typeof AG!=='undefined'&&AG[b.team]!==undefined){AG[b.team]+=c[2];AW[b.team]+=c[3]}
+  for(const u of U){if(u.bq)u.bq=u.bq.filter(x=>x!==b);if(u.oq)u.oq=u.oq.filter(x=>!x||x.t!==b);if(u.o&&u.o.t===b){u.o=null;try{nextB(u)}catch(e){}}}
+  if(selBs.includes(b)){selBs=selBs.filter(x=>x!==b);if(selB===b)selB=null}
+  if(b.team==0)say('Un de tes chantiers a été détruit avant le début des travaux : ressources remboursées.');else say('Chantier ennemi annulé.');
+  try{pt({k:'r',x:b.x,y:b.y,s:b.r*1.2,t:.5,c:'#e8d9a8',w:0})}catch(e){}sig=''}
 function cancelQ(b,i){if(state!='play'||!b.q[i])return;const it=b.q.splice(i,1)[0];if(it.l){gold+=it.c[0];wood+=it.c[1]}else{const c=TR.find(x=>x[0]==it.k);gold+=c[3];wood+=c[4]}if(i==0)b.p=0;say((it.l?'Recherche':'Production')+' annulée : ressources remboursées.')}
 const RSS={ia:'Att. infanterie',iv:'Arm. infanterie',ca:'Att. cavalerie',cv:'Arm. cavalerie',pr:'Portée catapultes',pa:'Att. catapultes',pv:'Vit. catapultes',fd:'Flèches',fp:'Portée et vision',hs:'Guérison',fa:'Flèches de feu',mg:'Collecte de minerai',mw:'Collecte du bois',wa:'Ouvriers archers'};
 const hasQ=b=>TR.some(c=>c[2]==b.k)||b.k=='t'||Object.values(RSK).includes(b.k);
@@ -2596,7 +2606,7 @@ function setupMob(){const mb=$('mb');mb.hidden=!MOB;mb.innerHTML='';if(!MOB)retu
  mk('✋ Déplacer la carte',function(){panMode=!panMode;this.className=panMode?'':'alt';this.setAttribute('aria-pressed',panMode?'true':'false');say(panMode?'Glisse le doigt sur la carte pour la déplacer.':'')});
  mk('✖ Annuler',()=>{if(amode||place||rmode||repmode){amode=false;rmode=false;repmode=false;place=null;say('')}else{sel=[];selB=null}})}
 function cmd(p,add){snd('ord');{const c=sel.find(u=>u.k=='z');if(c)snd('meow',c.x,c.y)}if(MOB)sparks(p.x,p.y,['#7CFC8A','#d8ffd8'],6,28,.4,0,2);if(selB&&!sel.length){const an=(selB.k=='h'||selB.k=='t')&&selB.hp>0&&selB.bt<=0?anAt(p):null;if(an){for(const sb of (selBs.length?selBs:[selB]))if(sb.hp>0&&(sb.k=='h'||sb.k=='t')&&sb.bt<=0)sb.hunt=an;say((selB.k=='h'?'Le château':'La tour')+' tire sur l’animal (tant qu’il est à portée et qu’aucun ennemi n’y est).');return}setRally(p,(()=>{const q=selBs.length?selBs:[selB];return q.some(isMilB)?'m':q.some(isEcoB)?'e':q.some(isCartB)?'c':'m'})());return}if(!sel.length)return;
- const t=U.find(e=>hos(e.team,0)&&vis(e)&&(isDr(e)?dPick(e,p):D(e,p))<14*uSC(e))||B.find(e=>hos(e.team,0)&&stt(e)&&ghv(e)&&D(e,p)<e.r+4)||anAt(p),r=resAt(p,e=>ex[cell(e.x,e.y)]),tmk=sel.some(u=>u.k=='e')?B.find(e=>e.k=='p'&&e.bt<=0&&e.hp>0&&e.team!=0&&!hos(e.team,0)&&sprHit(e,p)):null,hmk=!tmk&&sel.some(u=>u.k=='e')?B.find(e=>e.k=='p'&&e.bt<=0&&e.hp>0&&e.team==0&&sprHit(e,p)):null,mb=B.find(e=>e.team==0&&e.bt>0&&sprHit(e,p)),rb=B.find(e=>e.team==0&&e.bt<=0&&e.hp<e.mh&&sprHit(e,p)),ru=U.find(e=>e.team==0&&(e.k=='c'||e.k=='x')&&e.hp>0&&e.hp<e.mh&&D(e,p)<14*uSC(e)),db=B.find(e=>e.team==0&&e.bt<=0&&sprHit(e,p)),gb=db&&gk(db)&&db.hp>=db.mh?db:null,fb=!t&&sel.some(u=>u.k=='w')?B.find(e=>e.team==0&&e.k=='f'&&e.bt<=0&&e.hp>0&&sprHit(e,p)):null;
+ const t=U.find(e=>hos(e.team,0)&&vis(e)&&(isDr(e)?dPick(e,p):D(e,p))<14*uSC(e))||B.find(e=>hos(e.team,0)&&stt(e)&&ghv(e)&&D(e,p)<e.r+4)||B.find(e=>hos(e.team,0)&&e.bt>0&&e.hp>0&&!stt(e)&&e.k!='w'&&ghv(e)&&D(e,p)<e.r+4&&sel.some(u=>u.k!='e'&&u.k!='y'))||anAt(p),r=resAt(p,e=>ex[cell(e.x,e.y)]),tmk=sel.some(u=>u.k=='e')?B.find(e=>e.k=='p'&&e.bt<=0&&e.hp>0&&e.team!=0&&!hos(e.team,0)&&sprHit(e,p)):null,hmk=!tmk&&sel.some(u=>u.k=='e')?B.find(e=>e.k=='p'&&e.bt<=0&&e.hp>0&&e.team==0&&sprHit(e,p)):null,mb=B.find(e=>e.team==0&&e.bt>0&&sprHit(e,p)),rb=B.find(e=>e.team==0&&e.bt<=0&&e.hp<e.mh&&sprHit(e,p)),ru=U.find(e=>e.team==0&&(e.k=='c'||e.k=='x')&&e.hp>0&&e.hp<e.mh&&D(e,p)<14*uSC(e)),db=B.find(e=>e.team==0&&e.bt<=0&&sprHit(e,p)),gb=db&&gk(db)&&db.hp>=db.mh?db:null,fb=!t&&sel.some(u=>u.k=='w')?B.find(e=>e.team==0&&e.k=='f'&&e.bt<=0&&e.hp>0&&sprHit(e,p)):null;
  if(r&&sel.some(u=>u.k=='w')&&!t&&!mb&&!(ru||rb)&&!(db&&sel.some(u=>u.k=='w'&&u.carry>0&&accepts(db,u))))GF={r,t:clock};
  if(t&&sel.some(u=>canHit(u,t)))GF={u:t,t:clock,atk:1};const hu=!t&&sel.some(u=>u.k=='y')?healT(p):null;if(hu)GF={u:hu,t:clock};
  /* ouvriers : le bâtiment désigné (chantier à aider, réparation, dépôt) flashe une fois */
@@ -3950,6 +3960,7 @@ const DEVNOTES=[
   '<b>Écran de fin</b> : la minicarte et le panneau de commandes ne s’affichent plus par-dessus les statistiques de fin de partie (ils reviennent avec « Continuer à jouer »).',
   '<b>Nouvelles musiques</b> : « Midnight Tale », « Burnt Spirit », « Unholy Knight », « Malicious » et « Crossing the Chasm » (Kevin MacLeod, incompetech.com, CC BY 4.0) rejoignent la rotation de la musique (2 passages), créditée dans « Crédits ». Compressée en 128 kbit/s (2,6 Mo).',
   '<b>Fort plus cher</b> : construire un fort coûte 250 minerai et 250 bois (au lieu de 200 et 200).',
+  '<b>Chantiers ennemis</b> : un chantier ennemi dont les travaux n’ont pas commencé peut maintenant être attaqué (clic droit) ; un coup à portée l’annule, comme s’il l’avait annulé lui-même (son propriétaire est remboursé en entier). Non valable pour les cases de mur.',
   '<b>Panneaux du bas</b> : le panneau d\'infos et le panneau d\'actions apparaissent et disparaissent maintenant en même temps quand la sélection change (l\'infos avait jusqu\'à 0,14 s de retard).',
   '<b>Chariots de commerce</b> : ils ne sont plus sélectionnés avec « Armée » (touche ,), et le cadre de sélection les traite comme des ouvriers (exclus quand il contient des militaires, si l\'option est active).',
   '<b>Ralliement des chariots</b> : les marchés ont leur propre bouton « Ralliement chariots » (R ; U avec une sélection mélangée), indépendant du point de ralliement militaire, qui ne concerne plus les marchés. Le bouton militaire s\'appelle maintenant « Point de ralliement militaire ».',
@@ -5008,7 +5019,7 @@ function curKind(){HVH=null;
  if(CRT&&CRT!=='ask')return 'tg';if(place)return 'ar';if(gmode)return 'tg';if(amode)return 'sw';if(rmode)return 'fl';if(repmode)return 'ha';
  const p=mouse;if(!p||!ex[cell(p.x,p.y)])return 'ar';
  const hasW=sel.some(u=>u.k=='w'),hasF=sel.some(u=>u.k!='w');
- const t=U.find(e=>hos(e.team,0)&&vis(e)&&(isDr(e)?dPick(e,p):D(e,p))<14*uSC(e))||B.find(e=>hos(e.team,0)&&stt(e)&&ghv(e)&&D(e,p)<e.r+4)||anAt(p);
+ const t=U.find(e=>hos(e.team,0)&&vis(e)&&(isDr(e)?dPick(e,p):D(e,p))<14*uSC(e))||B.find(e=>hos(e.team,0)&&stt(e)&&ghv(e)&&D(e,p)<e.r+4)||B.find(e=>hos(e.team,0)&&e.bt>0&&e.hp>0&&!stt(e)&&e.k!='w'&&ghv(e)&&D(e,p)<e.r+4&&sel.some(u=>u.k!='e'&&u.k!='y'))||anAt(p);
  if(t&&(!isDr(t)||sel.some(u=>canHit(u,t))))return 'sw';
  if(!t&&sel.some(u=>u.k=='y')){const hu=healT(p);if(hu){HVH=hu;return 'he'}}
  if(hasW){const mb=B.find(e=>e.team==0&&e.bt>0&&sprHit(e,p)),rb=B.find(e=>e.team==0&&e.bt<=0&&e.hp<e.mh&&sprHit(e,p)),ru=U.find(e=>e.team==0&&(e.k=='c'||e.k=='x')&&e.hp>0&&e.hp<e.mh&&D(e,p)<14*uSC(e)),db=B.find(e=>e.team==0&&e.bt<=0&&sprHit(e,p));
