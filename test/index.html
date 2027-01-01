@@ -472,23 +472,31 @@ function zsPaint(c,im,sx,sy,sw,sh,cw,ch,ci,hq){const g=c.getContext('2d');if(hq)
  if(!ZSCR){ZSCR=document.createElement('canvas');ZSCRg=ZSCR.getContext('2d',{willReadFrequently:true})}
  if(ZSCR.width<cw||ZSCR.height<ch){ZSCR.width=Math.max(ZSCR.width,cw);ZSCR.height=Math.max(ZSCR.height,ch)}
  const s=ZSCRg;s.clearRect(0,0,cw,ch);s.imageSmoothingQuality=hq?'high':'low';s.drawImage(im,sx,sy,sw,sh,0,0,cw,ch);zsRecol(null,ci,s,cw,ch);g.drawImage(ZSCR,0,0,cw,ch,0,0,cw,ch)}
-function zsTr(k,sc,r2,ci){ci=ci||0;const key=k+'|'+sc.toFixed(3)+'|'+r2+'|'+ci;let e=ZSC[key];if(e)return e;const f=ZSD.m[k];if(!f||!ZSI[f[0]])return null;const q=sc/f[7],cw=Math.max(1,Math.min(f[3],Math.round(f[3]*q*r2))),ch=Math.max(1,Math.min(f[4],Math.round(f[4]*q*r2))),c=document.createElement('canvas');c.width=cw;c.height=ch;zsPaint(c,ZSI[f[0]],f[1],f[2],f[3],f[4],cw,ch,ci,1);return ZSC[key]={c,nw:cw,nh:ch,w:f[3]*q,h:f[4]*q,ax:f[5]*q,ay:f[6]*q}}
+/* feuilles de regroupement : les images réduites des arbres, mines et falaises (des milliers de toutes petites) sont posées sur quelques grandes feuilles par niveau de détail, au lieu d'un canevas chacune : la carte graphique gère bien mieux quelques grandes textures que des milliers de petites */
+var ZAT={},ZATN=0;const ZAW=2048;
+function zsAtl(r2,w,h){w+=2;h+=2;const L=ZAT[r2]||(ZAT[r2]=[]);let p=L[L.length-1];if(p){if(p.x+w>ZAW){p.y+=p.rh;p.x=0;p.rh=0}if(p.y+h>ZAW)p=null}
+ if(!p){const c=document.createElement('canvas');c.width=c.height=ZAW;p={c,g:c.getContext('2d'),x:0,y:0,rh:0};p.g.imageSmoothingQuality='high';L.push(p);ZATN++}
+ const o={p,x:p.x+1,y:p.y+1};p.x+=w;p.rh=Math.max(p.rh,h);return o}
+function zsTr(k,sc,r2,ci,pk){ci=ci||0;const key=k+'|'+sc.toFixed(3)+'|'+r2+'|'+ci;let e=ZSC[key];if(e)return e;const f=ZSD.m[k];if(!f||!ZSI[f[0]])return null;const q=sc/f[7],cw=Math.max(1,Math.min(f[3],Math.round(f[3]*q*r2))),ch=Math.max(1,Math.min(f[4],Math.round(f[4]*q*r2)));
+ if(pk&&!ci&&ZAON&&cw<=256&&ch<=256){const a=zsAtl(r2,cw,ch);a.p.g.drawImage(ZSI[f[0]],f[1],f[2],f[3],f[4],a.x,a.y,cw,ch);return ZSC[key]={c:a.p.c,sx:a.x,sy:a.y,nw:cw,nh:ch,w:f[3]*q,h:f[4]*q,ax:f[5]*q,ay:f[6]*q}}
+ const c=document.createElement('canvas');c.width=cw;c.height=ch;zsPaint(c,ZSI[f[0]],f[1],f[2],f[3],f[4],cw,ch,ci,1);return ZSC[key]={c,nw:cw,nh:ch,w:f[3]*q,h:f[4]*q,ax:f[5]*q,ay:f[6]*q}}
+var ZAON=/[?&]feuilles/.test(location.search);/* essai : regroupement des images sur de grandes feuilles ; dans le bac à sable (sans carte graphique) c'est plus lent, donc désactivé par défaut */
 function zsR(r){if(!ZSL)zsLoad();if(!ZSON||!ZSI.length)return 0;const x=r.x+(r.k=='t'&&r.sh>0?Math.sin(clock*32)*r.sh*r.sh*14:0),y=r.y;let k,sc;
  /* voie rapide : arbre ou mine dont l'image réduite est déjà connue (évite de refaire la clé, les calculs d'échelle et la hauteur du terrain à chaque image) */
- {const e0=r._ze;if(e0&&r._zr===ZR2F&&r._za===r.amt){if(r._pg!==HGAid){r._pg=HGAid;r._px=PX(r.x,r.y);r._py=PY(r.x,r.y)}const px=r._px,py=r._py,ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;(ZT||X).drawImage(e0.c,0,0,e0.nw,e0.nh,Math.round(ox-e0.ax),Math.round(oy-e0.ay),e0.w,e0.h);return 1}}
+ {const e0=r._ze;if(e0&&r._zr===ZR2F&&r._za===r.amt){if(r._pg!==HGAid){r._pg=HGAid;r._px=PX(r.x,r.y);r._py=PY(r.x,r.y)}const px=r._px,py=r._py,ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;(ZT||X).drawImage(e0.c,e0.sx|0,e0.sy|0,e0.nw,e0.nh,Math.round(ox-e0.ax),Math.round(oy-e0.ay),e0.w,e0.h);return 1}}
 /* voie rapide n°2 : pendant un zoom, ou quand le budget de création de l'image est épuisé, on réutilise l'image d'un niveau voisin déjà retenue pour cet arbre (pas de clé ni de recherche à chaque image) */
- {const e1=r._zf;if(e1&&r._zfr===ZR2F&&r._za===r.amt&&(ZMV||ZTN>=ZTMX||ZTB>=ZTBUD)){if(r._pg!==HGAid){r._pg=HGAid;r._px=PX(r.x,r.y);r._py=PY(r.x,r.y)}const px=r._px,py=r._py,ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;(ZT||X).drawImage(e1.c,0,0,e1.nw,e1.nh,Math.round(ox-e1.ax),Math.round(oy-e1.ay),e1.w,e1.h);ZTL++;return 1}}
+ {const e1=r._zf;if(e1&&r._zfr===ZR2F&&r._za===r.amt&&(ZMV||ZTN>=ZTMX||ZTB>=ZTBUD)){if(r._pg!==HGAid){r._pg=HGAid;r._px=PX(r.x,r.y);r._py=PY(r.x,r.y)}const px=r._px,py=r._py,ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;(ZT||X).drawImage(e1.c,e1.sx|0,e1.sy|0,e1.nw,e1.nh,Math.round(ox-e1.ax),Math.round(oy-e1.ay),e1.w,e1.h);ZTL++;return 1}}
 /* secousse douce : petite et qui s'éteint vite */
  if(r.k=='t'){const hs=Math.abs(Math.floor(r.x*7.3+r.y*3.1));const nm=({2:'pine',3:'parasol',4:'birch',5:'autumn',6:'bush',7:'poplar',8:'cypress',9:'oldoak',10:'dead',11:'blossom',12:'oakolive',13:'oakteal'}[r.v]||'oak');k=nm+(r.v==10?hs%12:r.v==11?hs%4:r.v>=7?(Math.floor(hs/12)+hs)%8:r.v==4||r.v==5?hs%5:hs%10);const f=ZSD.m[k];if(!f)return 0;sc=56*(r.s||1)*(r.v==6?.55:1)*(({7:1.45,8:1.35,9:1.1,10:.85})[r.v]||1)/((f[3]/f[7])*.85)}
  else{const q=mineQ(r.amt);r.r=q;k='mine'+(r.amt>=1250?0:r.amt>=650?1:2)+'_'+Math.abs(Math.floor(r.x*7.3+r.y*3.1))%3+'t'+mineTint(r.x,r.y)+'o'+mineTheme(r.x,r.y);/* gros, moyen, petit : trois variantes de chaque */const f=ZSD.m[k];if(!f)return 0;sc=60*MNK*(.55+.45*Math.pow(Math.min(1.2,r.amt/1500),1.2))/(f[3]/f[7])/* taille visuelle plus contrastée : 500 → .68, 1000 → .83, 1500 → 1 */}
  sc=Math.pow(1.08,Math.round(Math.log(sc)/Math.log(1.08)));const r2=zsR2(),ck=k+'|'+sc.toFixed(3)+'|'+r2+'|0';let e=ZSC[ck];
  /* création des images réduites étalée sur plusieurs images : au-delà du budget par image, on dessine directement depuis la feuille (sans cache) et on finira la création aux images suivantes */
- if(!e){if(!ZMV&&ZTN<ZTMX&&ZTB<ZTBUD){const t0=performance.now();e=zsTr(k,sc,r2);ZTN++;ZTB+=performance.now()-t0}else{const px=PX(r.x,r.y),py=PY(r.x,r.y),ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;
+ if(!e){if(!ZMV&&ZTN<ZTMX&&ZTB<ZTBUD){const t0=performance.now();e=zsTr(k,sc,r2,0,1);ZTN++;ZTB+=performance.now()-t0}else{const px=PX(r.x,r.y),py=PY(r.x,r.y),ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;
    /* en attendant l'image à la bonne résolution : celle d'un niveau voisin (déjà en cache, dessinée à la même taille) ; bien moins coûteux que de redessiner chaque arbre depuis la grande feuille de sprites quand le zoom franchit un seuil */
-   for(const d of [1,-1,2,-2,3]){const rr=r2+d;if(rr<1||rr>4)continue;const e3=ZSC[k+'|'+sc.toFixed(3)+'|'+rr+'|0'];if(e3){r._zf=e3;r._zfr=r2;r._za=r.amt;(ZT||X).drawImage(e3.c,0,0,e3.nw,e3.nh,Math.round(ox-e3.ax),Math.round(oy-e3.ay),e3.w,e3.h);ZTL++;return 1}}
+   for(const d of [1,-1,2,-2,3]){const rr=r2+d;if(rr<1||rr>4)continue;const e3=ZSC[k+'|'+sc.toFixed(3)+'|'+rr+'|0'];if(e3){r._zf=e3;r._zfr=r2;r._za=r.amt;(ZT||X).drawImage(e3.c,e3.sx|0,e3.sy|0,e3.nw,e3.nh,Math.round(ox-e3.ax),Math.round(oy-e3.ay),e3.w,e3.h);ZTL++;return 1}}
    const f=ZSD.m[k];if(!f||!ZSI[f[0]])return 0;const q=sc/f[7];ZTA++;(ZT||X).drawImage(ZSI[f[0]],f[1],f[2],f[3],f[4],Math.round(ox-f[5]*q),Math.round(oy-f[6]*q),f[3]*q,f[4]*q);ZTL++;return 1}}
  if(!e)return 0;r._ze=e;r._zr=r2;r._za=r.amt;
- const px=PX(r.x,r.y),py=PY(r.x,r.y),ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;(ZT||X).drawImage(e.c,0,0,e.nw,e.nh,Math.round(ox-e.ax),Math.round(oy-e.ay),e.w,e.h);
+ const px=PX(r.x,r.y),py=PY(r.x,r.y),ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;(ZT||X).drawImage(e.c,e.sx|0,e.sy|0,e.nw,e.nh,Math.round(ox-e.ax),Math.round(oy-e.ay),e.w,e.h);
  return 1}
 /* COULEURS D'ÉQUIPE : toutes les images sont en bleu ; on décale la teinte des pixels bleus vers la couleur du joueur */
 const ZSH=[218,5,140,47,283,28,330,180,218,218,25,85],ZSX={6:[1,1,.1],7:[1,1,0],8:[.05,.55,.45],9:[.05,.9,.05],10:[.75,.6,0],11:[1,1,0]};/* teinte, puis [saturation ×, luminosité ×, luminosité +] pour rose, blanc, gris, brun */
@@ -753,6 +761,8 @@ function init(){
      if(POS.some(([bx,by])=>(bx!=px||by!=py)&&Math.hypot(bx-cx,by-cy)<Math.hypot(px-cx,py-cy)+80))continue;
      if(R.some(o=>o.k=='g'&&Math.hypot(o.x-cx,o.y-cy)<o.r+160))continue;
      const rx=130+Math.random()*60,ry=rx*(.65+Math.random()*.2);if(plantForest(cx,cy,rx,ry,Math.round(rx*ry/100))>=60)break}}}
+ /* plateaux stratégiques : dessus, pas d'arbres (de la place pour bâtir un château, des fermes, une armée) */
+ for(const f of CLF)if(f.strat)for(let i=R.length-1;i>=0;i--){const o=R[i];if(o.k=='t'&&Math.hypot(o.x-f.cx,o.y-f.cy)<f.R0*.95)R.splice(i,1)}
  /* forêts au bord de la carte : on bouche la bande entre les arbres et la limite de la carte (deux rangées d'arbres le long du bord), pour qu'aucun passage ne soit possible */
  {const tr=R.filter(t=>t.k=='t'&&(t.x<95||t.y<95||t.x>WW-95||t.y>WH-95));
   const seal=(px,py,row)=>{if(wblk(px,py,30))return;let near=null,nd=1e9;for(const t of tr){const d=Math.hypot(t.x-px,t.y-py);if(d<nd){nd=d;near=t}}if(!near||nd>80)return;if(POS.some(([bx,by])=>Math.hypot(bx-px,by-py)<300))return;if(R.some(o=>o.k=='g'?Math.hypot(o.x-px,o.y-py)<o.r+30:o.k=='t'&&Math.hypot(o.x-px,o.y-py)<(row?7:6)))return;R.push(mkTree(px,py,[[near.v,1]]))};
@@ -1154,7 +1164,7 @@ function mkSites(POS,ar){MSI=[];BHL=POS.map(()=>Math.random()<.6?1.2+Math.random
  {const cx=WW/2+rb(-90,90),cy=WH/2+rb(-90,90);if(!wblk(cx,cy,90)){const Rr=340,g=ok(cx,cy,Rr)&&clear(cx,cy,Rr);MSI.push({x:cx,y:cy,R:Rr,c:1,ring:!!(g&&CFG.relief&&Math.random()<.3)})}}
  const n=Math.round(ar*(1.2+rb(0,.9)));for(let i=0;i<n;i++)for(let t=0;t<300;t++){const Rr=260,x=rb(Rr+80,WW-Rr-80),y=rb(Rr+80,WH-Rr-80);if(!ok(x,y,Rr)||wblk(x,y,80))continue;MSI.push({x,y,R:Rr,ring:!!(clear(x,y,Rr)&&CFG.relief&&Math.random()<.3)});break}}
 
-function genRelief(POS){CLF=[];CLS=[];HGA=null;HGWF=null;if(!RLF)return;
+var STR=0;function genRelief(POS){STR=0;CLF=[];CLS=[];HGA=null;HGWF=null;if(!RLF)return;
  if(WT){const HW=Math.ceil(WW/20)+2,HHt=Math.ceil(WH/20)+2;HGWF=new Float32Array(HW*HHt);for(let j=0;j<HHt;j++)for(let i=0;i<HW;i++){const x=Math.min(WW-1,i*20),y=Math.min(WH-1,j*20);HGWF[j*HW+i]=waterNear(x,y,30)?0:waterNear(x,y,90)?.3:waterNear(x,y,170)?.7:1}}
  const rb=(a,b)=>a+Math.random()*(b-a),ar=WW*WH/1980000;
  if(!WT){WTW=Math.ceil(WW/10);WTH=Math.ceil(WH/10);WT=new Uint8Array(WTW*WTH)}
@@ -1188,6 +1198,15 @@ function genRelief(POS){CLF=[];CLS=[];HGA=null;HGWF=null;if(!RLF)return;
   let wok=!water(x,y);for(let a=0;a<12&&wok;a++)if(water(x+Math.cos(a*.5236)*(R+30),y+Math.sin(a*.5236)*(R+30)))wok=false;if(!wok)continue;
   const ng=R>190&&Math.random()<.5?2:1,g0=rb(0,6.28),gaps=ng==1?[g0]:[g0,g0+3.1416+rb(-.6,.6)];
   const f=ring(x,y,R,34,.14,gaps,240);if(add(f)){placed.push({x,y,r:R});k++}}
+ /* plateaux stratégiques : de vastes plateaux plats, entre les joueurs et au centre, avec deux larges rampes : de bons endroits pour un château ou une armée */
+ if(CFG.relief){const want=Math.max(2,Math.min(8,POS.length)),cand=[];
+  POS.forEach(([bx,by],i)=>{const j=(i+1+Math.floor(rb(0,POS.length-1)))%POS.length,[qx,qy]=POS[j==i?(i+1)%POS.length:j],t=rb(.4,.6),dx=qx-bx,dy=qy-by,L=Math.hypot(dx,dy)||1;cand.push([bx+dx*t-dy/L*rb(-200,200),by+dy*t+dx/L*rb(-200,200)])});
+  cand.push([WW/2+rb(-200,200),WH/2+rb(-200,200)]);
+  let made=0;for(let t=0;t<1500&&made<want;t++){const c=cand[t%cand.length],R0=rb(160,230),sp=Math.min(1300,t*4),x=c[0]+(t>=cand.length?rb(-sp,sp):0),y=c[1]+(t>=cand.length?rb(-sp,sp):0);
+   if(x<R0+90||y<R0+90||x>WW-R0-90||y>WH-R0-90)continue;if(POS.some(([bx,by])=>Math.hypot(bx-x,by-y)<R0+420))continue;if(MSI.some(q=>Math.hypot(q.x-x,q.y-y)<q.R+R0+50))continue;if(placed.some(q=>Math.hypot(q.x-x,q.y-y)<q.r+R0+100))continue;if(POS.every(([bx,by])=>Math.hypot(bx-x,by-y)>1500))continue;
+   let wok=!water(x,y);for(let a=0;a<12&&wok;a++)if(water(x+Math.cos(a*.5236)*(R0+30),y+Math.sin(a*.5236)*(R0+30)))wok=false;if(!wok)continue;
+   const g0=rb(0,6.28),f=ring(x,y,R0,34,.1,[g0,g0+3.1416+rb(-.5,.5)],260);f.strat=1;f.R0=R0;if(add(f)){placed.push({x,y,r:R0});made++}}
+  STR=made}
  const nl=CFG.relief?Math.round(ar*(.12+rb(0,.25))):0;for(let k=0,t2=0;k<nl&&t2<200;t2++){const L=rb(450,900),x=rb(100,WW-100),y=rb(100,WH-100),an=rb(0,6.28),f=line(x,y,an,L,32,L>650?2:1,230);
   if(f.pts.some(([px,py])=>px<60||py<60||px>WW-60||py>WH-60||water(px,py)||POS.some(([bx,by],i)=>Math.hypot(bx-px,by-py)<(homeR[i]||330)+90)||MSI.some(q=>Math.hypot(q.x-px,q.y-py)<q.R+100)))continue;if(add(f))k++}
  for(const q of MSI){if(!q.ring)continue;const toC=Math.atan2(WH/2-q.y,WW/2-q.x),g0=Math.hypot(WW/2-q.x,WH/2-q.y)>150?toC+rb(-.4,.4):rb(0,6.28),f=ring(q.x,q.y,q.R+50,34,.08,[g0,g0+3.1416+rb(-.7,.7)],280);f.inv=1;f.pl=2;if(!add(f))q.ring=false}
@@ -1211,7 +1230,7 @@ function genCliffSprites(){CLS=[];CEP=[];if(!HGA)return;const ST=34,PI4=Math.PI/
   /* liseré de roches basses sur tout le bord du plateau (même là où la paroi est cachée) */
   E.forEach((s,i)=>{if(i%1)return;const a=Math.atan2(-s.ty,s.tx),d=((Math.round(a/PI4)%8)+8)%8,h=Math.abs(Math.floor(s.x*5.1+s.y*2.3));CLS.push({x:s.x-s.nx*5,y:s.y-s.ny*5,k:'cliffr'+h%3+'_'+d,rim:1});/* roche intermédiaire : comble l'espace entre deux roches du liseré, où l'on voyait une unité passer entre elles */const t=E[i+1];if(t&&Math.hypot(t.x-s.x,t.y-s.y)<ST*1.6){const mx=(s.x+t.x)/2-s.nx*5,my=(s.y+t.y)/2-s.ny*5,h2=Math.abs(Math.floor(mx*3.7+my*6.1));CLS.push({x:mx,y:my,k:'cliffr'+h2%3+'_'+d,rim:1})}})}
  CLS.sort((p,q)=>p.x+p.y-q.x-q.y)}
-function dCliff(o){if(!ZSL)zsLoad();if(!ZSON||!ZSI.length)return;const e=zsTr(o.k,ZSG/44*1.3,zsR2());if(!e)return;const px=PX(o.x,o.y),py=PY(o.x,o.y),ox=Math.round(px)-px+o.x,oy=Math.round(py)-py+o.y;(ZT||X).drawImage(e.c,0,0,e.nw,e.nh,Math.round(ox-e.ax),Math.round(oy-e.ay),e.w,e.h)}
+function dCliff(o){if(!ZSL)zsLoad();if(!ZSON||!ZSI.length)return;const e=zsTr(o.k,ZSG/44*1.3,zsR2(),0,1);if(!e)return;const px=PX(o.x,o.y),py=PY(o.x,o.y),ox=Math.round(px)-px+o.x,oy=Math.round(py)-py+o.y;(ZT||X).drawImage(e.c,e.sx|0,e.sy|0,e.nw,e.nh,Math.round(ox-e.ax),Math.round(oy-e.ay),e.w,e.h)}
 /* dessin des falaises dans le sol (coordonnées du monde) : ombre, face verticale (visible vers la caméra), dessus rocheux, sentier de rampe */
 function drawCliffs(g,rnd){if(!CLF.length)return;
  const seg=(f,fn)=>{const P=f.pts,n=P.length,m=f.closed?n:n-1;for(let i=0;i<m;i++){if(f.skip[i])continue;const a=P[i],b=P[(i+1)%n];let nx,ny;if(f.closed){nx=(a[0]+b[0])/2-f.cx;ny=(a[1]+b[1])/2-f.cy;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l}else{nx=f.nx;ny=f.ny}fn(a,b,nx,ny,i)}};
@@ -3904,6 +3923,7 @@ const DEVNOTES=[
   '<b>Zoom et nouveaux sprites</b> : la recoloration par équipe des sprites (créés à la demande, surtout quand le zoom change ou qu\'une unité prend une nouvelle pose) se fait maintenant sur un canevas de travail en mémoire au lieu de relire les pixels sur la carte graphique, ce qui pouvait bloquer l\'image quelques millisecondes à chaque nouveau sprite. Résultat pixel pour pixel identique (vérifié sur 120 sprites).',
   '<b>Menus en parchemin</b> : les listes déroulantes du menu (type de joueur, race, équipe…) ne sont plus les listes grises du système (sur Mac, Chrome les dessinait à sa façon) : elles s’ouvrent sous le champ, aux couleurs du jeu, comme sur téléphone.',
   '<b>Images d’arbres et de mines</b> : la préparation des images au nouveau niveau de détail est étalée sur plus d’images (12 par image au plus, 2,5 ms) pour éviter les pics après un zoom ; en attendant, l’image du niveau voisin est utilisée.',
+  '<b>Plateaux stratégiques</b> : chaque carte a maintenant de vastes plateaux surélevés (au moins 2, jusqu’à 8 selon le nombre de joueurs), placés entre les joueurs ou au centre, avec deux larges rampes et sans arbres dessus : de bons endroits pour poser un château, des fermes ou une armée.',
   '<b>Carte plus ouverte</b> : moins de cratères de falaises autour des gisements de mines (30 % au lieu de 50 %), passages deux fois plus larges dans les falaises, et plus de place dégagée autour du fort (pas d’arbre à moins de 300 px, et moins d’arbres jusqu’à 640 px).',
   '<b>Zoom à la molette plus fluide</b> : le zoom glisse en douceur (départ et arrivée progressifs, vitesse régulière) au lieu de suivre les crans de la molette. Et quand le zoom change de niveau de détail, les arbres et mines réutilisent d’abord l’image du niveau voisin, le temps de préparer la nouvelle, au lieu de tout redessiner d’un coup (le ralentissement mesuré sur Mac à 0,5–0,6).',
   '<b>Panneaux du bas</b> : le panneau d\'infos et le panneau d\'actions apparaissent et disparaissent maintenant en même temps quand la sélection change (l\'infos avait jusqu\'à 0,14 s de retard).',
