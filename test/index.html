@@ -244,6 +244,10 @@ button:has(>.bi){display:inline-flex;align-items:center;justify-content:center}
 #pk .pkc{width:min(420px,100%);max-height:78vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--noise,none),linear-gradient(#f2e4ba,#d6bf84);border:3px solid #2e2014;border-radius:6px;box-shadow:0 0 0 2px #d2a94a,0 12px 40px rgba(0,0,0,.7),inset 0 0 40px rgba(110,70,25,.25)}
 #pk .pko{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:8px 16px;font:600 19px Georgia,'Times New Roman',serif;color:#f6dc92;background:linear-gradient(#6d4d2b,#4a321b);border:1px solid #160e07;border-radius:4px;box-shadow:inset 0 1px 0 rgba(255,225,160,.35),0 1px 3px rgba(0,0,0,.5);text-shadow:0 1px 1px #000;text-align:left}
 #pk .pko.on{background:linear-gradient(#f0cf68,#bb8c2b);color:#2b1c08;border-color:#5a3a16;text-shadow:0 1px 0 rgba(255,245,200,.6)}
+#pk.pkd{background:transparent;padding:0;display:block}
+#pk.pkd .pkc{position:fixed;width:auto;max-width:92vw;gap:3px;padding:6px}
+#pk.pkd .pko{min-height:0;padding:5px 14px;font-size:15px;white-space:nowrap;gap:14px;cursor:pointer}
+#pk.pkd .pko:hover:not(.on){background:linear-gradient(#8a6334,#5f4222);color:#fff0b8}
 #pk .pko i{font-style:normal;font-weight:700;margin-left:12px}
 #pk .pko:disabled{opacity:.45}
 
@@ -460,7 +464,7 @@ function zsGet(k,ci){ci=ci||0;const kk=k+'#'+ci;let e=ZSC[kk];if(e)return e;cons
 function snapB(p,k){if(!ISO||k=='w'||k=='q')return p;const nx=Math.max(1,Math.round(2*fhw(k)/20)),ny=Math.max(1,Math.round(2*fhh(k)/20)),f=(v,n)=>n%2?Math.floor(v/20)*20+10:Math.round(v/20)*20;return{x:f(p.x,nx),y:f(p.y,ny)}}
 const snapA=(x,y,k)=>{if(!ISO)return[x,y];const q=snapB({x,y},k);return okAt(q,k)?[q.x,q.y]:[x,y]};
 /* arbres et mines : réduits à la taille voulue à l'avance (qualité + vitesse) */
-var ZTB=0,ZTBUD=4,ZTL=0,ZTN=0,ZTMX=30,ZMV=0,ZMp=1,ZVT=0,ZR2F=1;const zsR2=()=>Math.min(4,Math.max(1,Math.ceil(ZM*ZRS-.05)));
+var ZTA=0,ZTB=0,ZTBUD=4,ZTL=0,ZTN=0,ZTMX=30,ZMV=0,ZMp=1,ZVT=0,ZR2F=1;const zsR2=()=>Math.min(4,Math.max(1,Math.ceil(ZM*ZRS-.05)));
 /* peint un morceau de la planche de sprites ; la recoloration par équipe se fait sur un canevas de travail « en mémoire » (sans aller chercher les pixels sur la carte graphique, ce qui bloquait l'image à chaque nouveau sprite), puis le résultat est copié tel quel */
 var ZSCR=null,ZSCRg=null;
 function zsPaint(c,im,sx,sy,sw,sh,cw,ch,ci,hq){const g=c.getContext('2d');if(hq)g.imageSmoothingQuality='high';
@@ -472,12 +476,17 @@ function zsTr(k,sc,r2,ci){ci=ci||0;const key=k+'|'+sc.toFixed(3)+'|'+r2+'|'+ci;l
 function zsR(r){if(!ZSL)zsLoad();if(!ZSON||!ZSI.length)return 0;const x=r.x+(r.k=='t'&&r.sh>0?Math.sin(clock*32)*r.sh*r.sh*14:0),y=r.y;let k,sc;
  /* voie rapide : arbre ou mine dont l'image réduite est déjà connue (évite de refaire la clé, les calculs d'échelle et la hauteur du terrain à chaque image) */
  {const e0=r._ze;if(e0&&r._zr===ZR2F&&r._za===r.amt){if(r._pg!==HGAid){r._pg=HGAid;r._px=PX(r.x,r.y);r._py=PY(r.x,r.y)}const px=r._px,py=r._py,ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;(ZT||X).drawImage(e0.c,0,0,e0.nw,e0.nh,Math.round(ox-e0.ax),Math.round(oy-e0.ay),e0.w,e0.h);return 1}}
+/* voie rapide n°2 : pendant un zoom, ou quand le budget de création de l'image est épuisé, on réutilise l'image d'un niveau voisin déjà retenue pour cet arbre (pas de clé ni de recherche à chaque image) */
+ {const e1=r._zf;if(e1&&r._zfr===ZR2F&&r._za===r.amt&&(ZMV||ZTN>=ZTMX||ZTB>=ZTBUD)){if(r._pg!==HGAid){r._pg=HGAid;r._px=PX(r.x,r.y);r._py=PY(r.x,r.y)}const px=r._px,py=r._py,ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;(ZT||X).drawImage(e1.c,0,0,e1.nw,e1.nh,Math.round(ox-e1.ax),Math.round(oy-e1.ay),e1.w,e1.h);ZTL++;return 1}}
 /* secousse douce : petite et qui s'éteint vite */
  if(r.k=='t'){const hs=Math.abs(Math.floor(r.x*7.3+r.y*3.1));const nm=({2:'pine',3:'parasol',4:'birch',5:'autumn',6:'bush',7:'poplar',8:'cypress',9:'oldoak',10:'dead',11:'blossom',12:'oakolive',13:'oakteal'}[r.v]||'oak');k=nm+(r.v==10?hs%12:r.v==11?hs%4:r.v>=7?(Math.floor(hs/12)+hs)%8:r.v==4||r.v==5?hs%5:hs%10);const f=ZSD.m[k];if(!f)return 0;sc=56*(r.s||1)*(r.v==6?.55:1)*(({7:1.45,8:1.35,9:1.1,10:.85})[r.v]||1)/((f[3]/f[7])*.85)}
  else{const q=mineQ(r.amt);r.r=q;k='mine'+(r.amt>=1250?0:r.amt>=650?1:2)+'_'+Math.abs(Math.floor(r.x*7.3+r.y*3.1))%3+'t'+mineTint(r.x,r.y)+'o'+mineTheme(r.x,r.y);/* gros, moyen, petit : trois variantes de chaque */const f=ZSD.m[k];if(!f)return 0;sc=60*MNK*(.55+.45*Math.pow(Math.min(1.2,r.amt/1500),1.2))/(f[3]/f[7])/* taille visuelle plus contrastée : 500 → .68, 1000 → .83, 1500 → 1 */}
  sc=Math.pow(1.08,Math.round(Math.log(sc)/Math.log(1.08)));const r2=zsR2(),ck=k+'|'+sc.toFixed(3)+'|'+r2+'|0';let e=ZSC[ck];
  /* création des images réduites étalée sur plusieurs images : au-delà du budget par image, on dessine directement depuis la feuille (sans cache) et on finira la création aux images suivantes */
- if(!e){if(!ZMV&&ZTN<ZTMX&&ZTB<ZTBUD){const t0=performance.now();e=zsTr(k,sc,r2);ZTN++;ZTB+=performance.now()-t0}else{const f=ZSD.m[k];if(!f||!ZSI[f[0]])return 0;const q=sc/f[7],px=PX(r.x,r.y),py=PY(r.x,r.y),ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;(ZT||X).drawImage(ZSI[f[0]],f[1],f[2],f[3],f[4],Math.round(ox-f[5]*q),Math.round(oy-f[6]*q),f[3]*q,f[4]*q);ZTL++;return 1}}
+ if(!e){if(!ZMV&&ZTN<ZTMX&&ZTB<ZTBUD){const t0=performance.now();e=zsTr(k,sc,r2);ZTN++;ZTB+=performance.now()-t0}else{const px=PX(r.x,r.y),py=PY(r.x,r.y),ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;
+   /* en attendant l'image à la bonne résolution : celle d'un niveau voisin (déjà en cache, dessinée à la même taille) ; bien moins coûteux que de redessiner chaque arbre depuis la grande feuille de sprites quand le zoom franchit un seuil */
+   for(const d of [1,-1,2,-2,3]){const rr=r2+d;if(rr<1||rr>4)continue;const e3=ZSC[k+'|'+sc.toFixed(3)+'|'+rr+'|0'];if(e3){r._zf=e3;r._zfr=r2;r._za=r.amt;(ZT||X).drawImage(e3.c,0,0,e3.nw,e3.nh,Math.round(ox-e3.ax),Math.round(oy-e3.ay),e3.w,e3.h);ZTL++;return 1}}
+   const f=ZSD.m[k];if(!f||!ZSI[f[0]])return 0;const q=sc/f[7];ZTA++;(ZT||X).drawImage(ZSI[f[0]],f[1],f[2],f[3],f[4],Math.round(ox-f[5]*q),Math.round(oy-f[6]*q),f[3]*q,f[4]*q);ZTL++;return 1}}
  if(!e)return 0;r._ze=e;r._zr=r2;r._za=r.amt;
  const px=PX(r.x,r.y),py=PY(r.x,r.y),ox=Math.round(px)-px+x,oy=Math.round(py)-py+y;(ZT||X).drawImage(e.c,0,0,e.nw,e.nh,Math.round(ox-e.ax),Math.round(oy-e.ay),e.w,e.h);
  return 1}
@@ -2456,13 +2465,17 @@ function bicons(){try{const O='stroke="#3a2410" stroke-width="1.3" stroke-linejo
  sur:W('<path d="M7 28V4" stroke="#3a2410" stroke-width="2.600" stroke-linecap="round"/><path d="M8 5c5-2.500 8 2.500 13 0 2-1 4-1 5-.5v11c-1-.5-3-.5-5 .5-5 2.500-8-2.500-13 0z" fill="#fff" '+O+'/>')};
  IC.tutb=IC.tutm;IC.tecb=IC.tecm;
  for(const id in IC){const b=document.getElementById(id);if(!b||b.querySelector('.bi'))continue;const t=b.textContent.replace(/^\s*\S+\s+/,'');b.innerHTML=IC[id]+'<span>'+t+'</span>'}}catch(e){}}
-/* listes déroulantes : sur écran tactile, une fenêtre en parchemin remplace la liste du système */
-(function(){if(/[?&]selnatif/.test(location.search))return;const touch=()=>matchMedia('(pointer:coarse)').matches||document.documentElement.classList.contains('cp');
+/* listes déroulantes : une fenêtre en parchemin remplace la liste du système (tactile : au centre ; ordinateur : sous la liste) */
+(function(){if(/[?&]selnatif/.test(location.search))return;const touch=()=>!document.documentElement.classList.contains('cl'),crs=()=>matchMedia('(pointer:coarse)').matches||document.documentElement.classList.contains('cp');
  let pk=null;const close=()=>{if(pk){pk.remove();pk=null}};
  const open=sel=>{close();const o=document.createElement('div');o.id='pk';const c=document.createElement('div');c.className='pkc';
   [...sel.options].forEach(op=>{const b=document.createElement('button');b.type='button';b.className='pko'+(op.selected?' on':'');b.disabled=op.disabled;b.innerHTML='<span>'+op.textContent+'</span>'+(op.selected?'<i>✓</i>':'');
    b.onclick=e=>{e.stopPropagation();sel.value=op.value;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));close()};c.appendChild(b)});
-  o.appendChild(c);o.onclick=close;document.body.appendChild(o);pk=o;const on=c.querySelector('.on');if(on)on.scrollIntoView({block:'center'})};
+  o.appendChild(c);o.onclick=close;
+  if(!crs()){o.className='pkd';const r=sel.getBoundingClientRect();c.style.minWidth=Math.max(r.width,150)+'px';c.style.left=Math.round(r.left)+'px';c.style.top=Math.round(r.bottom+3)+'px';o.oncontextmenu=e=>{e.preventDefault();close()}}
+  document.body.appendChild(o);pk=o;
+  if(o.className=='pkd'){const q=c.getBoundingClientRect(),H=innerHeight;if(q.bottom>H-8){const r=sel.getBoundingClientRect();if(r.top-3-q.height>=8)c.style.top=Math.round(r.top-3-q.height)+'px';else{c.style.maxHeight=(H-16)+'px';c.style.top='8px'}}if(q.right>innerWidth-8)c.style.left=Math.max(8,innerWidth-8-q.width)+'px'}
+  const on=c.querySelector('.on');if(on)on.scrollIntoView({block:'center'})};
  const hit=e=>{const t=e.target&&e.target.closest?e.target.closest('select'):null;return t&&!t.disabled&&touch()?t:null};
  document.addEventListener('mousedown',e=>{if(hit(e))e.preventDefault()},true);
  document.addEventListener('click',e=>{const t=hit(e);if(t){e.preventDefault();e.stopPropagation();open(t)}},true);
@@ -2567,9 +2580,10 @@ function beginPinch(){drag=null;pan=null;wallDrag=null;const q=pinchPts();pz={d:
 function movePinch(){if(!pz)return beginPinch();const q=pinchPts();setZoom(pz.z*q.d/pz.d,q.mx,q.my);cam.x-=(q.mx-pz.mx)/ZM;cam.y-=(q.my-pz.my)/ZM;clampCam();pz.mx=q.mx;pz.my=q.my}
 C.addEventListener('wheel',e=>{if(state!='play')return;e.preventDefault();wp(e);if(place=='q'&&e.ctrlKey){if(!(window.__gw&&performance.now()-window.__gw<120)){gOriNext()}window.__gw=performance.now();return}const dy=Math.max(-200,Math.min(200,e.deltaMode==1?e.deltaY*16:e.deltaY));zmGo(Math.exp(-dy*(e.ctrlKey?.01:.0015)),mouse.sx,mouse.sy)},{passive:false});
 /* zoom fluide : la molette fixe une cible, le zoom la rejoint en douceur en gardant le point sous le curseur immobile */
-var ZMT=null,ZML=0,ZMA={sx:0,sy:0},ZMTT=0;
-function zmGo(f,sx,sy){if(ZMT===null||Math.abs(ZM-ZML)>1e-9){ZMT=ZM;ZML=ZM}ZMT=Math.max(minZ(),Math.min(FREEZ?16:ZMAX,ZMT*f));ZMA={sx,sy};if(!ZMTT){ZMTT=performance.now();requestAnimationFrame(zmStep)}}
-function zmStep(){const n=performance.now(),dt=Math.min(.05,(n-ZMTT)/1000);ZMTT=n;if(ZMT===null||Math.abs(ZM-ZML)>1e-9){ZMT=null;ZMTT=0;return}const d=ZMT-ZM;if(Math.abs(d)<ZM*.0007){setZoom(ZMT,ZMA.sx,ZMA.sy);ZML=ZM;ZMT=null;ZMTT=0;return}setZoom(ZM+d*(1-Math.exp(-dt*13)),ZMA.sx,ZMA.sy);ZML=ZM;requestAnimationFrame(zmStep)}
+var ZMT=null,ZML=0,ZMA={sx:0,sy:0},ZMTT=0,ZMS=0;
+function zmGo(f,sx,sy){if(ZMT===null||Math.abs(ZM-ZML)>1e-9){ZMT=ZM;ZML=ZM;ZMS=Math.log(ZM)}ZMT=Math.max(minZ(),Math.min(FREEZ?16:ZMAX,ZMT*f));ZMA={sx,sy};if(!ZMTT){ZMTT=performance.now();requestAnimationFrame(zmStep)}}
+function zmStep(){const n=performance.now(),dt=Math.min(.05,(n-ZMTT)/1000);ZMTT=n;if(ZMT===null||Math.abs(ZM-ZML)>1e-9){ZMT=null;ZMTT=0;return}/* deux lissages en série, dans l'échelle logarithmique (vitesse de zoom constante à l'œil) : la cible lissée glisse vers la cible, et le zoom suit la cible lissée, donc départ et arrivée en douceur et plus de « crans » de molette */
+ const lt=Math.log(ZMT);ZMS+=(lt-ZMS)*(1-Math.exp(-dt*10));const d=lt-Math.log(ZM);if(Math.abs(lt-ZMS)<.0008&&Math.abs(d)<.0008){setZoom(ZMT,ZMA.sx,ZMA.sy);ZML=ZM;ZMT=null;ZMTT=0;return}setZoom(ZM*Math.exp((ZMS-Math.log(ZM))*(1-Math.exp(-dt*9))),ZMA.sx,ZMA.sy);ZML=ZM;requestAnimationFrame(zmStep)}
 const wp=e=>{const r=C.getBoundingClientRect();mouse.sx=(e.clientX-r.left)*VW/r.width;mouse.sy=(e.clientY-r.top)*VH/r.height;updMouse()};
 for(const t of[window,document,document.documentElement,document.body])t.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#mpl,#dvl'))return;e.preventDefault()},true);
 document.documentElement.oncontextmenu=document.body.oncontextmenu=()=>false;
@@ -3888,6 +3902,8 @@ const DEVNOTES=[
   '<b>Panneau d\'équilibrage : outils</b> : la colonne « Rayon » des bâtiments est retirée (ce n\'est pas un réglage d\'équilibrage, et elle dépendait du mode d\'affichage) ; nouveaux boutons « Copier les changements » (liste lisible de ce qui a changé par rapport aux valeurs du jeu), « Coller des valeurs » (applique un export copié avec « Copier les valeurs »), « Tout rétablir » ; les cases modifiées restent en jaune.',
   '<b>Charrette de commerce</b> : elle consomme 2 de nourriture (au lieu de 1), comme la cavalerie.',
   '<b>Zoom et nouveaux sprites</b> : la recoloration par équipe des sprites (créés à la demande, surtout quand le zoom change ou qu\'une unité prend une nouvelle pose) se fait maintenant sur un canevas de travail en mémoire au lieu de relire les pixels sur la carte graphique, ce qui pouvait bloquer l\'image quelques millisecondes à chaque nouveau sprite. Résultat pixel pour pixel identique (vérifié sur 120 sprites).',
+  '<b>Menus en parchemin</b> : les listes déroulantes du menu (type de joueur, race, équipe…) ne sont plus les listes grises du système (sur Mac, Chrome les dessinait à sa façon) : elles s’ouvrent sous le champ, aux couleurs du jeu, comme sur téléphone.',
+  '<b>Zoom à la molette plus fluide</b> : le zoom glisse en douceur (départ et arrivée progressifs, vitesse régulière) au lieu de suivre les crans de la molette. Et quand le zoom change de niveau de détail, les arbres et mines réutilisent d’abord l’image du niveau voisin, le temps de préparer la nouvelle, au lieu de tout redessiner d’un coup (le ralentissement mesuré sur Mac à 0,5–0,6).',
   '<b>Panneaux du bas</b> : le panneau d\'infos et le panneau d\'actions apparaissent et disparaissent maintenant en même temps quand la sélection change (l\'infos avait jusqu\'à 0,14 s de retard).',
   '<b>Chariots de commerce</b> : ils ne sont plus sélectionnés avec « Armée » (touche ,), et le cadre de sélection les traite comme des ouvriers (exclus quand il contient des militaires, si l\'option est active).',
   '<b>Ralliement des chariots</b> : les marchés ont leur propre bouton « Ralliement chariots » (R ; U avec une sélection mélangée), indépendant du point de ralliement militaire, qui ne concerne plus les marchés. Le bouton militaire s\'appelle maintenant « Point de ralliement militaire ».',
