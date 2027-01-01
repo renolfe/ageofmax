@@ -1253,7 +1253,9 @@ function drawCliffs(g,rnd){if(!CLF.length)return;
  g.lineCap='round';g.lineJoin='round';
  /* terre : taches molles et irrégulières de chaque côté de la falaise (plus larges en bas, où les éboulis s'étalent), pour fondre la roche dans le décor */
  const blot=(x,y,r,al,c)=>{const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba('+c+','+al+')');gr.addColorStop(1,'rgba('+c+',0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
- for(const f of CLF)for(const r of runs(f)){for(let k=0;k<r.length;k++){const vi=r[k],p=f.pts[vi],q=vn(f,vi);for(let j=0;j<2;j++){const o=-20+rnd()*85,rr=22+rnd()*34,al=(o>0?.2:.14)*(.6+rnd()*.6);const c=rnd()<.5?'128,98,62':'112,86,56';blot(p[0]+q[0]*o+(rnd()-.5)*20,p[1]+q[1]*o+(rnd()-.5)*20,rr,al,c)}if(rnd()<.35){const o=15+rnd()*60;blot(p[0]+q[0]*o,p[1]+q[1]*o,6+rnd()*9,.3,'92,70,46')}}}
+ for(const f of CLF)for(const r of runs(f)){for(let k=0;k<r.length;k++){const vi=r[k],p=f.pts[vi],q=vn(f,vi);for(let j=0;j<4;j++){const o=-25+rnd()*120,rr=26+rnd()*40,al=(o>0?.34:.26)*(.6+rnd()*.6)*(o>70?.7:1);const u=rnd();const c=u<.4?'120,90,56':u<.75?'100,76,48':'112,104,92';blot(p[0]+q[0]*o+(rnd()-.5)*20,p[1]+q[1]*o+(rnd()-.5)*20,rr,al,c)}if(rnd()<.35){const o=15+rnd()*60;blot(p[0]+q[0]*o,p[1]+q[1]*o,6+rnd()*9,.3,'92,70,46')}
+  /* cailloux et gravier dans la terre au pied et au bord de la falaise */
+  for(let j=0;j<5;j++){const o=-12+rnd()*95,x=p[0]+q[0]*o+(rnd()-.5)*26,y=p[1]+q[1]*o+(rnd()-.5)*26,w=1.5+rnd()*3.5,gr=95+rnd()*60|0;g.fillStyle='rgba('+gr+','+(gr-6)+','+(gr-16)+','+(.5+rnd()*.35)+')';g.beginPath();g.ellipse(x,y,w,w*.65,rnd()*3,0,7);g.fill();if(rnd()<.5){g.fillStyle='rgba(30,22,14,.3)';g.beginPath();g.ellipse(x+1,y+w*.5,w,w*.4,0,0,7);g.fill()}}}}
  g.restore()}
 function genWater(POS){WT=null;WS=null;WSEEN=null;FCOR=[];WMini=null;WGL=[];WTid++;
  const ar=WW*WH/1980000,rb=(a,b)=>a+Math.random()*(b-a),far=(x,y,m)=>POS.every(([bx,by])=>Math.hypot(bx-x,by-y)>m);
@@ -3942,6 +3944,7 @@ const DEVNOTES=[
   '<b>Carte plus ouverte</b> : moins de cratères de falaises autour des gisements de mines (30 % au lieu de 50 %), passages deux fois plus larges dans les falaises, et plus de place dégagée autour du fort (pas d’arbre à moins de 300 px, et moins d’arbres jusqu’à 640 px).',
   '<b>Zoom à la molette plus fluide</b> : le zoom glisse en douceur (départ et arrivée progressifs, vitesse régulière) au lieu de suivre les crans de la molette. Et quand le zoom change de niveau de détail, les arbres et mines réutilisent d’abord l’image du niveau voisin, le temps de préparer la nouvelle, au lieu de tout redessiner d’un coup (le ralentissement mesuré sur Mac à 0,5–0,6).',
   '<b>Forêts près des bases</b> : plus de cercle d’arbres autour du château. Chaque base a une ou deux forêts denses à proximité (formes irrégulières, directions différentes) ; le reste est clairsemé, et la limite de la zone dégagée est ondulée, donc sans bord net.',
+  '<b>Sol des falaises</b> : davantage de terre, de roche grise et de gravier au pied et au bord des falaises, sur une bande plus large.',
   '<b>Panneaux du bas</b> : le panneau d\'infos et le panneau d\'actions apparaissent et disparaissent maintenant en même temps quand la sélection change (l\'infos avait jusqu\'à 0,14 s de retard).',
   '<b>Chariots de commerce</b> : ils ne sont plus sélectionnés avec « Armée » (touche ,), et le cadre de sélection les traite comme des ouvriers (exclus quand il contient des militaires, si l\'option est active).',
   '<b>Ralliement des chariots</b> : les marchés ont leur propre bouton « Ralliement chariots » (R ; U avec une sélection mélangée), indépendant du point de ralliement militaire, qui ne concerne plus les marchés. Le bouton militaire s\'appelle maintenant « Point de ralliement militaire ».',
