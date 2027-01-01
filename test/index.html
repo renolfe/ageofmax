@@ -718,7 +718,7 @@ function init(){
     const tr=mkTree(x,y,mix);got.push(tr);R.push(tr);made++}}
   if(window.DEV_LOG)console.log('arbres isolés',made)}
  /* aucun arbre à moins de 240 px d'un fort de départ, et environ un quart des arbres entre 240 et 520 px sont retirés */
- for(let i=R.length-1;i>=0;i--){const t=R[i];if(t.k!='t')continue;let d=1e9;for(const [px,py] of POS)d=Math.min(d,Math.hypot(t.x-px,t.y-py));if(d<240||(d<520&&Math.random()<.27))R.splice(i,1)}
+ for(let i=R.length-1;i>=0;i--){const t=R[i];if(t.k!='t')continue;let d=1e9;for(const [px,py] of POS)d=Math.min(d,Math.hypot(t.x-px,t.y-py));if(d<300||(d<640&&Math.random()<.4))R.splice(i,1)}
  /* quelques arbres isolés autour de chaque base (sans gêner la construction) */
  for(const [px,py] of POS){const mix=[CONI,DECI,MIXT][Math.floor(Math.random()*3)],nn=3+Math.floor(Math.random()*4);let made=0;
   for(let t=0;t<80&&made<nn;t++){const an=Math.random()*6.283,rr=290+Math.random()*220,x=px+Math.cos(an)*rr,y=py+Math.sin(an)*rr*.8;
@@ -1151,8 +1151,8 @@ var CLS=[],RLERR='',MSI=[],BHL=[];
 function mkSites(POS,ar){MSI=[];BHL=POS.map(()=>Math.random()<.6?1.2+Math.random()*.7:0);
  const rb=(a,b)=>a+Math.random()*(b-a),clear=(x,y,Rr)=>{if(wblk(x,y,70))return false;for(let a=0;a<12;a++)if(wblk(x+Math.cos(a*.5236)*(Rr+60),y+Math.sin(a*.5236)*(Rr+60),40))return false;return true};
  const ok=(x,y,Rr)=>x>Rr+80&&x<WW-Rr-80&&y>Rr+80&&y<WH-Rr-80&&!POS.some(([bx,by])=>Math.hypot(bx-x,by-y)<Rr+300)&&!MSI.some(q=>Math.hypot(q.x-x,q.y-y)<q.R+Rr+90);
- {const cx=WW/2+rb(-90,90),cy=WH/2+rb(-90,90);if(!wblk(cx,cy,90)){const Rr=340,g=ok(cx,cy,Rr)&&clear(cx,cy,Rr);MSI.push({x:cx,y:cy,R:Rr,c:1,ring:!!(g&&CFG.relief&&Math.random()<.55)})}}
- const n=Math.round(ar*(1.2+rb(0,.9)));for(let i=0;i<n;i++)for(let t=0;t<300;t++){const Rr=260,x=rb(Rr+80,WW-Rr-80),y=rb(Rr+80,WH-Rr-80);if(!ok(x,y,Rr)||wblk(x,y,80))continue;MSI.push({x,y,R:Rr,ring:!!(clear(x,y,Rr)&&CFG.relief&&Math.random()<.5)});break}}
+ {const cx=WW/2+rb(-90,90),cy=WH/2+rb(-90,90);if(!wblk(cx,cy,90)){const Rr=340,g=ok(cx,cy,Rr)&&clear(cx,cy,Rr);MSI.push({x:cx,y:cy,R:Rr,c:1,ring:!!(g&&CFG.relief&&Math.random()<.3)})}}
+ const n=Math.round(ar*(1.2+rb(0,.9)));for(let i=0;i<n;i++)for(let t=0;t<300;t++){const Rr=260,x=rb(Rr+80,WW-Rr-80),y=rb(Rr+80,WH-Rr-80);if(!ok(x,y,Rr)||wblk(x,y,80))continue;MSI.push({x,y,R:Rr,ring:!!(clear(x,y,Rr)&&CFG.relief&&Math.random()<.3)});break}}
 
 function genRelief(POS){CLF=[];CLS=[];HGA=null;HGWF=null;if(!RLF)return;
  if(WT){const HW=Math.ceil(WW/20)+2,HHt=Math.ceil(WH/20)+2;HGWF=new Float32Array(HW*HHt);for(let j=0;j<HHt;j++)for(let i=0;i<HW;i++){const x=Math.min(WW-1,i*20),y=Math.min(WH-1,j*20);HGWF[j*HW+i]=waterNear(x,y,30)?0:waterNear(x,y,90)?.3:waterNear(x,y,170)?.7:1}}
@@ -1187,10 +1187,10 @@ function genRelief(POS){CLF=[];CLS=[];HGA=null;HGWF=null;if(!RLF)return;
   if(POS.some(([bx,by],i)=>Math.hypot(bx-x,by-y)<(homeR[i]||330)+R+110))continue;if(MSI.some(q=>Math.hypot(q.x-x,q.y-y)<q.R+R+130))continue;if(placed.some(q=>Math.hypot(q.x-x,q.y-y)<q.r+R+90))continue;
   let wok=!water(x,y);for(let a=0;a<12&&wok;a++)if(water(x+Math.cos(a*.5236)*(R+30),y+Math.sin(a*.5236)*(R+30)))wok=false;if(!wok)continue;
   const ng=R>190&&Math.random()<.5?2:1,g0=rb(0,6.28),gaps=ng==1?[g0]:[g0,g0+3.1416+rb(-.6,.6)];
-  const f=ring(x,y,R,34,.14,gaps,150);if(add(f)){placed.push({x,y,r:R});k++}}
- const nl=CFG.relief?Math.round(ar*(.12+rb(0,.25))):0;for(let k=0,t2=0;k<nl&&t2<200;t2++){const L=rb(450,900),x=rb(100,WW-100),y=rb(100,WH-100),an=rb(0,6.28),f=line(x,y,an,L,32,L>650?2:1,140);
+  const f=ring(x,y,R,34,.14,gaps,240);if(add(f)){placed.push({x,y,r:R});k++}}
+ const nl=CFG.relief?Math.round(ar*(.12+rb(0,.25))):0;for(let k=0,t2=0;k<nl&&t2<200;t2++){const L=rb(450,900),x=rb(100,WW-100),y=rb(100,WH-100),an=rb(0,6.28),f=line(x,y,an,L,32,L>650?2:1,230);
   if(f.pts.some(([px,py])=>px<60||py<60||px>WW-60||py>WH-60||water(px,py)||POS.some(([bx,by],i)=>Math.hypot(bx-px,by-py)<(homeR[i]||330)+90)||MSI.some(q=>Math.hypot(q.x-px,q.y-py)<q.R+100)))continue;if(add(f))k++}
- for(const q of MSI){if(!q.ring)continue;const toC=Math.atan2(WH/2-q.y,WW/2-q.x),g0=Math.hypot(WW/2-q.x,WH/2-q.y)>150?toC+rb(-.4,.4):rb(0,6.28),f=ring(q.x,q.y,q.R+30,34,.08,[g0,g0+3.1416+rb(-.7,.7)],150);f.inv=1;f.pl=2;if(!add(f))q.ring=false}
+ for(const q of MSI){if(!q.ring)continue;const toC=Math.atan2(WH/2-q.y,WW/2-q.x),g0=Math.hypot(WW/2-q.x,WH/2-q.y)>150?toC+rb(-.4,.4):rb(0,6.28),f=ring(q.x,q.y,q.R+50,34,.08,[g0,g0+3.1416+rb(-.7,.7)],280);f.inv=1;f.pl=2;if(!add(f))q.ring=false}
  stg('relief:hauteurs');genHeights(POS);stg('relief:sprites de falaises');genCliffSprites();cliffOpen();stg('relief:fait');
  /* minicarte */
  if(CLF.length){if(!WMini){WMini=document.createElement('canvas');WMini.width=MW;WMini.height=MH}const g=WMini.getContext('2d'),sc=MW/WW;g.save();g.scale(sc,sc);g.strokeStyle='#6b5a44';g.lineCap='butt';g.lineJoin='round';
@@ -3904,6 +3904,7 @@ const DEVNOTES=[
   '<b>Zoom et nouveaux sprites</b> : la recoloration par équipe des sprites (créés à la demande, surtout quand le zoom change ou qu\'une unité prend une nouvelle pose) se fait maintenant sur un canevas de travail en mémoire au lieu de relire les pixels sur la carte graphique, ce qui pouvait bloquer l\'image quelques millisecondes à chaque nouveau sprite. Résultat pixel pour pixel identique (vérifié sur 120 sprites).',
   '<b>Menus en parchemin</b> : les listes déroulantes du menu (type de joueur, race, équipe…) ne sont plus les listes grises du système (sur Mac, Chrome les dessinait à sa façon) : elles s’ouvrent sous le champ, aux couleurs du jeu, comme sur téléphone.',
   '<b>Images d’arbres et de mines</b> : la préparation des images au nouveau niveau de détail est étalée sur plus d’images (12 par image au plus, 2,5 ms) pour éviter les pics après un zoom ; en attendant, l’image du niveau voisin est utilisée.',
+  '<b>Carte plus ouverte</b> : moins de cratères de falaises autour des gisements de mines (30 % au lieu de 50 %), passages deux fois plus larges dans les falaises, et plus de place dégagée autour du fort (pas d’arbre à moins de 300 px, et moins d’arbres jusqu’à 640 px).',
   '<b>Zoom à la molette plus fluide</b> : le zoom glisse en douceur (départ et arrivée progressifs, vitesse régulière) au lieu de suivre les crans de la molette. Et quand le zoom change de niveau de détail, les arbres et mines réutilisent d’abord l’image du niveau voisin, le temps de préparer la nouvelle, au lieu de tout redessiner d’un coup (le ralentissement mesuré sur Mac à 0,5–0,6).',
   '<b>Panneaux du bas</b> : le panneau d\'infos et le panneau d\'actions apparaissent et disparaissent maintenant en même temps quand la sélection change (l\'infos avait jusqu\'à 0,14 s de retard).',
   '<b>Chariots de commerce</b> : ils ne sont plus sélectionnés avec « Armée » (touche ,), et le cadre de sélection les traite comme des ouvriers (exclus quand il contient des militaires, si l\'option est active).',
