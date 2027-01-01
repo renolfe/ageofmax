@@ -464,7 +464,7 @@ function zsGet(k,ci){ci=ci||0;const kk=k+'#'+ci;let e=ZSC[kk];if(e)return e;cons
 function snapB(p,k){if(!ISO||k=='w'||k=='q')return p;const nx=Math.max(1,Math.round(2*fhw(k)/20)),ny=Math.max(1,Math.round(2*fhh(k)/20)),f=(v,n)=>n%2?Math.floor(v/20)*20+10:Math.round(v/20)*20;return{x:f(p.x,nx),y:f(p.y,ny)}}
 const snapA=(x,y,k)=>{if(!ISO)return[x,y];const q=snapB({x,y},k);return okAt(q,k)?[q.x,q.y]:[x,y]};
 /* arbres et mines : réduits à la taille voulue à l'avance (qualité + vitesse) */
-var ZTA=0,ZTB=0,ZTBUD=4,ZTL=0,ZTN=0,ZTMX=30,ZMV=0,ZMp=1,ZVT=0,ZR2F=1;const zsR2=()=>Math.min(4,Math.max(1,Math.ceil(ZM*ZRS-.05)));
+var ZTA=0,ZTB=0,ZTBUD=2.5,ZTL=0,ZTN=0,ZTMX=12,ZMV=0,ZMp=1,ZVT=0,ZR2F=1;const zsR2=()=>Math.min(4,Math.max(1,Math.ceil(ZM*ZRS-.05)));
 /* peint un morceau de la planche de sprites ; la recoloration par équipe se fait sur un canevas de travail « en mémoire » (sans aller chercher les pixels sur la carte graphique, ce qui bloquait l'image à chaque nouveau sprite), puis le résultat est copié tel quel */
 var ZSCR=null,ZSCRg=null;
 function zsPaint(c,im,sx,sy,sw,sh,cw,ch,ci,hq){const g=c.getContext('2d');if(hq)g.imageSmoothingQuality='high';
@@ -3903,6 +3903,7 @@ const DEVNOTES=[
   '<b>Charrette de commerce</b> : elle consomme 2 de nourriture (au lieu de 1), comme la cavalerie.',
   '<b>Zoom et nouveaux sprites</b> : la recoloration par équipe des sprites (créés à la demande, surtout quand le zoom change ou qu\'une unité prend une nouvelle pose) se fait maintenant sur un canevas de travail en mémoire au lieu de relire les pixels sur la carte graphique, ce qui pouvait bloquer l\'image quelques millisecondes à chaque nouveau sprite. Résultat pixel pour pixel identique (vérifié sur 120 sprites).',
   '<b>Menus en parchemin</b> : les listes déroulantes du menu (type de joueur, race, équipe…) ne sont plus les listes grises du système (sur Mac, Chrome les dessinait à sa façon) : elles s’ouvrent sous le champ, aux couleurs du jeu, comme sur téléphone.',
+  '<b>Images d’arbres et de mines</b> : la préparation des images au nouveau niveau de détail est étalée sur plus d’images (12 par image au plus, 2,5 ms) pour éviter les pics après un zoom ; en attendant, l’image du niveau voisin est utilisée.',
   '<b>Zoom à la molette plus fluide</b> : le zoom glisse en douceur (départ et arrivée progressifs, vitesse régulière) au lieu de suivre les crans de la molette. Et quand le zoom change de niveau de détail, les arbres et mines réutilisent d’abord l’image du niveau voisin, le temps de préparer la nouvelle, au lieu de tout redessiner d’un coup (le ralentissement mesuré sur Mac à 0,5–0,6).',
   '<b>Panneaux du bas</b> : le panneau d\'infos et le panneau d\'actions apparaissent et disparaissent maintenant en même temps quand la sélection change (l\'infos avait jusqu\'à 0,14 s de retard).',
   '<b>Chariots de commerce</b> : ils ne sont plus sélectionnés avec « Armée » (touche ,), et le cadre de sélection les traite comme des ouvriers (exclus quand il contient des militaires, si l\'option est active).',
