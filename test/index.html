@@ -3928,6 +3928,7 @@ const DEVNOTES=[
   '<b>Images d’arbres et de mines</b> : la préparation des images au nouveau niveau de détail est étalée sur plus d’images (12 par image au plus, 2,5 ms) pour éviter les pics après un zoom ; en attendant, l’image du niveau voisin est utilisée.',
   '<b>Arbres et falaises</b> : plus aucun arbre ne pousse sur une falaise ni contre elle (on voyait parfois un arbre dépasser sous les roches, aux extrémités et aux rampes).',
   '<b>Ombres des arbres et falaises</b> : plus d’arbre à moins de 66 px d’une falaise (40 avant) : l’ombre d’un arbre planté en haut ne retombe plus sur le sol plus bas de l’autre côté de la falaise.',
+  '<b>Calque de forêt : plus d’arbre qui disparaît</b> : un arbre n’est plus sauté dans le dessin normal que s’il a bien été peint dans la tuile affichée à cette image (avant, une tuile en retard ou hors champ pouvait laisser des arbres sans dessin).',
   '<b>Rapport de fluidité</b> : il note maintenant chaque activation ou désactivation du calque de forêt (temps de jeu), sépare les statistiques « avec calque » et « sans calque » (images, images lentes, intervalle et travail moyens, coût des objets) et marque chaque image lente [calque] ou [sans calque].',
   '<b>Calque de forêt (essai)</b> : code « calque » dans le chat (ou ?calque dans l’adresse) : le cœur des forêts denses est dessiné une fois dans de grandes tuiles puis recopié d’un bloc, ce qui réduit beaucoup le coût du dessin des forêts ; désactivé par défaut le temps de le valider.',
   '<b>Château plus cher</b> : l’amélioration du fort en château coûte 200 minerai et 200 bois (au lieu de 150 et 150) ; les textes, le panneau d’équilibrage et l’IA suivent cette valeur.',
@@ -5120,7 +5121,7 @@ function draw(){ZTB=0;ZTN=0;ZR2F=zsR2();{const nw=performance.now();if(Math.abs(
  if(ISO&&ZSON&&ZSI.length){X.strokeStyle='#7CFC8A';X.lineWidth=2;for(const u of sel)if(u.hp>0&&u.k!='d'&&u.x!==undefined&&onScr(u.x,u.y,80,100)){const big=u.k=='c'||u.k=='k'||u.k=='z'||u.k=='b'||u.k=='x';X.save();upr(u.x,u.y);X.beginPath();if(u.k=='e')X.ellipse(u.x+cO(u)[0],u.y+1+cO(u)[1],40,17,0,0,7);else X.ellipse(u.x,u.y+3,(big?16:11),(big?8:6),0,0,7);X.stroke();X.restore()}}/* cercles de sélection au sol : tout est dessiné par-dessus */
  const on=o=>onScr(o.x,o.y,80,100),L=[];
  if(ISO&&ZSON)for(const o of CLS)if(on(o))L.push([dk(o)+1,dCliff,o]);
- for(const o of R)if(on(o)){if(FCon&&o._tl&&o._tl.cv&&!o._off){if(o.sh>0)fcOff(o);else continue}const gh=!(FOGOFF||vis(o))&&o._ma!==undefined&&o._ma!==o.amt;L.push([dk(o)+(o.k=='t'?8:0),gh?dResG:dRes,o])}
+ for(const o of R)if(on(o)){if(FCon&&o._tl&&!o._off&&o._dn===o._tl.cv&&o._tl.cv&&o._tl.seen===FCF){if(o.sh>0)fcOff(o);else continue}const gh=!(FOGOFF||vis(o))&&o._ma!==undefined&&o._ma!==o.amt;L.push([dk(o)+(o.k=='t'?8:0),gh?dResG:dRes,o])}
  for(const o of RGH)if(o.amt<=0&&o._ma>0&&on(o)&&!(FOGOFF||vis(o)))L.push([dk(o)+(o.k=='t'?8:0),dResG,o]);
  for(const o of B)if(o.k=='f'){if(on(o)&&(al(o.team)||FOGOFF||vis(o))){if(o.bt>0||o.hp<o.mh)L.push([dk(o),dFarmUp,o]);{const rw=o.rw&&o.rw[0].r==0&&o.rw.R==o.r?o.rw:(o.rw=Array.from({length:64},(_,q)=>{const i=q%16,c=(q/16)|0,cw=2*o.r/4;return{x:o.x-o.r+(c+.5)*cw,y:o.y-o.r+(i+.5)*(2*o.r/16),b:o,i,c,cw,r:0}}),o.rw.R=o.r,o.rw);for(const w of rw)L.push([dk(w)+.5,dFarmRow,w])}}}else if(on(o)&&(al(o.team)||FOGOFF||vis(o))){L.push([dk(o)+o.r*.8,dBld,o]);if(o.dp>0&&o.hp>0)L.push([dk(o)+o.r*.8+1,dDec,o])}
  for(const o of GH.values())if(o.k!='f'&&on(o)&&!(FOGOFF||vis(o))){L.push([dk(o)+o.r*.8,dBld,o]);if(o.dp>0&&o.hp>0)L.push([dk(o)+o.r*.8+1,dDec,o])}
@@ -5233,7 +5234,7 @@ function fcDraw(){FCon=0;if(!FCA||!ISO||!ZSON||!ZSI.length||state!='play'||typeo
   const g=t.nc.getContext('2d'),qq=t.ncq,r2=Math.min(4,Math.max(1,Math.ceil(qq-.05))),ox=t.i*FTS-FTM,oy=t.j*FTS-FTM;
   while(t.pos<t.T.length&&performance.now()-t0<5){const o=t.T[t.pos++];if(o._off||o.amt<=0)continue;const kk=fcKey(o);if(!kk)continue;const e=zsTr(kk[0],kk[1],r2);if(!e)continue;
    if(o._pg!==HGAid){o._pg=HGAid;o._px=PX(o.x,o.y);o._py=PY(o.x,o.y)}
-   g.drawImage(e.c,e.sx|0,e.sy|0,e.nw,e.nh,(Math.round(o._px)-e.ax-ox)*qq,(Math.round(o._py)-e.ay-oy)*qq,e.w*qq,e.h*qq)}
+   g.drawImage(e.c,e.sx|0,e.sy|0,e.nw,e.nh,(Math.round(o._px)-e.ax-ox)*qq,(Math.round(o._py)-e.ay-oy)*qq,e.w*qq,e.h*qq);o._dn=t.nc}
   if(t.pos>=t.T.length){t.cv=t.nc;t.sq=t.ncq;t.nc=null}}
  if(FCF%240==0)for(const[k,t]of FCT)if(t.cv&&FCF-t.seen>900){t.cv=null;t.nc=null;t.sq=0}}
 
