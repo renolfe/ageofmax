@@ -660,6 +660,7 @@ function mkTree(x,y,mix){let v=0,q=Math.random(),a=0;for(const [k,w] of mix){a+=
  const s=v==6?1.7+Math.random()*.8:.75+Math.random()*.65+(Math.random()<.06?.3:0);return{k:'t',x,y,amt:Math.round((30+55*s)/2),r:9,v,s,c:Math.floor(Math.random()*3),ph:Math.random()*6.28}}
 const MNK=1.3/* mines plus grosses : visuel et collision */,mineQ=a=>(9+18*Math.pow(Math.max(a,0)/2000,.8))*MNK,GT=[500,1000,1500],gtier=w=>{const v=Math.random();return v<w[0]?GT[0]:v<w[0]+w[1]?GT[1]:GT[2]};
 /* forêt en ellipse orientée au hasard : on retire d'abord les arbres déjà dans la zone, puis on en plante n (au moins 13 px entre deux arbres) */
+const nzb=(x,y)=>.5*Math.sin(x*.0061+1.3)*Math.cos(y*.0047)+.3*Math.sin((x+y)*.011+2)+.2*Math.sin((x-y)*.0083),ssb=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
 function plantForest(cx,cy,rx,ry,n){const bio=Math.random(),mix=bio<.35?CONI:bio<.78?DECI:MIXT,rot=Math.random()*3.14,cr=Math.cos(rot),sr=Math.sin(rot),got=[];
  const inE=(x,y)=>{const dx=x-cx,dy=y-cy,u=dx*cr+dy*sr,v=-dx*sr+dy*cr;return u*u/(rx*rx)+v*v/(ry*ry)<1};
  for(let i=R.length-1;i>=0;i--){const o=R[i];if(o.k=='t'&&inE(o.x,o.y))R.splice(i,1)}
@@ -726,7 +727,13 @@ function init(){
     const tr=mkTree(x,y,mix);got.push(tr);R.push(tr);made++}}
   if(window.DEV_LOG)console.log('arbres isolés',made)}
  /* aucun arbre à moins de 240 px d'un fort de départ, et environ un quart des arbres entre 240 et 520 px sont retirés */
- for(let i=R.length-1;i>=0;i--){const t=R[i];if(t.k!='t')continue;let d=1e9;for(const [px,py] of POS)d=Math.min(d,Math.hypot(t.x-px,t.y-py));if(d<300||(d<640&&Math.random()<.4))R.splice(i,1)}
+ for(let i=R.length-1;i>=0;i--){const t=R[i];if(t.k!='t')continue;let d=1e9;for(const [px,py] of POS)d=Math.min(d,Math.hypot(t.x-px,t.y-py));const de=d*(1+.3*nzb(t.x,t.y));if(d<270+40*nzb(t.y,t.x)||(de<1000&&Math.random()>(de<480?.06:.06+.94*ssb((de-480)/520))))R.splice(i,1)}
+ /* une ou deux forêts denses près de chaque base (de formes irrégulières, dans des directions différentes) : le reste autour reste clairsemé, sans cercle net */
+ for(const [px,py] of POS){const nb=Math.random()<.5?1:2,ang=[];let made=0;
+  for(let t=0;t<40&&made<nb;t++){const an=Math.random()*6.283;if(ang.some(a2=>Math.abs(((an-a2+9.4248)%6.2832)-3.1416)>3.1416-1.6))continue;const rr=350+Math.random()*180,cx=px+Math.cos(an)*rr,cy=py+Math.sin(an)*rr*.8;
+   if(cx<150||cy<150||cx>WW-150||cy>WH-150||wblk(cx,cy,110))continue;if(POS.some(([bx,by])=>(bx!=px||by!=py)&&Math.hypot(bx-cx,by-cy)<Math.hypot(px-cx,py-cy)+80))continue;
+   if(R.some(o=>o.k=='g'&&Math.hypot(o.x-cx,o.y-cy)<o.r+110))continue;
+   const rx=120+Math.random()*70,ry=rx*(.6+Math.random()*.25);if(plantForest(cx,cy,rx,ry,Math.round(rx*ry/95))>=40){ang.push(an);made++}}}
  /* quelques arbres isolés autour de chaque base (sans gêner la construction) */
  for(const [px,py] of POS){const mix=[CONI,DECI,MIXT][Math.floor(Math.random()*3)],nn=3+Math.floor(Math.random()*4);let made=0;
   for(let t=0;t<80&&made<nn;t++){const an=Math.random()*6.283,rr=290+Math.random()*220,x=px+Math.cos(an)*rr,y=py+Math.sin(an)*rr*.8;
@@ -3934,6 +3941,7 @@ const DEVNOTES=[
   '<b>Plateaux stratégiques</b> : chaque carte a maintenant de vastes plateaux surélevés (au moins 2, jusqu’à 8 selon le nombre de joueurs), placés entre les joueurs ou au centre, avec deux larges rampes et sans arbres dessus : de bons endroits pour poser un château, des fermes ou une armée.',
   '<b>Carte plus ouverte</b> : moins de cratères de falaises autour des gisements de mines (30 % au lieu de 50 %), passages deux fois plus larges dans les falaises, et plus de place dégagée autour du fort (pas d’arbre à moins de 300 px, et moins d’arbres jusqu’à 640 px).',
   '<b>Zoom à la molette plus fluide</b> : le zoom glisse en douceur (départ et arrivée progressifs, vitesse régulière) au lieu de suivre les crans de la molette. Et quand le zoom change de niveau de détail, les arbres et mines réutilisent d’abord l’image du niveau voisin, le temps de préparer la nouvelle, au lieu de tout redessiner d’un coup (le ralentissement mesuré sur Mac à 0,5–0,6).',
+  '<b>Forêts près des bases</b> : plus de cercle d’arbres autour du château. Chaque base a une ou deux forêts denses à proximité (formes irrégulières, directions différentes) ; le reste est clairsemé, et la limite de la zone dégagée est ondulée, donc sans bord net.',
   '<b>Panneaux du bas</b> : le panneau d\'infos et le panneau d\'actions apparaissent et disparaissent maintenant en même temps quand la sélection change (l\'infos avait jusqu\'à 0,14 s de retard).',
   '<b>Chariots de commerce</b> : ils ne sont plus sélectionnés avec « Armée » (touche ,), et le cadre de sélection les traite comme des ouvriers (exclus quand il contient des militaires, si l\'option est active).',
   '<b>Ralliement des chariots</b> : les marchés ont leur propre bouton « Ralliement chariots » (R ; U avec une sélection mélangée), indépendant du point de ralliement militaire, qui ne concerne plus les marchés. Le bouton militaire s\'appelle maintenant « Point de ralliement militaire ».',
