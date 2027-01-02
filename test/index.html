@@ -4416,10 +4416,10 @@ function burnFx(dt){if(!ISO||PT.length>520)return;for(const b of B){if(b.hp<=0||
   const f=fp(b),sz=Math.max(1,(f[0]*(f[2]-f[1]))/2400),ze=ZSL&&ZSON&&zsKey(b)&&zsGet(zsKey(b)),hH=ze?ze.ay*.6:b.r*1.3,ne=Math.max(2,Math.min(8,Math.round((1+dm*4.5)*Math.min(2,.7+sz*.4)))),now=performance.now()/1000;
   let sd=((Math.floor(b.x)*73856093)^(Math.floor(b.y)*19349663))>>>0;const rn=()=>(sd=(sd*1664525+1013904223)>>>0)/4294967296;
   for(let k=0;k<ne;k++){const wx=b.x+(rn()*2-1)*f[0]*.72,wy=b.y+f[1]+rn()*(f[2]-f[1]),hh=hH*(.12+rn()*.72),pw=.7+rn()*.6,ph=rn()*6.28,bx=PX(wx,wy),by=PY(wx,wy)-hh;
-   let n=(46+60*dm)*pw*dt;n=Math.floor(n)+(Math.random()<n%1?1:0);
+   let n=(60+80*dm)*pw*dt;n=Math.floor(n)+(Math.random()<n%1?1:0);
    for(let i=0;i<n;i++){const core=Math.random()<.3,sw=Math.sin(now*3+ph+i)*9;
-    pt({fi:1,o:core?0:1,x:bx+(Math.random()-.5)*(core?3:8),y:by+Math.random()*4,vx:sw+(Math.random()-.5)*14,vy:-(core?44:34)-Math.random()*(32+dm*30),g:-44,dr:.55,t:(core?.55:.8)+Math.random()*(.45+dm*.4),s:(core?2.2:3.2)+Math.random()*(2+dm*2.4),gw:.7+Math.random()*1.1,w:0,al:core?.65:.6})}
-   if(Math.random()<dt*(1.2+dm*3)*pw)pt({fi:1,x:bx+(Math.random()-.5)*8,y:by-4,vx:(Math.random()-.5)*30,vy:-50-Math.random()*50,g:-10,dr:.2,t:.8+Math.random()*.6,s:1.2,gw:.2,w:0,al:.95})/* étincelles */}
+    pt({fi:1,o:core?0:1,x:bx+(Math.random()-.5)*(core?3:8),y:by+Math.random()*4,vx:sw+(Math.random()-.5)*14,vy:-(core?22:17)-Math.random()*(16+dm*15),g:-22,dr:.55,t:(core?.5:.7)+Math.random()*(.4+dm*.3),s:(core?1.5:2.1)+Math.random()*(1.3+dm*1.5),gw:.6+Math.random()*.8,w:0,al:core?.8:.7})}
+   if(Math.random()<dt*(1.2+dm*3)*pw)pt({fi:1,x:bx+(Math.random()-.5)*8,y:by-4,vx:(Math.random()-.5)*30,vy:-32-Math.random()*32,g:-10,dr:.2,t:.7+Math.random()*.5,s:1,gw:.2,w:0,al:.95})/* étincelles */}
   if(Math.random()<dt*(3+dm*7)*Math.min(2,.6+sz*.5)){const wx=b.x+(Math.random()*2-1)*f[0]*.6,wy=b.y+f[1]+Math.random()*(f[2]-f[1]);pt({fi:1,sm:1,x:PX(wx,wy),y:PY(wx,wy)-hH*(.8+Math.random()*.5),vx:(Math.random()-.5)*10,vy:-16-Math.random()*12,g:-4,t:1.5+Math.random()*.8,s:3.5+Math.random()*2.5})}}}
 function fireI(u,t){const fa=u.zfa!==undefined?u.zfa:u.fa!==undefined?u.fa:(u.fc>0?0:Math.PI),L=FIRE_L,lift=FIRE_H,cx=Math.cos(fa),sy=Math.sin(fa),px0=PX(u.x,u.y),py0=PY(u.x,u.y),
   mx=px0+L*(cx-sy)*PCX,my=py0+L*(cx+sy)*PSY-lift,tx=PX(t.x,t.y),ty=PY(t.x,t.y)-(t.q?t.r*.4:isDr(t)?DYH:9),dx=tx-mx,dy=ty-my,d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,w0=.17;
