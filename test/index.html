@@ -3964,6 +3964,7 @@ const DEVNOTES=[
   '<b>Fort plus cher</b> : construire un fort coûte 250 minerai et 250 bois (au lieu de 200 et 200).',
   '<b>Chantiers ennemis</b> : un chantier ennemi dont les travaux n’ont pas commencé peut maintenant être attaqué (clic droit) ; un coup à portée l’annule, comme s’il l’avait annulé lui-même (son propriétaire est remboursé en entier). Non valable pour les cases de mur.',
   '<b>Unités coincées près des arbres</b> : quand le point d’arrivée d’un ouvrier est au cœur d’une forêt dense, il faisait des allers-retours de quelques pixels en pivotant sans fin (le chemin le rappelait en arrière dès qu’il entrait dans la zone bloquée). Il marche maintenant droit sur son but une fois arrivé à la case la plus proche. Test automatique avec 14 ouvriers envoyés couper des arbres au cœur de forêts denses : unités immobiles ≥ 3 s passées de 26 % à 2 %.',
+  '<b>Multijoueur : nourriture de l’invité</b> : l’invité ne voyait pas quelles fermes étaient cultivées, donc sa production de nourriture affichée était fausse (il voyait un manque ou une famine qui n’existaient pas). L’état « cultivée » de chaque ferme est maintenant envoyé dans les instantanés. Non corrigé : le bonus temporaire de nourriture obtenu en tuant un ours n’est pas transmis à l’invité.',
   '<b>Panneaux du bas</b> : le panneau d\'infos et le panneau d\'actions apparaissent et disparaissent maintenant en même temps quand la sélection change (l\'infos avait jusqu\'à 0,14 s de retard).',
   '<b>Chariots de commerce</b> : ils ne sont plus sélectionnés avec « Armée » (touche ,), et le cadre de sélection les traite comme des ouvriers (exclus quand il contient des militaires, si l\'option est active).',
   '<b>Ralliement des chariots</b> : les marchés ont leur propre bouton « Ralliement chariots » (R ; U avec une sélection mélangée), indépendant du point de ralliement militaire, qui ne concerne plus les marchés. Le bouton militaire s\'appelle maintenant « Point de ralliement militaire ».',
@@ -4620,7 +4621,7 @@ function mpSendSnap(){
  const cu=new Set(),cb=new Set();
  for(const u of U){eid(u);cu.add(u.id);if(!u._ni)u._ni={i:u.id,t:u.team,k:u.k,mh:u.mh,ph:mr2(u.ph),sd:mr2(u.sd),fm:u.fm?1:0,gk:u.gk,cv:(typeof u.cv=='number'||typeof u.cv=='string')?u.cv:undefined,dv:u.dv};
   s.u.push([u.id,mr1(u.x),mr1(u.y),Math.ceil(u.hp),u.fc,u.fa===undefined?null:mr2(u.fa),mr2(u.sw),mr2(u.mv),mr2(u.fl),mr2(u.ga),mr2(u.ba),u.carry,u.ct=='t'?1:0,mr2(u.cd),mr2(u.bp),mpSo(u.o),u.tcg||0,u.tcw||0,u.tm||0])}
- for(const b of B){eid(b);cb.add(b.id);const ra=b.rally;s.b.push([b.id,Math.ceil(b.hp),mr2(b.bt),mr2(b.p),mr2(b.cd),mr2(b.rg),mr2(b.fl),b.q.map(q=>q.k),b.gar.map(g=>g.k),ra?[mr1(ra.x),mr1(ra.y),ra.bld?eid(ra.bld):0,ra.dep?eid(ra.dep):0,ra.res?eid(ra.res):0,ra.mk?eid(ra.mk):0]:0,b.lv||0,b.mh,b.lv?zsDir(b.wa===undefined?0:b.wa,16):0])}
+ for(const b of B){eid(b);cb.add(b.id);const ra=b.rally;s.b.push([b.id,Math.ceil(b.hp),mr2(b.bt),mr2(b.p),mr2(b.cd),mr2(b.rg),mr2(b.fl),b.q.map(q=>q.k),b.gar.map(g=>g.k),ra?[mr1(ra.x),mr1(ra.y),ra.bld?eid(ra.bld):0,ra.dep?eid(ra.dep):0,ra.res?eid(ra.res):0,ra.mk?eid(ra.mk):0]:0,b.lv||0,b.mh,b.lv?zsDir(b.wa===undefined?0:b.wa,16):0,b.k=='f'&&farmAct(b)?1:0])}
  for(const r of R)eid(r);
  for(const a of ANL){eid(a);s.a.push(mpPrim(a))}
  for(const f of FX)s.f.push([mr1(f.a),mr1(f.b),mr1(f.c),mr1(f.d),mr2(f.t),mr2(f.m),mr2(f.w||0),f.arrow?(f.bolt?(f.xb?20:4)+(f.tm||0):f.fire?3:1):2,mr1(f.h||0),mr1(f.h0||0),f.dy||0,f.tg?eid(f.tg):0]);
@@ -4653,7 +4654,7 @@ function mpApplySnap(s){
    if(loc){b=loc;tm.delete(st.tmp);b.id=st.i}else{b=mkB(swt(st.t),st.k,st.x,st.y,1);b.id=st.i;if(st.vh!==undefined)b.vh=st.vh}gvSet(b,st.gv||0);b.mh=st.mh;b.bm=st.bm}
   b.hp=a[1];b.bt=a[2];b.p=a[3];b.cd=a[4];b.rg=Math.max(a[5],b.rg>0?b.rg:0);b.fl=a[6];
   if(clock>=(b._qp||0)){b._qa=a[7];b._qs=a[7].join('');b.q=mpQd(b,a[7])}
-  b.gar=a[8].map(k=>mkU(b.team,k,b.x,b.y));b.lv=a[10]||0;if(a[11])b.mh=a[11];b.wd=a[12]||0;
+  b.gar=a[8].map(k=>mkU(b.team,k,b.x,b.y));b.lv=a[10]||0;if(a[11])b.mh=a[11];b.wd=a[12]||0;if(b.k=='f')b.wkT=a[13]?clock:-9;/* ferme cultivée : sinon l'invité croyait la production de nourriture nulle (HUD faux, faux « manque de nourriture ») */
   if(clock>=(b._rp||0))rl.push([b,a[9]]);
   nbs.push(b);im.set(b.id,b)}
  for(const b of tm.values())if(clock-(b._t0||0)<4){nbs.push(b);im.set(b.id,b)}
