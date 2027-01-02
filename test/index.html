@@ -626,6 +626,19 @@ function zsChantier(b,e,pr,ox,oy,XX){const X=XX||XG;const hw=((typeof fhw=='func
  X.restore()}
 /* sprites de chantier par type de bâtiment (null : pas d'étapes, ancien affichage) */
 function zsCsk(b){const m={b:'barracks',r:'archery',a:'workshop',o:'forge',p:'market',t:'tower',s:'sawmill',n:'camp',i:'church',e:'stable',g:'lair'};let n=b.k=='h'?(b.lv?null:'fortw'):b.k=='m'?(()=>{const q=/^house(\d)_(\d)/.exec(zsKey(b)||'');return q?'house'+q[1]+'_'+q[2]:null})():m[b.k];if(!n)return null;n='cs_'+n;return ZSD.m[n+'_0']?n:null}
+/* échelle d'un bâtiment (même formule que zsB) */
+function zsSc(b){return(b.k=='w'||b.k=='q'?8.5:b.k=='h'&&b.lv?ZSG*1.0:b.k=='h'?ZSG*1.12:b.k=='m'?ZSG*1.25:(b.k=='n'||b.k=='s')?ZSG*.7:b.k=='g'?ZSG*.75:ZSG)/44}
+/* effondrement : le sprite est découpé en 8 bandes horizontales ; les étages du haut s'affaissent d'abord, chaque bande tombe vers le sol en s'écrasant, penchée et décalée, puis tout s'estompe dans la poussière */
+function zsBDie(d){const b=d.bref;if(!b||!ISO||!ZSON)return 0;if(!ZSL)zsLoad();const k=zsKey(b);if(!k)return 0;const e=zsTr(k,zsSc(b),zsR2(),zsCi(b.team));if(!e)return 0;
+ const t=Math.min(1,d.a/d.tl),M=8,bh=e.h/M,sh=e.nh/M,px=PX(d.x,d.y),py=PY(d.x,d.y),ox=Math.round(px)-px+d.x,oy=Math.round(py)-py+d.y,fade=t<.6?1:Math.max(0,1-(t-.6)/.4);let q=Math.floor(d.sd*2147483646)+1;const rn=()=>(q=q*16807%2147483647)/2147483647;
+ X.save();upr(d.x,d.y);X.translate(d.x,d.y);X.globalAlpha=fade;
+ for(let j=0;j<M;j++){const r1=rn(),r2=rn(),tq=Math.max(0,Math.min(1,(t-j*.045)/.55)),ease=tq*tq,drop=(M-1-j)*bh*ease,sy=1-.72*ease,rot=(r1-.5)*.14*tq,xo=(r2-.5)*e.w*.14*tq+(t<.5?Math.sin(t*70+j*2)*1.6*(1-t*2):0),ybot=-e.ay+(j+1)*bh+drop;
+  X.save();X.translate(xo+0,ybot);X.rotate(rot);X.scale(1,sy);X.filter='brightness('+(1-.35*tq).toFixed(2)+')';X.drawImage(e.c,0,Math.round(j*sh),e.nw,Math.ceil(sh)+1,Math.round(-e.ax),-bh,e.w,bh+.6);X.restore()}
+ X.filter='none';X.restore();return 1}
+function bdFx(d,dt){const b=d.bref;if(!b)return;const f=fp(b),a=d.a/d.tl,sz=Math.max(1,(f[0]*(f[2]-f[1]))/2400),hH=(ZSL&&ZSON&&zsKey(b)&&zsGet(zsKey(b))?zsGet(zsKey(b)).ay*.5:b.r);
+ let n=(16*(1-a*.4)+8)*Math.min(2.2,.6+sz*.5)*dt;n=Math.floor(n)+(Math.random()<n%1?1:0);
+ for(let i=0;i<n;i++){const wx=b.x+(Math.random()*2-1)*f[0]*.9,wy=b.y+f[1]+Math.random()*(f[2]-f[1]);pt({fi:1,sm:1,x:PX(wx,wy),y:PY(wx,wy)-hH*(.05+Math.random()*.6*(1-a)),vx:(Math.random()-.5)*26,vy:-8-Math.random()*16,g:-2,t:1.1+Math.random()*1.0,s:5+Math.random()*5*Math.min(1.6,.7+sz*.4)})}
+ if(Math.random()<dt*9*Math.min(2,.7+sz*.4))sparks(b.x+(Math.random()*2-1)*f[0]*.7,b.y-hH*(.2+Math.random()*.6*(1-a)),['#8a6238','#cdc2a8','#7d7a72','#5b5650'],3,60,.8,200,2.4,0,true)}
 /* ossature de chantier en sprites 3D : 8 hauteurs selon l'avancement */
 function zsScaf(b,pr,ox,oy,XX){const k=b.k=='h'&&b.lv?'hc':b.k=='q'?'q'+(b.gv||0):b.k,v=Math.min(1,pr*.9+.1),st=Math.max(0,Math.min(7,Math.round((v-.1)/.9*7))),key='sc_'+k+'_'+st;if(!ZSD.m[key])return 0;const e=zsTr(key,ZSG/44,zsR2());if(!e)return 0;const X2=XX||X;X2.save();X2.translate(ox,oy);X2.globalAlpha=1;X2.drawImage(e.c,0,0,e.nw,e.nh,Math.round(-e.ax),Math.round(-e.ay),e.w,e.h);X2.restore();return 1}
 /* porte ouverte (visuel seulement) : un battant s’ouvre quand une unité amie ou alliée est tout près */
@@ -1129,7 +1142,8 @@ function dDecals0(){if(!DC.length)return;const vx=cam.x-40,vy=cam.y-40;let _p=0;
   if(d.bs.length&&decBl(d,t,f))continue;
   const bw=1-t;for(const b of d.bs){const px=d.x+b.x*g,py=d.y+b.y*g,rr=b.r*g;X.globalAlpha=.78*f;X.fillStyle='rgb('+Math.round(168-70*t)+','+Math.round(30-6*t)+','+Math.round(38-8*t)+')';X.beginPath();X.ellipse(px,py,rr*1.08,rr*.62,0,0,7);X.fill();X.globalAlpha=.5*f;X.fillStyle='rgb('+Math.round(96-24*t)+',20,26)';X.beginPath();X.ellipse(px+rr*.12,py+rr*.08,rr*.55,rr*.3,0,0,7);X.fill();if(bw>.5){X.globalAlpha=.4*f*(bw-.4);X.fillStyle='#ff9a94';X.beginPath();X.ellipse(px-rr*.3,py-rr*.18,rr*.3,rr*.14,0,0,7);X.fill()}}}
  for(const d of DC){if(_p){X.translate(_p,_p);_p=0}if(d.a>=(d.tl||d.cl)||!onScr(d.x,d.y,40)||!vs[cell(d.x,d.y)])continue;if(HGA&&ISO){_p=lfs(d.x,d.y);X.translate(-_p,-_p)}const f=d.a<d.cl-4?1:Math.max(0,(d.cl-d.a)/4);
-  if(d.k=='ru'){dRuin(d);continue}
+  if(d.k=='bd'){zsBDie(d);continue}
+  if(d.k=='ru'){if(d.a<0)continue;dRuin(d);continue}
   if(d.a<.6&&d.k!='c'&&d.k!='cr'&&d.k!='z'){/* chute : l'unité bascule autour de ses pieds en accélérant (0,6 s), puis le corps couché apparaît en fondu par-dessus */const q=d.a/.6;if(zsCorpse(d,1,q*q)){if(d.sk&&d.a>.35)zsFallen(d,(d.a-.35)/.25);continue}}
   if(d.sk){/* humain : corps couché (sprite dédié), puis squelette qui reste un bon moment */const fc=d.a<d.cl-5?1:Math.max(0,(d.cl-d.a)/5);if(d.a<d.cl){if(zsFallen(d,fc)){if(fc<1)zsSkel(d,1-fc);continue}}else{zsSkel(d,d.a<d.tl-10?1:Math.max(0,(d.tl-d.a)/10));continue}}
   if(d.k!='c'&&d.k!='cr'&&d.k!='z'&&zsCorpse(d,f))continue;
@@ -1866,8 +1880,8 @@ function tick(dt){
    if(h){for(const u of es)u.o={k:'am',x:h.x,y:h.y};wave++;etimer=45}}else etimer=5}
  */
  for(const u of U)if(u.hp<=0){if(u.team==9&&u.k=='b'){const hh=u.hb||u.lhb,ka=hh&&hh.a&&!hh.cat&&clock-hh.t<20?hh.a:null;if(ka&&ka.team!==undefined&&ka.team!==9){foodAdd(ka.team,BAL.foodKill,BAL.foodKillT,'d’un ours');if(ka.team==0)ptx(u.x,u.y-24,'+'+BAL.foodKill+' nourriture ('+BAL.foodKillT/60+' min)','#f0d060')}}if(u.k=='e'&&(u.tcg||u.tcw)&&u.hb&&u.hb.a&&u.hb.a.team!==undefined&&u.hb.a.team!==9&&hos(u.hb.a.team,u.team)){const kt=u.hb.a.team,g=u.tcg|0,w=u.tcw|0;tcCredit(kt,g,w);if(al(kt)||al(u.team))ptx(u.x,u.y-24,'Butin : '+(g?g+' minerai':'')+(g&&w?', ':'')+(w?w+' bois':''),'#ffd84a')}stDie(u);addDecal(u);snd('death',u.x,u.y)}
- for(const b of B)if(b.hp<=0){stDieB(b);snd('bdie',b.x,b.y);if(b.team==0&&!b.dec)alertMe(b.x,b.y);else if(MPH&&RTS.includes(b.team)&&!b.dec)mpAlert('a',b.x,b.y,b.team);if(b.gar&&b.gar.length)ungarrison(b);if(!b.dec){DC.push({x:b.x,y:b.y,k:'ru',bk:b.k,r:b.r*(b.bt>0?.7:1),sd:Math.random(),a:0,cl:120,bl:1,bs:[]});if(DC.length>240)DC.splice(0,DC.length-240)}/* ruines laissées au sol */sparks(b.x,b.y-b.r*.4,['#8a6238','#cdc2a8','#7d7a72'],b.k=='h'?30:b.k=='w'?6:16,95,.9,200,3,0,true);for(let j=0;j<(b.k=='w'?1:Math.ceil(b.r/8));j++)pt({x:b.x+(rnd2()-.5)*b.r,y:b.y-b.r*.3,vy:-18,vx:(rnd2()-.5)*10,t:1.5,s:5,c:'#cfcfcf',gr:1,w:j*.08})}
- for(const d of DC)d.a+=dt;DC=DC.filter(d=>d.a<Math.max(d.cl,d.bl,d.tl||0));
+ for(const b of B)if(b.hp<=0){stDieB(b);snd('bdie',b.x,b.y);if(b.team==0&&!b.dec)alertMe(b.x,b.y);else if(MPH&&RTS.includes(b.team)&&!b.dec)mpAlert('a',b.x,b.y,b.team);if(b.gar&&b.gar.length)ungarrison(b);if(!b.dec){const cg=b.bt<=0&&b.k!='w'&&b.k!='q'&&ISO&&ZSON;if(cg)DC.push({x:b.x,y:b.y,k:'bd',bref:b,r:b.r,bk:b.k,sd:Math.random(),a:0,cl:1.7,tl:1.7,bl:0,bs:[]});/* effondrement animé (1,7 s), puis les ruines apparaissent */DC.push({x:b.x,y:b.y,k:'ru',bk:b.k,r:b.r*(b.bt>0?.7:1),sd:Math.random(),a:cg?-1.6:0,cl:120,bl:1,bs:[]});if(DC.length>240)DC.splice(0,DC.length-240)}/* ruines laissées au sol */sparks(b.x,b.y-b.r*.4,['#8a6238','#cdc2a8','#7d7a72'],b.k=='h'?30:b.k=='w'?6:16,95,.9,200,3,0,true);for(let j=0;j<(b.k=='w'?1:Math.ceil(b.r/8));j++)pt({x:b.x+(rnd2()-.5)*b.r,y:b.y-b.r*.3,vy:-18,vx:(rnd2()-.5)*10,t:1.5,s:5,c:'#cfcfcf',gr:1,w:j*.08})}
+ for(const d of DC){d.a+=dt;if(d.k=='bd'&&ISO&&d.a<d.cl)bdFx(d,dt)}DC=DC.filter(d=>d.a<Math.max(d.cl,d.bl,d.tl||0));
  U=U.filter(u=>u.hp>0);B=B.filter(b=>b.hp>0);resGone();sel=sel.filter(u=>u.hp>0);syncSel();if(state=='play'&&clock>=tlT){tlSample();tlT=clock+5}
  /* un joueur dont tous les châteaux sont tombés est éliminé */
  if(clock<.3)ELM.length=0;for(let p=1;p<NP;p++){if(ELM[p]||(MP.on&&isH(p)))continue;if(B.some(b=>b.team==p&&b.k=='h'&&b.hp>0))continue;ELM[p]=1;const m=pName(p)+' ('+PAL[CFG.cols[p]][2]+') éliminé';chatAdd('',m,1);if(MPH)mpSend({t:'sys',m});if(VT<=0){say(m);const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3200);snd('done')}}
@@ -3992,6 +4006,7 @@ const DEVNOTES=[
   '<b>Feu des bâtiments</b> : les particules lumineuses sont refaites à partir du même système de particules que le souffle du dragon (lueur additive, cœur blanc-jaune puis orange puis rouge) : plusieurs foyers répartis jusqu’au toit, qui crachent en continu des particules qui montent en tourbillonnant, avec des étincelles ; plus le bâtiment est abîmé, plus il y a de foyers et plus ils sont denses. La fumée est faite de nuages gris doux, sans contour.',
   '<b>Bâtiments de l’IA et falaises</b> : l’IA pouvait poser un bâtiment (une ferme, par exemple) dont un coin dépassait sur une falaise ou sur l’eau : seul le centre et quatre points étaient vérifiés. Elle vérifie maintenant toute l’emprise, comme le joueur, et le joueur ne peut plus non plus poser un coin de bâtiment sur une falaise.',
   '<b>Château : 6 bâtiments requis</b> : il faut maintenant 6 bâtiments terminés (au lieu de 4) parmi la scierie, le camp de mineurs, la caserne, l’archerie, la forge et le marché, le même type pouvant compter plusieurs fois, pour améliorer un fort en château.',
+  '<b>Effondrement des bâtiments</b> : un bâtiment détruit ne disparaît plus d’un coup : son image est découpée en 8 bandes qui s’affaissent de haut en bas en s’écrasant, se penchant et se décalant (1,7 s), avec tremblement, nuages de poussière et éclats de pierre, puis les ruines apparaissent. Les murs, portes, chantiers et démolitions volontaires gardent l’ancien comportement.',
   '<b>Panneaux du bas</b> : le panneau d\'infos et le panneau d\'actions apparaissent et disparaissent maintenant en même temps quand la sélection change (l\'infos avait jusqu\'à 0,14 s de retard).',
   '<b>Chariots de commerce</b> : ils ne sont plus sélectionnés avec « Armée » (touche ,), et le cadre de sélection les traite comme des ouvriers (exclus quand il contient des militaires, si l\'option est active).',
   '<b>Ralliement des chariots</b> : les marchés ont leur propre bouton « Ralliement chariots » (R ; U avec une sélection mélangée), indépendant du point de ralliement militaire, qui ne concerne plus les marchés. Le bouton militaire s\'appelle maintenant « Point de ralliement militaire ».',
@@ -4730,7 +4745,7 @@ function gtick(dt){clock+=dt;
  for(const b of B){b.fl-=dt;b.rg-=dt}for(const r of R)if(r.sh>0)r.sh-=dt;
  WB=[];for(const b of B)if(b.k!='w'&&b.k!='q'&&b.k!='f'&&b.hp>0&&stt(b))WB.push(rectOf(b));
  const rk=R.length*977+(R[0]?Math.round(R[0].x*3+R[0].y):0);if(rk!=RBk){RBk=rk;RB=R.map(r=>({x:r.x,y:r.y,R:rcol(r)}))}
- for(const d of DC)d.a+=dt;DC=DC.filter(d=>d.a<Math.max(d.cl,d.bl,d.tl||0));
+ for(const d of DC){d.a+=dt;if(d.k=='bd'&&ISO&&d.a<d.cl)bdFx(d,dt)}DC=DC.filter(d=>d.a<Math.max(d.cl,d.bl,d.tl||0));
  sel=sel.filter(u=>u.hp>0);syncSel();fog()}
 var _cs0=cancelSites;cancelSites=function(){if(MPG&&state=='play'){syncSel();const L=selBs.filter(b=>b.bt>0&&b.hp>0&&b.team==0).map(b=>b.id).filter(Boolean);_cs0();if(L.length)mpSend({t:'c',l:[{t:'cs',ids:L}]})}else _cs0()};
 var _ug0=ungarrison;ungarrison=function(b,back){if(MPG){const n=b.gar.length;if(b.id>0)mpSend({t:'c',l:[{t:'ej',id:b.id,bk:back?1:0}]});b.gar=[];return n}return _ug0(b,back)};
