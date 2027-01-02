@@ -4008,6 +4008,7 @@ const DEVNOTES=[
   '<b>Château : 6 bâtiments requis</b> : il faut maintenant 6 bâtiments terminés (au lieu de 4) parmi la scierie, le camp de mineurs, la caserne, l’archerie, la forge et le marché, le même type pouvant compter plusieurs fois, pour améliorer un fort en château.',
   '<b>Effondrement des bâtiments</b> : un bâtiment détruit ne disparaît plus d’un coup : son image est découpée en 8 bandes qui s’affaissent de haut en bas en s’écrasant, se penchant et se décalant (1,7 s), avec tremblement, nuages de poussière et éclats de pierre, puis les ruines apparaissent. Les murs, portes, chantiers et démolitions volontaires gardent l’ancien comportement.',
   '<b>Famine</b> : en famine (niveau 2), la production d’unités est ralentie de 85 % au lieu de 95 % (famProd2 = 0,15). L’IA suit la même règle.',
+  '<b>Feu des bâtiments</b> : l’incendie démarre avec un seul foyer (au lieu de deux ou trois) et s’étend à mesure que le bâtiment perd des points de vie.',
   '<b>Panneaux du bas</b> : le panneau d\'infos et le panneau d\'actions apparaissent et disparaissent maintenant en même temps quand la sélection change (l\'infos avait jusqu\'à 0,14 s de retard).',
   '<b>Chariots de commerce</b> : ils ne sont plus sélectionnés avec « Armée » (touche ,), et le cadre de sélection les traite comme des ouvriers (exclus quand il contient des militaires, si l\'option est active).',
   '<b>Ralliement des chariots</b> : les marchés ont leur propre bouton « Ralliement chariots » (R ; U avec une sélection mélangée), indépendant du point de ralliement militaire, qui ne concerne plus les marchés. Le bouton militaire s\'appelle maintenant « Point de ralliement militaire ».',
@@ -4429,7 +4430,7 @@ function drawFirePt(q){const a=Math.max(0,q.t/q.m),age=1-a,G=fgs();X.save();X.se
 /* bâtiments en feu : mêmes particules que le souffle du dragon (braises additives + fumée), émises d'après les PV restants */
 function burnFx(dt){if(!ISO||PT.length>520)return;for(const b of B){if(b.hp<=0||b.bt>0||b.k=='w')continue;const dm=1-b.hp/b.mh;if(dm<.22)continue;if(!(FOGOFF||vs[cell(b.x,b.y)])||!onScr(b.x,b.y,b.r+80))continue;
   /* foyers répartis sur le bâtiment, jusqu'au toit : chacun crache en continu des particules du feu de dragon (lueur additive, blanc-jaune au cœur puis orange puis rouge), qui montent en tourbillonnant ; plus de PV perdus = plus de foyers, plus denses */
-  const f=fp(b),sz=Math.max(1,(f[0]*(f[2]-f[1]))/2400),ze=ZSL&&ZSON&&zsKey(b)&&zsGet(zsKey(b)),hH=ze?ze.ay*.6:b.r*1.3,ne=Math.max(2,Math.min(8,Math.round((1+dm*4.5)*Math.min(2,.7+sz*.4)))),now=performance.now()/1000;
+  const f=fp(b),sz=Math.max(1,(f[0]*(f[2]-f[1]))/2400),ze=ZSL&&ZSON&&zsKey(b)&&zsGet(zsKey(b)),hH=ze?ze.ay*.6:b.r*1.3,ne=Math.max(1,Math.min(8,Math.round((dm*4.5)*Math.min(2,.7+sz*.4)))),now=performance.now()/1000;
   let sd=((Math.floor(b.x)*73856093)^(Math.floor(b.y)*19349663))>>>0;const rn=()=>(sd=(sd*1664525+1013904223)>>>0)/4294967296;
   for(let k=0;k<ne;k++){const wx=b.x+(rn()*2-1)*f[0]*.72,wy=b.y+f[1]+rn()*(f[2]-f[1]),hh=hH*(.12+rn()*.72),pw=.7+rn()*.6,ph=rn()*6.28,bx=PX(wx,wy),by=PY(wx,wy)-hh;
    let n=(60+80*dm)*pw*dt;n=Math.floor(n)+(Math.random()<n%1?1:0);
